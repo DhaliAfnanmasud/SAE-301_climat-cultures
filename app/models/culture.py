@@ -16,6 +16,10 @@ class DimCulture(db.Model):
     besoin_eau_min_mm = db.Column(db.SmallInteger)
     besoin_eau_max_mm = db.Column(db.SmallInteger)
     ordre_priorite_mvp = db.Column(db.SmallInteger)
+    temperature_plafond = db.Column(db.Numeric(4, 1))
+    mois_debut = db.Column(db.SmallInteger)
+    mois_fin = db.Column(db.SmallInteger)
+    source_saison = db.Column(db.String(255))
 
     def __repr__(self):
         return f"<DimCulture {self.nom_culture}>"

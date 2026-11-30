@@ -32,6 +32,9 @@ def construire_payload (
         5.  On renvoie le dictionnaire au format du contrat
     Lève ValueError pour toute entrée invalide (avant tout appel à Open-Meteo) et RuntimeError si l'API est indisponible.
     """
+    if not isinstance(id_session, str) or not id_session.strip():
+        raise ValueError("Identifiant de session obligatoire.")
+
     # 1. Les id arrivent souvent sous forme de texte par L'URL ou le formulaire
     id_commune = _en_entier(id_commune, "id_commune")
     id_culture = _en_entier(id_culture, "id_culture")

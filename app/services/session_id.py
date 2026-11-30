@@ -8,12 +8,11 @@ CLE_SESSION = "id_session"
 
 
 def obtenir_id_session():
-    """Renvoie l'identifiant anonyme du visiteur créé lors de sa première visite.
+    """Renvoie l'identifiant anonyme du visiteur."""
 
-    L'identifiant est conservé dans la session Flask via un cookie signé et sert à
-    rattacher les résultats à un visiteur sans compte (contrat : `id_session`).
-    """
-    if CLE_SESSION not in session:
+    identifiant = session.get(CLE_SESSION)
+
+    if not isinstance(identifiant, str) or not identifiant.strip():
         session[CLE_SESSION] = "sess_" + uuid.uuid4().hex
-    # Pour les visites suivantes, on renvoie toujours le même identifiant.
+
     return session[CLE_SESSION]

@@ -1,18 +1,24 @@
 # Contrat d'Interface DEV ⇄ DATA — SAÉ 3.01 (Climat & Cultures)
 
-**Version :** 1.3
-**Jalon :** Jalon 2 (Semaine 41, mis à jour en S45), complété en Jalon 3 (S47) pour l'intégration
+**Version :** 1.7
+**Date :** 30/11/2026
+**Jalon :** Jalon 2 (Semaine 41, mis à jour en S45), complété en Jalon 3 (S47) pour l'intégration et en Jalon 4.1 (S49)
 **Format retenu :** JSON ➔ JSON
-**Statut :** Validé (conforme au schéma en étoile du datamart et au module `calcul_indicateurs.py`)
+**Statut :** Validé par DATA le 30/11/2026 (conforme au schéma en étoile du datamart et au module `calcul_indicateurs.py`)
 
 ### Historique des versions
 
-| Version | Changements |
-|---|---|
-| 1.0 | Flux entrant DEV ➔ DATA (séries météo et identifiants). |
-| 1.1 | Ajout du champ d'entrée optionnel `latitude` (bilan hydrique). Ajout du flux sortant DATA ➔ DEV (section 3), des règles de calcul partagées (section 4) et des erreurs (section 5). Précision : `id_utilisateur` est un entier. |
-| 1.2 | Préparation de l'intégration (J3). `id_session` toujours transmis par DEV, même pour un utilisateur connecté (2.3). Période d'un horizon lue dans `Dim_Temps` et `latitude` lue dans `Dim_Commune` (2.4). Correspondance des variables Open-Meteo → contrat (2.5). Ordre d'appel du module et écriture en base côté DEV (3.4). |
-| 1.3 | Décision d'équipe sur la fenêtre de calcul (4.1) : année entière en J3, puis saison de chaque culture à partir de J4 (une période semis → récolte par culture, colonnes `mois_debut` / `mois_fin` dans `Dim_Culture`). Mois à sourcer par DATA. |
+| Version | Date | Changements |
+|---|---|---|
+| 1.0 | à renseigner (historique Git) | Flux entrant DEV ➔ DATA (séries météo et identifiants). |
+| 1.1 | à renseigner (historique Git) | Ajout du champ d'entrée optionnel `latitude` (bilan hydrique). Ajout du flux sortant DATA ➔ DEV (section 3), des règles de calcul partagées (section 4) et des erreurs (section 5). Précision : `id_utilisateur` est un entier. |
+| 1.2 | à renseigner (historique Git) | Préparation de l'intégration (J3). `id_session` toujours transmis par DEV, même pour un utilisateur connecté (2.3). Période d'un horizon lue dans `Dim_Temps` et `latitude` lue dans `Dim_Commune` (2.4). Correspondance des variables Open-Meteo → contrat (2.5). Ordre d'appel du module et écriture en base côté DEV (3.4). |
+| 1.3 | 20/11/2026 | Décision d'équipe sur la fenêtre de calcul (4.1) : année entière en J3, puis saison de chaque culture à partir de J4 (une période semis → récolte par culture, colonnes `mois_debut` / `mois_fin` dans `Dim_Culture`). Mois à sourcer par DATA. |
+| 1.4 | 24/11/2026 | Mise en œuvre de la saison de culture (4.1) : mois sourcés pour chaque culture, colonnes `mois_debut`, `mois_fin` et `source_saison` dans `Dim_Culture`. Les valeurs de référence changent (voir 4.1). |
+| 1.5 | 29/11/2026 | Sortie DATA : ajout de `version_calcul` (3.1). Les champs `version_calcul`, `serie_incomplete`, `nb_annees`, `nb_annees_incompletes` et `nb_jours_ignores` sont aussi écrits dans `Fact_Indicateur` (3.3). Règle de réutilisation d'un résultat déjà enregistré (3.5). |
+| 1.6 | 30/11/2026 | Sortie DATA : ajout de `mois_debut` et `mois_fin` (saison utilisée pour le calcul, `null` si année entière), pour afficher la période sur la page résultat (3.1). `creation_bdd.sql` aligné sur la base : colonne `temperature_plafond` de `Dim_Culture` (4.1). |
+| 1.7 | 30/11/2026 | La session sort du grain de `Fact_Indicateur` (retour du prof, jalon 2) : la contrainte devient `uq_fait_grain` sur (commune, culture, horizon, modèle). Une ligne est partagée entre tous les visiteurs. Règle 2.3 et écriture en base (3.3) mises à jour. Anciens doublons de test supprimés en base. |
+
 
 ---
 
@@ -83,14 +89,16 @@ Règles :
 
 ### 2.3 Règle d'identité : `id_session` toujours transmis
 
-DEV envoie **toujours** un `id_session`, que le visiteur soit anonyme ou connecté. `id_utilisateur` s'y ajoute quand un compte est connecté.
+DEV envoie toujours un `id_session`, que le visiteur soit anonyme ou connecté. `id_utilisateur` s'y ajoute quand un compte est connecté.
 
 | Visiteur | `id_session` | `id_utilisateur` |
 |---|---|---|
-| Anonyme | `"sess_…"` (obligatoire) | `null` |
-| Connecté | `"sess_…"` (obligatoire) | id du compte (`int`) |
+| Anonyme | `"sess_…"` | `null` |
+| Connecté | `"sess_…"` | id du compte (`int`) |
 
-**Pourquoi :** la contrainte d'unicité `uq_fait` de `Fact_Indicateur` porte sur commune, culture, horizon, modèle et **session**, mais pas sur l'utilisateur. Si `id_session` manquait, il serait écrit `''` en base. Deux comptes différents faisant la même recherche partageraient alors la même clé, et le second calcul écraserait la ligne du premier, qui resterait au nom du premier compte. Cela casserait l'isolation des données et l'effacement RGPD.
+**Depuis la v1.7, la session ne fait plus partie de la clé.** La contrainte `uq_fait_grain` de `Fact_Indicateur` porte sur commune, culture, horizon et modèle. Le résultat d'un calcul est le même pour tous les visiteurs : une ligne par combinaison, recalculée sur place (`ON DUPLICATE KEY UPDATE`). La base ne grossit donc plus à chaque visite. `id_session` et `id_utilisateur` gardent seulement la trace du dernier demandeur ; DEV ne doit **pas** s'en servir pour retrouver une ligne.
+
+**À décider avec l'équipe (RGPD) :** `id_utilisateur` a un `ON DELETE CASCADE`. Comme la ligne est partagée, supprimer un compte efface une ligne utilisée par d'autres (elle se recalcule à la visite suivante). Piste : retirer `id_utilisateur` de cette table ou passer à `ON DELETE SET NULL`.
 
 L'identifiant est créé à la première visite (`"sess_" + uuid4().hex`), rangé dans la session Flask (cookie signé avec `SECRET_KEY`) et réutilisé ensuite. En production, `SECRET_KEY` doit être définie dans les variables d'environnement : avec la valeur par défaut, un cookie de session pourrait être falsifié.
 
@@ -143,10 +151,12 @@ Le module de calcul renvoie un objet JSON unique. Les valeurs de gel, de stress 
 | `nb_annees_incompletes` | `int` | Nombre d'années exclues car trop incomplètes (moins de 90 % des jours attendus). |
 | `serie_incomplete` | `bool` | `true` si aucune année n'est complète : le calcul porte alors sur les données disponibles. |
 | `nb_jours_ignores` | `int` | Nombre de jours écartés (valeur manquante ou incohérente). |
+| `version_calcul` | `string` | Version de la méthode de calcul, définie par la constante `VERSION_CALCUL` du module (valeur actuelle : `"j4.1-saison"`). `"j3-annee"` désigne les anciens calculs sur l'année entière. |
+| `mois_debut`, `mois_fin` | `int` ou `null` | Saison utilisée pour le calcul (mois de 1 à 12, inclus), reprise de `Dim_Culture`. `null` et `null` si le calcul porte sur l'année entière (colza). Pas écrits dans `Fact_Indicateur` : la saison dépend de la culture. |
 
 ### 3.2 Exemple de payload sortant
 
-Résultat obtenu sur `sample_data_13.json` (Toulouse, maïs, année 2010, sans latitude) :
+Résultat obtenu sur `sample_data_13.json` (Toulouse, maïs, année 2010, sans latitude), avec la saison du maïs (avril à octobre) :
 
 ```json
 {
@@ -156,8 +166,8 @@ Résultat obtenu sur `sample_data_13.json` (Toulouse, maïs, année 2010, sans l
   "id_modele": 1,
   "id_session": "sample_export_s42",
   "id_utilisateur": null,
-  "jours_gel": 20.0,
-  "gdd": 3136.9,
+  "jours_gel": 0.0,
+  "gdd": 2661.9,
   "jours_stress_thermique": 11.0,
   "bilan_hydrique_mm": null,
   "id_verdict": 1,
@@ -165,13 +175,18 @@ Résultat obtenu sur `sample_data_13.json` (Toulouse, maïs, année 2010, sans l
   "nb_annees": 1,
   "nb_annees_incompletes": 0,
   "serie_incomplete": false,
-  "nb_jours_ignores": 0
+  "nb_jours_ignores": 0,
+  "version_calcul": "j4.1-saison",
+  "mois_debut": 4,
+  "mois_fin": 10
 }
 ```
 
+(Avec l'année entière, version `j3-annee`, le même échantillon donnait 20 jours de gel et un GDD de 3136,9.)
+
 ### 3.3 Écriture en base
 
-Le résultat est écrit dans `Fact_Indicateur` par la fonction `ecrire_fact(conn, resultat)` (requête préparée, `INSERT … ON DUPLICATE KEY UPDATE` sur la contrainte `uq_fait` : commune, culture, horizon, modèle, session). Les séries météo brutes ne sont **jamais** stockées dans le datamart.
+Le résultat est écrit dans `Fact_Indicateur` par la fonction `ecrire_fact(conn, resultat)` (requête préparée, `INSERT … ON DUPLICATE KEY UPDATE` sur la contrainte `uq_fait_grain` : commune, culture, horizon, modèle). Elle écrit aussi `version_calcul`, `serie_incomplete`, `nb_annees`, `nb_annees_incompletes` et `nb_jours_ignores` (colonnes ajoutées à `Fact_Indicateur` par `ALTER TABLE`, jamais en relançant `creation_bdd.sql`). Les séries météo brutes ne sont **jamais** stockées dans le datamart.
 
 ### 3.4 Ordre d'appel côté DEV (route `/analyse/resultat`)
 
@@ -201,6 +216,10 @@ finally:
     conn.close()                  # rend la connexion au pool
 ```
 
+### 3.5 Réutilisation d'un résultat déjà enregistré
+
+DEV peut réutiliser une ligne de `Fact_Indicateur` au lieu de recalculer, **seulement si** `version_calcul` est égale à la constante `VERSION_CALCUL` du module. Sinon il recalcule. DEV importe la constante (`from calcul_indicateurs import VERSION_CALCUL`) et ne la recopie pas à la main. Les colonnes `serie_incomplete`, `nb_annees`, `nb_annees_incompletes` et `nb_jours_ignores` permettent de garder les avertissements sur la page résultat. Les anciennes lignes (`j3-annee`) ont ces colonnes vides et ne sont pas réutilisées.
+
 ---
 
 ## 4. Règles de calcul partagées
@@ -217,31 +236,31 @@ Un indicateur n'a de sens agronomique que pendant la période où la culture est
 
 | Jalon | Règle appliquée |
 |---|---|
-| **J3 (MVP, actuel)** | **Année entière** : `"saison": None` dans `CULTURES`. Limite connue : sur l'échantillon de Toulouse, les 20 jours de gel du maïs tombent entre décembre et mars, donc hors saison ; le GDD est surestimé. |
-| **J4 (décidé)** | **Saison de la culture** : une seule période, du semis à la récolte, appliquée à tous les indicateurs de la culture (gel, GDD, stress thermique, bilan hydrique). |
+| **J3 (MVP)** | **Année entière** : `"saison": None` dans `CULTURES`. Limite connue : sur l'échantillon de Toulouse, les 20 jours de gel du maïs tombent entre décembre et mars, donc hors saison ; le GDD est surestimé. |
+| **J4.1 (en place depuis le 24/11/2026)** | **Saison de la culture** : une seule période, du semis à la récolte, appliquée à tous les indicateurs de la culture (gel, GDD, stress thermique, bilan hydrique). |
 
-**Mise en œuvre en J4 :**
+**Mise en œuvre :**
 
-- **Module (DATA) :** le paramètre `saison` de chaque culture dans `CULTURES` prend la valeur `(mois_debut, mois_fin)`, mois inclus. Le module gère déjà ce paramètre (test `test_saison_restreinte`).
-- **Base (DATA) :** deux colonnes ajoutées à `Dim_Culture` : `mois_debut` et `mois_fin` (`TINYINT`, 1 à 12). Ajout par `ALTER TABLE` sur la base partagée, **jamais en relançant `creation_bdd.sql`** (il supprime toutes les tables). Le script `creation_bdd.sql` est mis à jour en parallèle.
-- **Cohérence :** `test_coherence_dim_culture_sql` vérifie aussi que les mois de `Dim_Culture` sont identiques à ceux de `CULTURES`.
-- **Application (DEV) :** le payload ne change pas, DEV envoie toujours les années complètes de l'horizon et le module ne garde que les mois de la saison. DEV ajoute `mois_debut` / `mois_fin` au modèle `DimCulture` et affiche la période sur la page de résultat (par exemple « calculé d'avril à octobre »).
+- **Module (DATA) :** le paramètre `saison` de chaque culture dans `CULTURES` prend la valeur `(mois_debut, mois_fin)`, mois inclus, ou `None` pour l'année entière.
+- **Base (DATA) :** trois colonnes ajoutées à `Dim_Culture` : `mois_debut`, `mois_fin` (`TINYINT`, 1 à 12, `NULL` = année entière) et `source_saison` (texte). Ce sont les noms de colonnes définitifs (pas `saison_debut` / `saison_fin`). `Dim_Culture` contient aussi `temperature_plafond` (plafond du GDD : 30 pour le maïs, `NULL` sinon). Ajout par `ALTER TABLE` sur la base partagée, **jamais en relançant `creation_bdd.sql`** (il supprime toutes les tables). Le script `creation_bdd.sql` est mis à jour en parallèle.
+- **Cohérence :** les mois de `Dim_Culture` doivent rester identiques à ceux de `CULTURES`.
+- **Application (DEV) :** le payload ne change pas, DEV envoie toujours les années complètes de l'horizon et le module ne garde que les mois de la saison. DEV peut lire `mois_debut` / `mois_fin` dans `Dim_Culture` pour afficher la période sur la page de résultat (par exemple « calculé d'avril à octobre »).
 - **Nom des colonnes :** la colonne `saison` de `Dim_Temps` (valeur `'annuel'`) désigne l'horizon, pas la saison de culture ; elle n'est pas utilisée pour ce calcul.
 
-**Mois par culture (à sourcer par DATA) :**
+**Mois par culture :**
 
 | `id_culture` | Culture | `mois_debut` | `mois_fin` | Source |
 |---|---|---|---|---|
-| 1 | Maïs grain | à sourcer | à sourcer | à renseigner |
-| 2 | Tournesol | à sourcer | à sourcer | à renseigner |
-| 3 | Colza | à sourcer | à sourcer | à renseigner |
-| 4 | Pomme de terre | à sourcer | à sourcer | à renseigner |
+| 1 | Maïs grain | 4 | 10 | Terre-net : semis mi-avril à mi-mai, récolte « généralement fin septembre » pour les semis précoces. Le mois de fin (octobre) est une marge, **non sourcé précisément**. |
+| 2 | Tournesol | 3 | 10 | Terres Inovia, guide tournesol 2026 (semis dès fin mars) ; Réussir (récolte fin août à mi-octobre). |
+| 3 | Colza | `NULL` | `NULL` | Semis en août (Terres Inovia, guide colza 2025), récolte non sourcée. Le cycle dure presque 12 mois : année entière. |
+| 4 | Pomme de terre | 3 | 9 | La CAB, fiche technique pomme de terre (de saison) : plantation mi-mars, récolte mi-juillet à fin septembre. |
 
-Chaque valeur pointe vers une source réelle (Arvalis, Terres Inovia, etc.), tracée dans `Source_Seuil` comme les autres seuils.
+Les sources sont aussi écrites dans `Dim_Culture.source_saison`. Les mois viennent de sources web, pas de la fiche de seuils agronomiques (qui ne donne pas de dates).
 
-**Cultures d'hiver (colza) :** la saison passe le 31 décembre (par exemple de septembre à juillet), donc `mois_debut` > `mois_fin`. Le module accepte ce cas, mais il regroupe les jours par année civile : chaque année mélange la fin d'une campagne et le début de la suivante. Sur une moyenne de 11 ans, l'écart reste faible ; c'est une limite à connaître et à expliquer.
+**Cultures dont la saison passe le 31 décembre :** le module accepte `mois_debut` > `mois_fin`, mais il regroupe les jours par année civile : chaque année mélange la fin d'une campagne et le début de la suivante. Aucune culture actuelle n'en a besoin (le colza garde l'année entière) ; c'est une limite à connaître si on en ajoute.
 
-**Conséquence sur les valeurs de référence :** les résultats attendus des tests (gel 20, GDD 3136,9, stress 11 sur l'échantillon de Toulouse) changent pour le maïs. DATA les recalcule, ou garde ces tests en passant explicitement une saison vide au module.
+**Conséquence sur les valeurs de référence :** pour le `payload.json` de Toulouse (maïs, horizon 2050, modèle MRI, 11 années), les résultats passent de gel 6,7 / GDD 3514,6 / stress 14,7 / bilan −241,4 mm (année entière) à gel 0,0 / GDD 2854,7 / stress 14,7 / bilan −351,0 mm (avril à octobre), toujours viable. Les tests de DATA (`test_j41.py`) utilisent ces nouvelles valeurs.
 
 ---
 

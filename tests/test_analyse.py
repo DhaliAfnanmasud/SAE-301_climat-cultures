@@ -1,6 +1,8 @@
 from unittest.mock import MagicMock, patch
 
 from app import create_app
+from app.blueprints.analyse.routes import resultat
+from app.models import Utilisateur
 from app.services.apercu import agreger_par_mois
 
 ROUTES = "app.blueprints.analyse.routes"
@@ -15,14 +17,6 @@ PAYLOAD = {
         {"date": "2049-01-02", "t_min": 4.0, "t_max": 12.0, "t_moy": 8.0, "precip": 2.5},
     ],
 }
-
-# Mêmes jours, mais en juillet : dans la saison du maïs (avril-octobre),
-# pour le test qui passe par le vrai module de calcul.
-PAYLOAD_EN_SAISON = {
-    **PAYLOAD,
-    "series": [dict(j, date="2049-07" + j["date"][7:]) for j in PAYLOAD["series"]],
-}
-
 URL = "/analyse/resultat?commune=13&culture=1&horizon=2"
 
 # Résultat simulé de calculer_indicateurs (module de DATA).
@@ -33,23 +27,45 @@ INDICATEURS = {
     "bilan_hydrique_mm": -150.3, "id_verdict": 1, "verdict": "viable",
     "nb_annees": 11, "nb_annees_incompletes": 0,
     "serie_incomplete": False, "nb_jours_ignores": 0,
+    "mois_debut": 4,
+    "mois_fin": 10,
 }
 CALCUL = f"{ROUTES}.calculer_indicateurs"
 
 # Fausses lectures de la base (aucune connexion réelle n'est nécessaire).
-COMMUNE = {"id_commune": 13, "nom": "Toulouse"}
-CULTURE = {"id_culture": 1, "nom": "Maïs grain"}
-HORIZON = {"id_temps": 2, "libelle": "2050 (2040–2050)"}
+COMMUNE = {
+    "id_commune": 13,
+    "nom": "Toulouse",
+    "latitude": 43.60,
+    "longitude": 1.44,
+}
+CULTURE = {
+    "id_culture": 1,
+    "nom": "Maïs grain",
+    "mois_debut": 4,
+    "mois_fin": 10,
+}
+MODELE = {
+    "id_modele": 1,
+    "code_api": "MRI_AGCM3_2_S",
+}
+HORIZON = {
+    "id_temps": 2,
+    "libelle": "2050 (2040–2050)",
+    "date_debut": "2040-01-01",
+    "date_fin": "2050-12-31",
+}
 
 
 def _fausse_base(culture=CULTURE):
-    """Remplace les lectures en base de la route ; culture=None simule
-    une culture inconnue."""
     return patch.multiple(
         ROUTES,
         lire_commune=MagicMock(return_value=COMMUNE),
         lire_culture=MagicMock(return_value=culture),
         lire_horizon=MagicMock(return_value=HORIZON),
+        lire_modele=MagicMock(return_value=MODELE),
+        lire_indicateurs=MagicMock(return_value=None),
+        lire_series_cache=MagicMock(return_value=None),
     )
 
 
@@ -119,12 +135,29 @@ def test_serie_incomplete_affiche_un_avertissement():
 
 
 def test_chaine_complete_avec_le_vrai_module_de_calcul():
-    # Aucun faux calcul ici : le payload (2 jours) passe dans le vrai
-    # calculer_indicateurs de DATA. Deux jours ne font pas une année complète.
-    with _fausse_base(), patch(f"{ROUTES}.construire_payload", return_value=PAYLOAD_EN_SAISON):
+    # Deux journées situées dans la saison de culture du maïs
+    payload_saison = {
+        **PAYLOAD,
+        "series": [
+            {
+                **PAYLOAD["series"][0],
+                "date": "2049-05-01"
+            },
+            {
+                **PAYLOAD["series"][1],
+                "date": "2049-05-02"
+            },
+        ],
+    }
+
+    with _fausse_base(), patch(
+        f"{ROUTES}.construire_payload",
+        return_value=payload_saison
+    ):
         reponse = _client().get(URL)
 
     page = reponse.get_data(as_text=True)
+
     assert reponse.status_code == 200
     assert "Série incomplète" in page
     assert "Verdict : Non viable" in page
@@ -301,9 +334,12 @@ def test_indicateurs_avant_le_graphique_avec_nuance_et_source():
     ), patch(CALCUL, return_value=INDICATEURS):
         page = _client().get(URL).get_data(as_text=True)
 
+    # Normalisation des espaces et des retours à la ligne
+    page = " ".join(page.split())
+
     assert page.index("Indicateurs agroclimatiques") < page.index("graphique-climat")
     assert "à interpréter comme une tendance" in page
-    assert "Calcul sur l'année entière" in page
+    assert "Calcul des indicateurs sur la saison de culture" in page
     assert "CC BY 4.0" in page
 
 
@@ -336,3 +372,261 @@ def test_rien_nest_ecrit_en_base_en_cas_derreur(monkeypatch):
             _client().get(URL)
 
         mock_ecrire.assert_not_called()
+
+
+# --- Rattachement des résultats au compte connecté (contrat 2.3) ------------------
+
+def test_visiteur_anonyme_sans_id_utilisateur():
+    with _fausse_base(), patch(
+        f"{ROUTES}.construire_payload", return_value=PAYLOAD
+    ) as mock_payload, patch(CALCUL, return_value=INDICATEURS):
+        _client().get(URL)
+
+    assert mock_payload.call_args.kwargs["id_utilisateur"] is None
+
+
+def test_utilisateur_connecte_son_id_est_transmis_au_payload():
+    client = _client()
+    with client.session_transaction() as session:
+        session["_user_id"] = "5"  # ce que range Flask-Login après une connexion
+    faux_compte = Utilisateur(id_utilisateur=5, email="alice@exemple.fr")
+
+    with _fausse_base(), patch(
+        f"{ROUTES}.construire_payload", return_value=PAYLOAD
+    ) as mock_payload, patch(CALCUL, return_value=INDICATEURS), patch(
+        "app.models.utilisateur.db"
+    ) as mock_db:
+        mock_db.session.get.return_value = faux_compte
+        client.get(URL)
+
+    assert mock_payload.call_args.kwargs["id_utilisateur"] == 5
+
+
+def test_le_resultat_ecrit_en_base_est_rattache_au_compte(monkeypatch):
+    monkeypatch.setenv("ENREGISTRER_FACT", "1")
+
+    payload_connecte = {
+        **PAYLOAD,
+        "id_utilisateur": 5,
+        "series": [
+            {
+                **PAYLOAD["series"][0],
+                "date": "2049-05-01"
+            },
+            {
+                **PAYLOAD["series"][1],
+                "date": "2049-05-02"
+            },
+        ],
+    }
+
+    with _fausse_base(), patch(
+        f"{ROUTES}.construire_payload", return_value=payload_connecte
+    ), patch(f"{ROUTES}.ecrire_fact") as mock_ecrire, patch(f"{ROUTES}.db"):
+        reponse = _client().get(URL)
+
+    assert reponse.status_code == 200
+    mock_ecrire.assert_called_once()
+
+    resultat = mock_ecrire.call_args.args[1]
+
+    assert resultat["id_utilisateur"] == 5
+    assert resultat["id_session"] == "sess_test"
+    assert resultat["mois_debut"] == 4
+    assert resultat["mois_fin"] == 10
+
+
+def test_resultat_existant_evite_api_et_calcul():
+    resultat_bdd = {
+        "id_verdict": 1,
+        "jours_gel": 3.0,
+        "gdd": 1800.0,
+        "jours_stress_thermique": 8.0,
+        "bilan_hydrique_mm": -120.0,
+        "mois_debut": 4,
+        "mois_fin": 10,
+        "serie_incomplete": False,
+        "nb_annees": 10,
+        "nb_annees_incompletes": 1,
+        "nb_jours_ignores": 2,
+    }
+
+    with _fausse_base(), patch(
+        f"{ROUTES}.lire_indicateurs",
+        return_value=resultat_bdd
+    ) as mock_lecture, patch(
+        f"{ROUTES}.construire_payload"
+    ) as mock_payload, patch(
+        CALCUL
+    ) as mock_calcul, patch(
+        f"{ROUTES}.ecrire_fact"
+    ) as mock_ecrire:
+
+        reponse = _client().get(URL)
+
+    assert reponse.status_code == 200
+
+    page = reponse.get_data(as_text=True)
+
+    assert "Résultats récupérés depuis la base de données" in page
+    assert "Verdict : Viable" in page
+    assert "1800,0" in page
+
+    mock_lecture.assert_called_once()
+    mock_payload.assert_not_called()
+    mock_calcul.assert_not_called()
+    mock_ecrire.assert_not_called()
+
+    assert "incomplète exclue du calcul" in " ".join(page.split())
+    assert "2 jours sans température exploitable ignorés" in " ".join(page.split())
+
+
+def test_resultat_reutilise_conserve_le_graphique():
+    with _fausse_base(), patch(
+        f"{ROUTES}.lire_indicateurs",
+        return_value=INDICATEURS
+    ), patch(
+        f"{ROUTES}.lire_series_cache",
+        return_value=PAYLOAD["series"]
+    ) as mock_cache, patch(
+        f"{ROUTES}.construire_payload"
+    ) as mock_payload, patch(
+        CALCUL
+    ) as mock_calcul:
+
+        reponse = _client().get(URL)
+
+    assert reponse.status_code == 200
+
+    page = reponse.get_data(as_text=True)
+
+    assert "Résultats récupérés depuis la base de données" in page
+    assert "graphique-climat" in page
+    assert "Verdict : Viable" in page
+
+    mock_cache.assert_called_once_with(
+        43.60,
+        1.44,
+        "MRI_AGCM3_2_S",
+        "2040-01-01",
+        "2050-12-31",
+    )
+
+    mock_payload.assert_not_called()
+    mock_calcul.assert_not_called()
+
+
+def test_affichage_saison_de_culture():
+    with _fausse_base(), patch(
+        f"{ROUTES}.construire_payload",
+        return_value=PAYLOAD
+    ), patch(CALCUL, return_value=INDICATEURS):
+
+        reponse = _client().get(URL)
+
+    assert reponse.status_code == 200
+
+    page = " ".join(reponse.get_data(as_text=True).split())
+
+    assert "Période de calcul" in page
+    assert "Avril à octobre" in page
+
+
+def test_affichage_calcul_annuel():
+    indicateurs_annuels = {
+        **INDICATEURS,
+        "id_culture": 3,
+        "mois_debut": None,
+        "mois_fin": None,
+    }
+
+    culture_colza = {
+        **CULTURE,
+        "id_culture": 3,
+        "nom": "Colza",
+        "mois_debut": None,
+        "mois_fin": None,
+    }
+
+    with _fausse_base(culture=culture_colza), patch(
+        f"{ROUTES}.construire_payload",
+        return_value={**PAYLOAD, "id_culture": 3}
+    ), patch(CALCUL, return_value=indicateurs_annuels):
+
+        reponse = _client().get(
+            "/analyse/resultat?commune=13&culture=3&horizon=2"
+        )
+
+    assert reponse.status_code == 200
+
+    page = " ".join(reponse.get_data(as_text=True).split())
+
+    assert "Année entière (janvier à décembre)" in page
+
+
+def test_reutilisation_entre_deux_visiteurs():
+    # Deux visiteurs avec des identifiants de session différents.
+    visiteur_a = _client()
+    visiteur_b = _client()
+
+    session_a = "sess_" + "a" * 32
+    session_b = "sess_" + "b" * 32
+
+    with visiteur_a.session_transaction() as session:
+        session["id_session"] = session_a
+
+    with visiteur_b.session_transaction() as session:
+        session["id_session"] = session_b
+
+    resultat_bdd = {
+        **INDICATEURS,
+        "id_verdict": 1,
+        "serie_incomplete": False,
+        "nb_annees": 11,
+        "nb_annees_incompletes": 0,
+        "nb_jours_ignores": 0,
+    }
+
+    # On simule un résultat déjà enregistré dans la base.
+    with _fausse_base(), patch(
+        f"{ROUTES}.lire_indicateurs",
+        return_value=resultat_bdd
+    ) as mock_lecture, patch(
+        f"{ROUTES}.construire_payload"
+    ) as mock_payload, patch(
+        CALCUL
+    ) as mock_calcul, patch(
+        f"{ROUTES}.ecrire_fact"
+    ) as mock_ecrire:
+
+        reponse_a = visiteur_a.get(URL)
+        reponse_b = visiteur_b.get(URL)
+
+    assert reponse_a.status_code == 200
+    assert reponse_b.status_code == 200
+
+    page_a = reponse_a.get_data(as_text=True)
+    page_b = reponse_b.get_data(as_text=True)
+
+    message = "Résultats récupérés depuis la base de données"
+
+    assert message in page_a
+    assert message in page_b
+
+    # Les deux recherches utilisent uniquement les quatre dimensions.
+    assert mock_lecture.call_count == 2
+
+    parametres_attendus = {
+        "id_commune": 13,
+        "id_culture": 1,
+        "id_temps": 2,
+        "id_modele": 1,
+    }
+
+    for appel in mock_lecture.call_args_list:
+        assert appel.kwargs == parametres_attendus
+
+    # Aucun appel API, calcul ou nouvelle écriture.
+    mock_payload.assert_not_called()
+    mock_calcul.assert_not_called()
+    mock_ecrire.assert_not_called()

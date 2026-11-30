@@ -405,7 +405,7 @@ def test_rgpd_requete_preparee():
     ecrire_fact(conn, calculer_indicateurs(_payload_minimal(id_utilisateur=999001, id_session="x'; DROP TABLE y;--")))
     sql, params = conn.journal[0]
     assert "999001" not in sql and "DROP" not in sql
-    assert sql.count("%s") == len(params) == 13
+    assert sql.count("%s") == len(params) == 16
     assert 999001 in params and "x'; DROP TABLE y;--" in params and conn.commits == 1
 
 

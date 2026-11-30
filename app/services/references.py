@@ -44,9 +44,17 @@ def lire_commune(id_commune):
 
 def lire_culture(id_culture):
     culture = _lire(DimCulture, id_culture)
+
     if culture is None:
         return None
-    return {"id_culture": culture.id_culture, "nom": culture.nom_culture}
+
+    return {
+        "id_culture": culture.id_culture,
+        "nom": culture.nom_culture,
+        "mois_debut": culture.mois_debut,
+        "mois_fin": culture.mois_fin,
+        "source_saison": culture.source_saison,
+    }
 
 
 def lire_horizon(id_temps):
@@ -68,3 +76,12 @@ def lire_modele(id_modele):
     if modele is None:
         return None
     return {"id_modele": modele.id_modele, "code_api": modele.code_api}
+
+
+def valider_modele(code_api):
+    modele = DimModele.query.filter_by(code_api=code_api).first()
+
+    if modele is None:
+        raise ValueError("Modèle climatique inconnu.")
+
+    return modele.code_api

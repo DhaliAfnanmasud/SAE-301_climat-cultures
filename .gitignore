@@ -20,7 +20,8 @@ docs/JOURNAL-IA-*.md
 
 # Ignore le cache
 cache_dev.db
+data/cache/
 
-# Ignore le payload complet
+# Ignore les payloads temporaires
 docs/payload_exemple.json
-docs/payload.jsoncache_dev.db
+docs/payload.json

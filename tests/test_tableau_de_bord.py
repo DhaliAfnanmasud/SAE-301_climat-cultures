@@ -1,11 +1,47 @@
 from app import create_app
+from app.config import Config
+from app.extensions import db
 from app.models import DimCommune, DimCulture, DimTemps
 
 
+class TestConfig(Config):
+    TESTING = True
+    SQLALCHEMY_DATABASE_URI = "sqlite:///:memory:"
+
+
 def _client_sans_csrf():
-    app = create_app()
-    app.config["TESTING"] = True
+    app = create_app(TestConfig)
     app.config["WTF_CSRF_ENABLED"] = False
+
+    with app.app_context():
+        db.create_all()
+
+        db.session.add_all([
+            DimCommune(
+                id_commune=13,
+                code_insee="31555",
+                nom_commune="Toulouse",
+                latitude=43.6,
+                longitude=1.44
+            ),
+            DimCulture(
+                id_culture=1,
+                nom_culture="Maïs grain",
+                temperature_base=6,
+                seuil_gel=0,
+                mois_debut=4,
+                mois_fin=10
+            ),
+            DimTemps(
+                id_temps=1,
+                horizon="2030",
+                annee_debut=2025,
+                annee_fin=2035
+            )
+        ])
+
+        db.session.commit()
+
     return app, app.test_client()
 
 
@@ -182,7 +218,7 @@ def test_selection_valide_redirige_vers_resultat():
 # ------------------------------------------------------------------
 
 def test_post_sans_token_csrf_refuse():
-    app = create_app()
+    app = create_app(TestConfig)
     app.config["TESTING"] = True
     app.config["WTF_CSRF_ENABLED"] = True
 

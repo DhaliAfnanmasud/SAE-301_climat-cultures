@@ -7,7 +7,6 @@
 -- Attention : ce script supprime les tables au debut (DROP TABLE).
 -- Il ne faut plus le relancer sur la base partagee quand Fact_Indicateur
 -- contient des calculs, sinon on perd tout.
--- Pour modifier la base partagee : ALTER TABLE uniquement.
 
 -- On supprime les anciennes tables pour pouvoir relancer le script.
 -- On desactive les cles etrangeres le temps du DROP, sinon MySQL
@@ -47,14 +46,11 @@ CREATE TABLE Dim_Commune (
 -- (GDD, jours de gel, stress thermique...).
 -- Les colonnes besoin_eau et temperature_optimale peuvent etre vides
 -- (NULL) quand on n'a pas trouve de source fiable.
--- mois_debut / mois_fin : saison de la culture (semis -> recolte), mois inclus (1 a 12).
--- NULL = pas de saison, le calcul se fait sur l'annee entiere (saison_debut = 1, saison_fin = 12).
--- source_saison : d'ou viennent ces deux mois (tracabilite).
 CREATE TABLE Dim_Culture (
     id_culture               INT PRIMARY KEY AUTO_INCREMENT,
     nom_culture              VARCHAR(50) NOT NULL,
     temperature_base         DECIMAL(4,1) NOT NULL,
-    temperature_plafond      DECIMAL(4,1),                    -- plafond de t_max pour le GDD (NULL = pas de plafond)
+    temperature_plafond      DECIMAL(4,1),   -- plafond du GDD (methode plafonnee), NULL = pas de plafond
     gdd_maturite             INT,
     seuil_gel                DECIMAL(4,1) NOT NULL,
     stade_gel_reference      VARCHAR(100),
@@ -64,14 +60,13 @@ CREATE TABLE Dim_Culture (
     besoin_eau_min_mm        SMALLINT,
     besoin_eau_max_mm        SMALLINT,
     ordre_priorite_mvp       TINYINT,
-    mois_debut               TINYINT,
-    mois_fin                 TINYINT,
-    source_saison            VARCHAR(255)
+    mois_debut               TINYINT,        -- saison de culture (J4.1) : mois de debut, NULL = annee entiere
+    mois_fin                 TINYINT,        -- mois de fin (inclus)
+    source_saison            VARCHAR(255)    -- source des mois, ou 'non source'
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- Dim_Temps : les horizons de temps qu'on compare.
--- Un horizon = une periode d'environ 10 ans, bornes incluses (donc 11 annees civiles :
--- 2015-2025 pour la reference, 2040-2050 pour la projection).
+-- Un horizon = une periode de 10 ans (reference ou 2050).
 CREATE TABLE Dim_Temps (
     id_temps     INT PRIMARY KEY AUTO_INCREMENT,
     horizon      VARCHAR(20) NOT NULL,
@@ -136,7 +131,7 @@ CREATE TABLE Utilisateur (
 -- ============================
 -- LA TABLE DE FAITS (le centre de l'etoile)
 -- Une ligne = les indicateurs d'une commune pour une culture,
--- sur un horizon, avec un modele, sur une saison (et pour une session ou un utilisateur).
+-- sur un horizon, avec un modele (et pour une session ou un utilisateur).
 -- ============================
 
 CREATE TABLE Fact_Indicateur (
@@ -146,17 +141,18 @@ CREATE TABLE Fact_Indicateur (
     id_temps                INT NOT NULL,
     id_modele               INT NOT NULL,
     id_verdict              INT,
-    id_session              VARCHAR(64) NOT NULL DEFAULT '',  -- NOT NULL, sinon la contrainte UNIQUE ne bloque pas les doublons
-    id_utilisateur          INT,                              -- entier, FK vers Utilisateur (voir CONTRAT_INTERFACE.md)
+    id_session              VARCHAR(64) NOT NULL DEFAULT '',  -- derniere session qui a demande le calcul (n'est plus dans la cle)
+    id_utilisateur          INT,
     jours_gel               DECIMAL(5,1),                     -- c'est une moyenne sur 10 ans, donc il faut des decimales
     gdd                     DECIMAL(6,1),
     jours_stress_thermique  DECIMAL(5,1),                     -- pareil, moyenne sur l'horizon
     bilan_hydrique_mm       DECIMAL(6,1),
+    version_calcul          VARCHAR(20) NOT NULL DEFAULT 'j3-annee', -- version de la methode de calcul (ex. j4.1-saison)
+    serie_incomplete        TINYINT(1),                       -- 1 si aucune annee complete (serie courte)
+    nb_annees               TINYINT,                          -- annees prises en compte dans la moyenne
+    nb_annees_incompletes   TINYINT,                          -- annees exclues (moins de 90 % des jours)
+    nb_jours_ignores        INT,                              -- jours sans valeur ou incoherents, ignores
     date_calcul             TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    -- saison utilisee pour le calcul (mois inclus). 1 et 12 = annee entiere.
-    -- NOT NULL : sinon la contrainte UNIQUE ne bloque pas les doublons.
-    saison_debut            TINYINT NOT NULL DEFAULT 1,
-    saison_fin              TINYINT NOT NULL DEFAULT 12,
 
     -- liens vers les 5 dimensions
     FOREIGN KEY (id_commune) REFERENCES Dim_Commune(id_commune),
@@ -168,8 +164,10 @@ CREATE TABLE Fact_Indicateur (
     -- (c'est le droit a l'effacement du RGPD)
     FOREIGN KEY (id_utilisateur) REFERENCES Utilisateur(id_utilisateur) ON DELETE CASCADE,
 
-    -- on ne veut pas deux fois le meme calcul pour la meme combinaison (saison comprise)
-    UNIQUE KEY uq_fait (id_commune, id_culture, id_temps, id_modele, id_session, saison_debut, saison_fin)
+    -- grain : une ligne = une commune + une culture + un horizon + un modele.
+    -- la session n'est plus dans la cle (retour du prof, jalon 2) : le resultat est le meme
+    -- pour tous les visiteurs, donc on le recalcule dans la meme ligne au lieu d'en creer une par visite
+    UNIQUE KEY uq_fait_grain (id_commune, id_culture, id_temps, id_modele)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- ============================================================
@@ -199,15 +197,11 @@ INSERT INTO Dim_Commune (code_insee, nom_commune, latitude, longitude, altitude_
 -- Choix que j'ai faits :
 --  - pomme de terre : base 5 et pas 6, parce que le GDD de 1050 de la fiche est calcule en base 5
 --  - colza : stress thermique a 29, c'est le seuil critique de la fiche (25 = seulement une alerte)
---  - tournesol : gel a -4, valeur intermediaire de la fourchette -7 a -2 (les sources ne sont pas d'accord ;
---    ce n'est PAS la valeur la plus prudente, qui serait -2) -> point a arbitrer, voir fiche de seuils 8.1
---  - temperature_plafond : 30 pour le mais (cumul plafonne a 30 C), NULL pour les autres cultures
---  Ces valeurs doivent rester identiques a CULTURES dans calcul_indicateurs.py (test_coherence_dim_culture_sql).
---  - mois_debut / mois_fin : saison de la culture (semis -> recolte), NULL = annee entiere (colza : recolte non sourcee)
+--  - tournesol : gel a -4, une valeur au milieu de la fourchette -7 a -2 (les sources ne sont pas d'accord)
 INSERT INTO Dim_Culture
 (nom_culture, temperature_base, temperature_plafond, gdd_maturite, seuil_gel, stade_gel_reference, seuil_stress_thermique, temperature_optimale_min, temperature_optimale_max, besoin_eau_min_mm, besoin_eau_max_mm, ordre_priorite_mvp, mois_debut, mois_fin, source_saison) VALUES
-('Maïs grain',      6.0, 30.0, 1600,   0.0, 'avant 5-6 feuilles',            35.0, 25.0, 30.0, NULL, NULL, 1, 4, 10, 'Terre-net : semis mi-avril à mi-mai, récolte fin septembre (semis précoces), mois_fin = 10 non sourcé précisément'),
-('Tournesol',       6.0, NULL, 1500,  -4.0, 'stade cotylédons (-7 à -2°C)',  34.0, 20.0, 27.0,  230,  230, 2, 3, 10, 'Terres Inovia guide tournesol 2026 (semis dès fin mars), Réussir (récolte fin août à mi-octobre)'),
+('Maïs grain',      6.0, 30.0, 1600,   0.0, 'avant 5-6 feuilles',            35.0, 25.0, 30.0, NULL, NULL, 1, 4, 10, 'Terre-net : semis mi-avril à mi-mai, récolte fin septembre (semis précoces) - mois_fin = 10 non sourcé précisément'),
+('Tournesol',       6.0, NULL, 1500,  -4.0, 'stade cotylédons (-7 à -2°C)',  34.0, 20.0, 27.0,  230,  230, 2, 3, 10, 'Terres Inovia guide tournesol 2026 (semis dès fin mars) - Réussir (récolte fin août à mi-octobre)'),
 ('Colza',           0.0, NULL, 2330, -15.0, 'bien implanté (létal : -18°C)', 29.0, 10.0, 30.0,  600,  650, 3, NULL, NULL, 'Semis en août (Terres Inovia 2025), récolte non sourcée : année entière'),
 ('Pomme de terre',  5.0, NULL, 1050,  -2.0, 'stade feuillage',               28.0, NULL, 18.0,  350,  450, 4, 3, 9, 'La CAB, fiche technique pomme de terre : plantation mi-mars, récolte mi-juillet à fin septembre');
 
@@ -217,7 +211,6 @@ INSERT INTO Dim_Modele (code_api, nom_complet, origine) VALUES
 ('CMCC_CM2_VHR4', 'CMCC-CM2-VHR4', 'CMCC, Italie - modèle de comparaison');
 
 -- 2 horizons : la periode de reference et la projection 2050
--- (la colonne saison de Dim_Temps = 'annuel' designe l'horizon, pas la saison de culture)
 INSERT INTO Dim_Temps (horizon, annee_debut, annee_fin, saison) VALUES
 ('reference', 2015, 2025, 'annuel'),
 ('2050',      2040, 2050, 'annuel');

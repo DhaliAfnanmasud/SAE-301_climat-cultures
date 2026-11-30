@@ -72,11 +72,8 @@ def valider_commune(id_commune):
     raise ValueError("Commune inconnue.")
 
 
-def recuperer_climat(latitude, longitude, modele, date_debut, date_fin):
-    # Validation AVANT tout appel à Open-Meteo
-    valider_dates(date_debut, date_fin)
-
-    parametres = {
+def construire_parametres(latitude, longitude, modele, date_debut, date_fin):
+    return {
         "latitude": latitude,
         "longitude": longitude,
         "start_date": date_debut,
@@ -85,6 +82,19 @@ def recuperer_climat(latitude, longitude, modele, date_debut, date_fin):
         "daily": VARIABLES,
         "timezone": TIMEZONE,
     }
+
+
+def recuperer_climat(latitude, longitude, modele, date_debut, date_fin):
+    # Validation AVANT tout appel à Open-Meteo
+    valider_dates(date_debut, date_fin)
+
+    parametres = construire_parametres(
+        latitude,
+        longitude,
+        modele,
+        date_debut,
+        date_fin,
+    )
 
     cle = generer_cle_cache(parametres)
     donnees_cache = lire_cache(cle)
@@ -203,6 +213,7 @@ def transformer_reponse(daily):
     # on retourne la liste complète
     return series
 
+
 def recuperer_series_commune(id_commune, modele, date_debut, date_fin):
     # cherche la commune dans le CSV et lève une erreur si elle n'existe pas 
     commune = valider_commune(id_commune)
@@ -218,3 +229,32 @@ def recuperer_series_commune(id_commune, modele, date_debut, date_fin):
         "latitude": latitude,
         "series": transformer_reponse(daily),
     }
+
+
+def lire_series_cache(latitude, longitude, modele, date_debut, date_fin):
+    """Récupère les séries en cache sans appeler Open-Meteo.
+
+    Utilise les mêmes paramètres et la même clé que recuperer_climat().
+    Permet de conserver le graphique lors de la réutilisation
+    d'indicateurs enregistrés dans Fact_Indicateur.
+
+    Renvoie None si les séries ne sont pas présentes dans le cache.
+    """
+
+    valider_dates(date_debut, date_fin)
+
+    parametres = construire_parametres(
+        latitude,
+        longitude,
+        modele,
+        date_debut,
+        date_fin,
+    )
+
+    cle = generer_cle_cache(parametres)
+    daily = lire_cache(cle)
+
+    if daily is None:
+        return None
+
+    return transformer_reponse(daily)
