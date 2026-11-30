@@ -28,7 +28,11 @@ def base_de_test():
             DimCommune(id_commune=13, code_insee="31555", nom_commune="Toulouse",
                        latitude=43.60, longitude=1.44),
             DimCulture(id_culture=1, nom_culture="Maïs grain",
-                       temperature_base=8.0, seuil_gel=-2.0),
+            temperature_base=8.0, seuil_gel=-2.0,
+            mois_debut=4, mois_fin=10),
+            DimCulture(id_culture=3, nom_culture="Colza",
+                    temperature_base=0.0, seuil_gel=-15.0,
+                    mois_debut=None, mois_fin=None),
             DimTemps(id_temps=2, horizon="2050", annee_debut=2040, annee_fin=2050),
             DimModele(id_modele=1, code_api="MRI_AGCM3_2_S"),
         ])
@@ -72,3 +76,17 @@ def test_lire_horizon_reconstruit_les_dates(base_de_test):
 def test_lire_culture_et_modele(base_de_test):
     assert lire_culture(1)["nom"] == "Maïs grain"
     assert lire_modele(1)["code_api"] == "MRI_AGCM3_2_S"
+
+
+def test_lire_culture_renvoie_la_saison(base_de_test):
+    culture = lire_culture(1)
+
+    assert culture["mois_debut"] == 4
+    assert culture["mois_fin"] == 10
+
+
+def test_lire_culture_sans_saison(base_de_test):
+    culture = lire_culture(3)
+
+    assert culture["mois_debut"] is None
+    assert culture["mois_fin"] is None

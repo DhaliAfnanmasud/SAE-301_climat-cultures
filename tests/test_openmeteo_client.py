@@ -12,6 +12,7 @@ from requests.exceptions import Timeout
 from app.services.cache import generer_cle_cache
 from sqlalchemy import create_engine
 from app.services import cache
+from app.services.openmeteo_client import lire_series_cache
 
 
 def test_format_contrat_dev_data():
@@ -527,3 +528,45 @@ def test_cache_multi_modeles(tmp_path, monkeypatch):
 
     finally:
         moteur_test.dispose()
+
+
+def test_lire_series_cache_existant():
+    daily = {
+        "time": ["2049-05-01"],
+        "temperature_2m_min": [5.0],
+        "temperature_2m_max": [12.0],
+        "temperature_2m_mean": [8.5],
+        "precipitation_sum": [0.1],
+    }
+
+    with patch(
+        "app.services.openmeteo_client.lire_cache",
+        return_value=daily
+    ), patch(
+        "app.services.openmeteo_client.requests.get"
+    ) as mock_api:
+
+        resultat = lire_series_cache(
+            43.60, 1.44, "MRI_AGCM3_2_S",
+            "2049-01-01", "2049-12-31"
+        )
+
+    assert resultat == transformer_reponse(daily)
+    mock_api.assert_not_called()
+
+
+def test_lire_series_cache_absent():
+    with patch(
+        "app.services.openmeteo_client.lire_cache",
+        return_value=None
+    ), patch(
+        "app.services.openmeteo_client.requests.get"
+    ) as mock_api:
+
+        resultat = lire_series_cache(
+            43.60, 1.44, "MRI_AGCM3_2_S",
+            "2049-01-01", "2049-12-31"
+        )
+
+    assert resultat is None
+    mock_api.assert_not_called()

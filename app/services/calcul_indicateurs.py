@@ -54,6 +54,12 @@ VERDICTS = {1: "viable", 2: "menacee", 3: "non_viable"}
 SEUIL_STRESS_VIABLE = 15    # jours/an de stress thermique : <= 15 -> viable
 SEUIL_STRESS_MENACEE = 30   # <= 30 -> menacée, au-delà -> non viable
 
+# Version du calcul : a changer a chaque fois que la methode change (saison, formule...).
+# Elle est ecrite dans Fact_Indicateur.version_calcul pour ne reutiliser que les resultats compatibles.
+#   j3-annee    : indicateurs sur l'annee entiere (J3)
+#   j4.1-saison : indicateurs sur la saison de culture (J4.1)
+VERSION_CALCUL = "j4.1-saison"
+
 AGREGATION = "moyenne"      # "moyenne" (par an) ou "somme" sur toute la série
 COUVERTURE_MIN = 0.9        # part minimale des jours attendus pour qu'une année soit « complète »
 
@@ -248,8 +254,10 @@ def calculer_indicateurs(payload: dict, cultures: dict | None = None) -> dict:
         "nb_annees_incompletes": len(par_annee) - sum(complete.values()),
         "serie_incomplete": serie_incomplete,
         "nb_jours_ignores": sum(r["ignores"] for r in resultats),
-        "saison_debut": culture["saison"][0] if culture["saison"] else 1,
-        "saison_fin": culture["saison"][1] if culture["saison"] else 12,
+        "version_calcul": VERSION_CALCUL,
+        # saison utilisee pour le calcul (None, None = annee entiere) : sert a afficher "calcule d'avril a octobre"
+        "mois_debut": culture["saison"][0] if culture["saison"] else None,
+        "mois_fin": culture["saison"][1] if culture["saison"] else None,
     }
 
 
@@ -259,13 +267,16 @@ def calculer_indicateurs(payload: dict, cultures: dict | None = None) -> dict:
 SQL_UPSERT = """
 INSERT INTO Fact_Indicateur
   (id_commune, id_culture, id_temps, id_modele, id_verdict, id_session,
-   id_utilisateur, saison_debut, saison_fin, jours_gel, gdd,
-   jours_stress_thermique, bilan_hydrique_mm, date_calcul)
-VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, NOW())
+   id_utilisateur, jours_gel, gdd, jours_stress_thermique, bilan_hydrique_mm,
+   version_calcul, serie_incomplete, nb_annees, nb_annees_incompletes, nb_jours_ignores, date_calcul)
+VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, NOW())
 ON DUPLICATE KEY UPDATE
   id_verdict = VALUES(id_verdict), jours_gel = VALUES(jours_gel), gdd = VALUES(gdd),
   jours_stress_thermique = VALUES(jours_stress_thermique),
-  bilan_hydrique_mm = VALUES(bilan_hydrique_mm), date_calcul = NOW()
+  bilan_hydrique_mm = VALUES(bilan_hydrique_mm),
+  version_calcul = VALUES(version_calcul), serie_incomplete = VALUES(serie_incomplete),
+  nb_annees = VALUES(nb_annees), nb_annees_incompletes = VALUES(nb_annees_incompletes),
+  nb_jours_ignores = VALUES(nb_jours_ignores), date_calcul = NOW()
 """
 
 
@@ -278,7 +289,9 @@ def ecrire_fact(conn, resultat: dict) -> None:
     with conn.cursor() as cur:
         cur.execute(SQL_UPSERT, (
             r["id_commune"], r["id_culture"], r["id_temps"], r["id_modele"], r["id_verdict"],
-            r["id_session"] or "", r["id_utilisateur"], r["saison_debut"], r["saison_fin"],
-            r["jours_gel"], r["gdd"], r["jours_stress_thermique"], r["bilan_hydrique_mm"],
+            r["id_session"] or "", r["id_utilisateur"], r["jours_gel"], r["gdd"],
+            r["jours_stress_thermique"], r["bilan_hydrique_mm"],
+            r["version_calcul"], int(r["serie_incomplete"]), r["nb_annees"],
+            r["nb_annees_incompletes"], r["nb_jours_ignores"],
         ))
     conn.commit()

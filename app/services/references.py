@@ -44,9 +44,17 @@ def lire_commune(id_commune):
 
 def lire_culture(id_culture):
     culture = _lire(DimCulture, id_culture)
+
     if culture is None:
         return None
-    return {"id_culture": culture.id_culture, "nom": culture.nom_culture}
+
+    return {
+        "id_culture": culture.id_culture,
+        "nom": culture.nom_culture,
+        "mois_debut": culture.mois_debut,
+        "mois_fin": culture.mois_fin,
+        "source_saison": culture.source_saison,
+    }
 
 
 def lire_horizon(id_temps):

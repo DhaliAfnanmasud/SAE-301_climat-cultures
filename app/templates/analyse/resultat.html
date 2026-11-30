@@ -11,9 +11,9 @@ endblock %} {% block content %}
   <a href="{{ request.full_path }}" class="btn btn-climat">
     <i class="bi bi-arrow-clockwise" aria-hidden="true"></i> Réessayer
   </a>
-  <a href="{{ url_for('main.home') }}" class="btn btn-outline-secondary"
-    >Retour à l'accueil</a
-  >
+  <a href="{{ url_for('main.home') }}" class="btn btn-outline-secondary">
+    Retour à l'accueil
+  </a>
 
   {% else %} {# Rappel du choix de l'utilisateur #}
   <dl class="row mt-4">
@@ -23,10 +23,30 @@ endblock %} {% block content %}
     <dd class="col-sm-9">{{ nom_culture }}</dd>
     <dt class="col-sm-3">Horizon</dt>
     <dd class="col-sm-9">{{ libelle_horizon }}</dd>
+
+    {% set mois = [ "janvier", "février", "mars", "avril", "mai", "juin",
+    "juillet", "août", "septembre", "octobre", "novembre", "décembre" ] %} {%
+    set debut = indicateurs.get("mois_debut") %} {% set fin =
+    indicateurs.get("mois_fin") %}
+
+    <dt class="col-sm-3">Période de calcul</dt>
+    <dd class="col-sm-9">
+      {% if debut is none and fin is none %} Année entière (janvier à décembre)
+      {% elif debut and fin %} {{ mois[debut - 1]|capitalize }} à {{ mois[fin -
+      1] }} {% else %} Non renseignée {% endif %}
+    </dd>
   </dl>
 
   {# Indicateurs calculés par le module de DATA #}
   <h2 class="h4 mt-5">Indicateurs agroclimatiques</h2>
+
+  {% if resultat_reutilise %}
+  <div class="alert alert-info" role="status">
+    Résultats récupérés depuis la base de données. Aucun nouveau calcul n'a été
+    nécessaire.
+  </div>
+  {% endif %}
+
   <p class="text-muted">
     Valeurs moyennes par an sur l'horizon choisi ({{ indicateurs.nb_annees }}
     année{{ 's' if indicateurs.nb_annees > 1 }} prise{{ 's' if
@@ -103,9 +123,9 @@ endblock %} {% block content %}
 
   {% if indicateurs.nb_jours_ignores %}
   <p class="text-muted small mt-2">
-    {{ indicateurs.nb_jours_ignores }} jour{{ 's' if
-    indicateurs.nb_jours_ignores > 1 }} sans température exploitable ignoré{{
-    's' if indicateurs.nb_jours_ignores > 1 }}.
+    {% if indicateurs.nb_jours_ignores > 1 %} {{ indicateurs.nb_jours_ignores }}
+    jours sans température exploitable ignorés. {% else %} 1 jour sans
+    température exploitable ignoré. {% endif %}
   </p>
   {% endif %}
 
@@ -128,8 +148,9 @@ endblock %} {% block content %}
     (licence CC BY 4.0).
   </p>
 
+  {# Aperçu des séries climatiques (Chart.js) si elles sont disponibles #} {% if
+  donnees %}
   <h2 class="h4 mt-5">Évolution du climat</h2>
-  {# Aperçu des séries climatiques (Chart.js) #}
   <figure class="mt-4">
     <div style="position: relative; height: 420px">
       <canvas
@@ -140,17 +161,23 @@ endblock %} {% block content %}
     </div>
     <figcaption class="text-muted mt-2">
       Moyennes mensuelles calculées à partir de {{ nb_jours }} jours de données
-      climatiques simulées.
+      climatiques simulées. Le graphique présente l'ensemble de l'horizon, y
+      compris les mois hors saison de culture.
     </figcaption>
   </figure>
+  {% else %}
+  <p class="text-muted mt-4">
+    Graphique climatique non disponible pour ce résultat enregistré.
+  </p>
+  {% endif %}
 
   <a href="{{ url_for('main.home') }}" class="btn btn-outline-secondary">
     <i class="bi bi-arrow-left" aria-hidden="true"></i> Retour à l'accueil
   </a>
   {% endif %}
 </div>
-{% endblock %} {% block scripts %} {% if not erreur %} {# Données du graphique,
-injectées en JSON sûr (échappé par Jinja) #}
+{% endblock %} {% block scripts %} {% if not erreur and donnees %} {# Données du
+graphique, injectées en JSON sûr (échappé par Jinja) #}
 <script id="donnees-climat" type="application/json">
   {{ donnees|tojson }}
 </script>

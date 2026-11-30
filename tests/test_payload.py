@@ -1,9 +1,10 @@
 import pytest
-from unittest.mock import MagicMock, patch
 
+from unittest.mock import MagicMock, patch
 from app import create_app
 from app.services.payload import construire_payload
 from app.services.session_id import obtenir_id_session
+from flask import session
 
 # Clés conforme au contrat d'interface -----------------------------------
 CLES_CONTRAT = {
@@ -152,3 +153,33 @@ def test_id_session_different_entre_deux_visiteurs():
         deux = obtenir_id_session()
 
     assert un != deux
+
+
+@pytest.mark.parametrize("identifiant", [None, "", "   ", 123])
+def test_payload_refuse_session_invalide(identifiant):
+    with _fausse_base(), patch(
+        "app.services.payload.recuperer_climat"
+    ) as mock_api:
+
+        with pytest.raises(
+            ValueError,
+            match="Identifiant de session obligatoire"
+        ):
+            construire_payload(13, 1, 2, 1, identifiant)
+
+        mock_api.assert_not_called()
+
+
+@pytest.mark.parametrize("identifiant", [None, "", "   ", 123])
+def test_session_invalide_est_renouvelee(identifiant):
+    app = create_app()
+
+    with app.test_request_context():
+        session["id_session"] = identifiant
+
+        resultat = obtenir_id_session()
+
+        assert isinstance(resultat, str)
+        assert resultat.startswith("sess_")
+        assert len(resultat) == 37
+        assert obtenir_id_session() == resultat
