@@ -169,6 +169,15 @@ def test_mon_compte_affiche_l_email_quand_connecte(client):
     assert EMAIL in reponse.get_data(as_text=True)
 
 
+def test_mon_compte_precise_que_les_analyses_ne_sont_pas_liees_au_compte(client):
+    _inscrire(client)
+    _connecter(client)
+
+    page = client.get("/compte/mon-compte").get_data(as_text=True)
+
+    assert "ne sont pas liées à votre compte" in page
+
+
 def test_deconnexion_ferme_la_session_et_oublie_l_id_session(client):
     _inscrire(client)
     _connecter(client)

@@ -1,10 +1,10 @@
 # Contrat d'Interface DEV ⇄ DATA — SAÉ 3.01 (Climat & Cultures)
 
-**Version :** 1.7
-**Date :** 30/11/2026
+**Version :** 1.8
+**Date :** 01/12/2026
 **Jalon :** Jalon 2 (Semaine 41, mis à jour en S45), complété en Jalon 3 (S47) pour l'intégration et en Jalon 4.1 (S49)
 **Format retenu :** JSON ➔ JSON
-**Statut :** Validé par DATA le 30/11/2026 (conforme au schéma en étoile du datamart et au module `calcul_indicateurs.py`)
+**Statut :** v1.7 validée par DATA le 30/11/2026 (conforme au schéma en étoile du datamart et au module `calcul_indicateurs.py`) ; v1.8 à faire valider par DATA
 
 ### Historique des versions
 
@@ -18,6 +18,7 @@
 | 1.5 | 29/11/2026 | Sortie DATA : ajout de `version_calcul` (3.1). Les champs `version_calcul`, `serie_incomplete`, `nb_annees`, `nb_annees_incompletes` et `nb_jours_ignores` sont aussi écrits dans `Fact_Indicateur` (3.3). Règle de réutilisation d'un résultat déjà enregistré (3.5). |
 | 1.6 | 30/11/2026 | Sortie DATA : ajout de `mois_debut` et `mois_fin` (saison utilisée pour le calcul, `null` si année entière), pour afficher la période sur la page résultat (3.1). `creation_bdd.sql` aligné sur la base : colonne `temperature_plafond` de `Dim_Culture` (4.1). |
 | 1.7 | 30/11/2026 | La session sort du grain de `Fact_Indicateur` (retour du prof, jalon 2) : la contrainte devient `uq_fait_grain` sur (commune, culture, horizon, modèle). Une ligne est partagée entre tous les visiteurs. Règle 2.3 et écriture en base (3.3) mises à jour. Anciens doublons de test supprimés en base. |
+| 1.8 | 01/12/2026 | Décision RGPD sur la ligne partagée (2.3, 3.3) : DEV n'écrit plus aucune identité dans `Fact_Indicateur`. `id_session` et `id_utilisateur` sont neutralisés (`''` et `NULL`) avant `ecrire_fact` ; la table ne contient plus aucune donnée personnelle. Les deux champs restent dans le payload d'entrée (inchangé). À faire côté DATA : clé étrangère, nettoyage des anciennes lignes, requêtes RGPD (2.3). |
 
 
 ---
@@ -96,9 +97,19 @@ DEV envoie toujours un `id_session`, que le visiteur soit anonyme ou connecté. 
 | Anonyme | `"sess_…"` | `null` |
 | Connecté | `"sess_…"` | id du compte (`int`) |
 
-**Depuis la v1.7, la session ne fait plus partie de la clé.** La contrainte `uq_fait_grain` de `Fact_Indicateur` porte sur commune, culture, horizon et modèle. Le résultat d'un calcul est le même pour tous les visiteurs : une ligne par combinaison, recalculée sur place (`ON DUPLICATE KEY UPDATE`). La base ne grossit donc plus à chaque visite. `id_session` et `id_utilisateur` gardent seulement la trace du dernier demandeur ; DEV ne doit **pas** s'en servir pour retrouver une ligne.
+**Depuis la v1.7, la session ne fait plus partie de la clé.** La contrainte `uq_fait_grain` de `Fact_Indicateur` porte sur commune, culture, horizon et modèle. Le résultat d'un calcul est le même pour tous les visiteurs : une ligne par combinaison, recalculée sur place (`ON DUPLICATE KEY UPDATE`). La base ne grossit donc plus à chaque visite. DEV ne doit **pas** s'en servir pour retrouver une ligne.
 
-**À décider avec l'équipe (RGPD) :** `id_utilisateur` a un `ON DELETE CASCADE`. Comme la ligne est partagée, supprimer un compte efface une ligne utilisée par d'autres (elle se recalcule à la visite suivante). Piste : retirer `id_utilisateur` de cette table ou passer à `ON DELETE SET NULL`.
+**Aucune identité dans la table partagée (v1.8).** Depuis la v1.8, DEV n'écrit plus ni `id_session` ni `id_utilisateur` dans `Fact_Indicateur` : il les remplace par `''` et `NULL` juste avant d'appeler `ecrire_fact`. Les deux champs restent dans le payload d'entrée (le contrat entrant ne change pas) ; DEV continue de renouveler `id_session` à la connexion et à la déconnexion, uniquement pour protéger la session (fixation de session). Le résultat étant le même pour tous les visiteurs, conserver l'identité du demandeur n'avait aucune finalité.
+
+**Décision RGPD (v1.8).** `id_utilisateur` avait un `ON DELETE CASCADE` : comme la ligne est partagée, supprimer un compte aurait effacé une ligne utilisée par d'autres. Décision : ne plus écrire l'identité (ci-dessus). `Fact_Indicateur` ne contient donc plus aucune donnée personnelle ; la seule table qui en contient est `Utilisateur`.
+
+**À faire côté DATA (v1.8, à valider) :**
+
+1. Remplacer la clé étrangère `id_utilisateur` par `ON DELETE SET NULL` (ou retirer la colonne), dans la base et dans `creation_bdd.sql`.
+2. Nettoyer les lignes existantes : `id_utilisateur` à `NULL` et `id_session` à `''`, **sauf** la ligne de référence `sample_export_s42` (marqueur des tests et de la purge).
+3. Revoir les requêtes RGPD : l'accès, l'effacement et l'anonymisation par `id_utilisateur` (R1 à R3) ne concernent plus `Fact_Indicateur` ; la purge des sessions anonymes (R4, §5.4 de la conception RGPD) n'a plus d'objet pour des données personnelles.
+4. Mettre à jour le document de conception RGPD (inventaire des données, principes, mesures, droits des personnes). Il mentionne encore bcrypt : le code utilise le hachage de `werkzeug`.
+5. Un historique « Mes recherches » par utilisateur, si l'équipe le garde, passera par une table séparée (compte, résultat, date) avec suppression en cascade sur cette table uniquement.
 
 L'identifiant est créé à la première visite (`"sess_" + uuid4().hex`), rangé dans la session Flask (cookie signé avec `SECRET_KEY`) et réutilisé ensuite. En production, `SECRET_KEY` doit être définie dans les variables d'environnement : avec la valeur par défaut, un cookie de session pourrait être falsifié.
 
@@ -186,7 +197,7 @@ Résultat obtenu sur `sample_data_13.json` (Toulouse, maïs, année 2010, sans l
 
 ### 3.3 Écriture en base
 
-Le résultat est écrit dans `Fact_Indicateur` par la fonction `ecrire_fact(conn, resultat)` (requête préparée, `INSERT … ON DUPLICATE KEY UPDATE` sur la contrainte `uq_fait_grain` : commune, culture, horizon, modèle). Elle écrit aussi `version_calcul`, `serie_incomplete`, `nb_annees`, `nb_annees_incompletes` et `nb_jours_ignores` (colonnes ajoutées à `Fact_Indicateur` par `ALTER TABLE`, jamais en relançant `creation_bdd.sql`). Les séries météo brutes ne sont **jamais** stockées dans le datamart.
+Le résultat est écrit dans `Fact_Indicateur` par la fonction `ecrire_fact(conn, resultat)` (requête préparée, `INSERT … ON DUPLICATE KEY UPDATE` sur la contrainte `uq_fait_grain` : commune, culture, horizon, modèle). Elle écrit aussi `version_calcul`, `serie_incomplete`, `nb_annees`, `nb_annees_incompletes` et `nb_jours_ignores` (colonnes ajoutées à `Fact_Indicateur` par `ALTER TABLE`, jamais en relançant `creation_bdd.sql`). Les séries météo brutes ne sont **jamais** stockées dans le datamart. Depuis la v1.8, DEV neutralise `id_session` (`''`) et `id_utilisateur` (`NULL`) avant l'appel (2.3) : la ligne ne contient aucune donnée personnelle.
 
 ### 3.4 Ordre d'appel côté DEV (route `/analyse/resultat`)
 

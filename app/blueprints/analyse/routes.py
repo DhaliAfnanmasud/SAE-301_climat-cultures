@@ -45,13 +45,21 @@ def _page_erreur(message):
 
 def _enregistrer_resultat(resultat):
     """Écrit le résultat dans Fact_Indicateur (fonction ecrire_fact de DATA).
+
+    La table est partagée entre tous les visiteurs (contrat v1.7) : on n'y
+    écrit AUCUNE identité. id_session et id_utilisateur sont neutralisés juste avant l'écriture. 
+    
+    Ainsi la ligne ne contient aucune
+    donnée personnelle (minimisation RGPD), et supprimer un compte ne peut
+    jamais effacer une ligne utilisée par d'autres visiteurs.
     """
     if os.environ.get("ENREGISTRER_FACT") != "1":
         return
+    resultat_partage = {**resultat, "id_session": "", "id_utilisateur": None}
     try:
         connexion = db.engine.raw_connection()
         try:
-            ecrire_fact(connexion, resultat)
+            ecrire_fact(connexion, resultat_partage)
         finally:
             connexion.close()
     except Exception:

@@ -212,7 +212,10 @@ def test_ecriture_activee_par_ENREGISTRER_FACT(monkeypatch):
         reponse = _client().get(URL)
 
     assert reponse.status_code == 200
-    mock_ecrire.assert_called_once_with(connexion, INDICATEURS)
+    # Le résultat est écrit tel quel, sauf l'identité (contrat v1.8) : jamais écrite.
+    mock_ecrire.assert_called_once_with(
+        connexion, {**INDICATEURS, "id_session": "", "id_utilisateur": None}
+    )
     connexion.close.assert_called_once()
 
 
@@ -402,7 +405,9 @@ def test_utilisateur_connecte_son_id_est_transmis_au_payload():
     assert mock_payload.call_args.kwargs["id_utilisateur"] == 5
 
 
-def test_le_resultat_ecrit_en_base_est_rattache_au_compte(monkeypatch):
+def test_le_resultat_ecrit_en_base_ne_contient_aucune_identite(monkeypatch):
+    # Contrat v1.8 : même pour un compte connecté, la ligne partagée de
+    # Fact_Indicateur n'enregistre ni id_utilisateur ni id_session.
     monkeypatch.setenv("ENREGISTRER_FACT", "1")
 
     payload_connecte = {
@@ -430,8 +435,10 @@ def test_le_resultat_ecrit_en_base_est_rattache_au_compte(monkeypatch):
 
     resultat = mock_ecrire.call_args.args[1]
 
-    assert resultat["id_utilisateur"] == 5
-    assert resultat["id_session"] == "sess_test"
+    assert resultat["id_utilisateur"] is None
+    assert resultat["id_session"] == ""
+    # Le reste du résultat est bien écrit, inchangé
+    assert resultat["jours_gel"] is not None
     assert resultat["mois_debut"] == 4
     assert resultat["mois_fin"] == 10
 
