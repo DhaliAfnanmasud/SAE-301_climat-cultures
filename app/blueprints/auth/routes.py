@@ -98,8 +98,8 @@ def connexion():
 @login_required
 def deconnexion():
     # POST uniquement (avec jeton CSRF) : une simple image ou un lien piégé ne peut pas déconnecter quelqu'un.
-    logout_user()
     session.clear()  # le prochain visiteur de ce navigateur aura un nouvel id_session
+    logout_user()
     flash("Vous êtes déconnecté.", "success")
     return redirect(url_for("main.home"))
 

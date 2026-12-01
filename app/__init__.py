@@ -1,6 +1,7 @@
 from flask import Flask, render_template
 from app.config import DevConfig
 from app.extensions import db, csrf, login_manager
+from flask_wtf.csrf import CSRFError
 
 def create_app(config_class=DevConfig):
     app = Flask(__name__)
@@ -28,5 +29,9 @@ def create_app(config_class=DevConfig):
     @app.errorhandler(500)
     def erreur_serveur(erreur):
         return render_template('errors/500.html'), 500
+
+    @app.errorhandler(CSRFError)
+    def jeton_csrf_invalide(erreur):
+        return render_template('errors/400.html'), 400
 
     return app
