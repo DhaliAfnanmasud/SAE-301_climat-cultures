@@ -4,15 +4,15 @@
 **Date :** 01/12/2026
 **Jalon :** Jalon 2 (Semaine 41, mis à jour en S45), complété en Jalon 3 (S47) pour l'intégration et en Jalon 4.1 (S49)
 **Format retenu :** JSON ➔ JSON
-**Statut :** v1.7 validée par DATA le 30/11/2026 (conforme au schéma en étoile du datamart et au module `calcul_indicateurs.py`) ; v1.8 à faire valider par DATA
+**Statut :** v1.8 validée par DATA le 01/12/2026 (conforme au schéma en étoile du datamart et au module `calcul_indicateurs.py`)
 
 ### Historique des versions
 
 | Version | Date | Changements |
 |---|---|---|
-| 1.0 | à renseigner (historique Git) | Flux entrant DEV ➔ DATA (séries météo et identifiants). |
-| 1.1 | à renseigner (historique Git) | Ajout du champ d'entrée optionnel `latitude` (bilan hydrique). Ajout du flux sortant DATA ➔ DEV (section 3), des règles de calcul partagées (section 4) et des erreurs (section 5). Précision : `id_utilisateur` est un entier. |
-| 1.2 | à renseigner (historique Git) | Préparation de l'intégration (J3). `id_session` toujours transmis par DEV, même pour un utilisateur connecté (2.3). Période d'un horizon lue dans `Dim_Temps` et `latitude` lue dans `Dim_Commune` (2.4). Correspondance des variables Open-Meteo → contrat (2.5). Ordre d'appel du module et écriture en base côté DEV (3.4). |
+| 1.0 | 25/09/2026 | Flux entrant DEV ➔ DATA (séries météo et identifiants). |
+| 1.1 | 06/11/2026 | Ajout du champ d'entrée optionnel `latitude` (bilan hydrique). Ajout du flux sortant DATA ➔ DEV (section 3), des règles de calcul partagées (section 4) et des erreurs (section 5). Précision : `id_utilisateur` est un entier. |
+| 1.2 | 20/11/2026 | Préparation de l'intégration (J3). `id_session` toujours transmis par DEV, même pour un utilisateur connecté (2.3). Période d'un horizon lue dans `Dim_Temps` et `latitude` lue dans `Dim_Commune` (2.4). Correspondance des variables Open-Meteo → contrat (2.5). Ordre d'appel du module et écriture en base côté DEV (3.4). |
 | 1.3 | 20/11/2026 | Décision d'équipe sur la fenêtre de calcul (4.1) : année entière en J3, puis saison de chaque culture à partir de J4 (une période semis → récolte par culture, colonnes `mois_debut` / `mois_fin` dans `Dim_Culture`). Mois à sourcer par DATA. |
 | 1.4 | 24/11/2026 | Mise en œuvre de la saison de culture (4.1) : mois sourcés pour chaque culture, colonnes `mois_debut`, `mois_fin` et `source_saison` dans `Dim_Culture`. Les valeurs de référence changent (voir 4.1). |
 | 1.5 | 29/11/2026 | Sortie DATA : ajout de `version_calcul` (3.1). Les champs `version_calcul`, `serie_incomplete`, `nb_annees`, `nb_annees_incompletes` et `nb_jours_ignores` sont aussi écrits dans `Fact_Indicateur` (3.3). Règle de réutilisation d'un résultat déjà enregistré (3.5). |
@@ -103,12 +103,12 @@ DEV envoie toujours un `id_session`, que le visiteur soit anonyme ou connecté. 
 
 **Décision RGPD (v1.8).** `id_utilisateur` avait un `ON DELETE CASCADE` : comme la ligne est partagée, supprimer un compte aurait effacé une ligne utilisée par d'autres. Décision : ne plus écrire l'identité (ci-dessus). `Fact_Indicateur` ne contient donc plus aucune donnée personnelle ; la seule table qui en contient est `Utilisateur`.
 
-**À faire côté DATA (v1.8, à valider) :**
+**Côté DATA (v1.8) :**
 
-1. Remplacer la clé étrangère `id_utilisateur` par `ON DELETE SET NULL` (ou retirer la colonne), dans la base et dans `creation_bdd.sql`.
-2. Nettoyer les lignes existantes : `id_utilisateur` à `NULL` et `id_session` à `''`, **sauf** la ligne de référence `sample_export_s42` (marqueur des tests et de la purge).
-3. Revoir les requêtes RGPD : l'accès, l'effacement et l'anonymisation par `id_utilisateur` (R1 à R3) ne concernent plus `Fact_Indicateur` ; la purge des sessions anonymes (R4, §5.4 de la conception RGPD) n'a plus d'objet pour des données personnelles.
-4. Mettre à jour le document de conception RGPD (inventaire des données, principes, mesures, droits des personnes). Il mentionne encore bcrypt : le code utilise le hachage de `werkzeug`.
+1. **Fait le 01/12/2026.** Clé étrangère `id_utilisateur` remplacée par `ON DELETE SET NULL` (choix retenu plutôt que de retirer la colonne), dans la base (vérifié en ligne) et dans `creation_bdd.sql`.
+2. **Fait le 01/12/2026.** Lignes existantes nettoyées : `id_utilisateur` à `NULL` et `id_session` à `''`, **sauf** la ligne de référence `sample_export_s42` (marqueur des tests et de la purge). Vérifié : 0 ligne avec une donnée personnelle.
+3. **(S51)** Revoir les requêtes RGPD : l'accès, l'effacement et l'anonymisation par `id_utilisateur` (R1 à R3) ne concernent plus `Fact_Indicateur` ; la purge des sessions anonymes (R4, §5.4 de la conception RGPD) n'a plus d'objet pour des données personnelles.
+4. **(S51)** Mettre à jour le document de conception RGPD (inventaire des données, principes, mesures, droits des personnes). Il mentionne encore bcrypt : le code utilise le hachage de `werkzeug`.
 5. Un historique « Mes recherches » par utilisateur, si l'équipe le garde, passera par une table séparée (compte, résultat, date) avec suppression en cascade sur cette table uniquement.
 
 L'identifiant est créé à la première visite (`"sess_" + uuid4().hex`), rangé dans la session Flask (cookie signé avec `SECRET_KEY`) et réutilisé ensuite. En production, `SECRET_KEY` doit être définie dans les variables d'environnement : avec la valeur par défaut, un cookie de session pourrait être falsifié.
@@ -150,7 +150,7 @@ Le module de calcul renvoie un objet JSON unique. Les valeurs de gel, de stress 
 | Champ | Type | Description |
 |---|---|---|
 | `id_commune`, `id_culture`, `id_temps`, `id_modele` | `int` | Repris à l'identique de l'entrée. |
-| `id_session` | `string` ou `null` | Repris de l'entrée. Toujours renseigné en pratique (voir 2.3) ; écrit `''` en base seulement s'il manquait. |
+| `id_session` | `string` ou `null` | Repris de l'entrée. Toujours renseigné en pratique, mais toujours `''` en base (voir 2.3). |
 | `id_utilisateur` | `int` ou `null` | Repris de l'entrée. |
 | `jours_gel` | `float` | Nombre moyen de jours par an où `t_min` est strictement inférieure au `seuil_gel` de la culture. |
 | `gdd` | `float` | Cumul moyen annuel de degrés-jours de croissance (méthode plafonnée, base et plafond de la culture). |
