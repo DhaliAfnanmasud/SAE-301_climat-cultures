@@ -37,7 +37,10 @@ MOTIF_MARQUEUR = re.compile(r"[A-Z_\-]+|<.*>|\$\{.*\}")
 
 
 def _est_un_exemple(valeur):
-    return valeur in VALEURS_D_EXEMPLE or bool(MOTIF_MARQUEUR.fullmatch(valeur))
+    if valeur in VALEURS_D_EXEMPLE or MOTIF_MARQUEUR.fullmatch(valeur):
+        return True
+    # Aucune lettre ni chiffre (ex. « / ») : c'est un morceau de motif, pas un secret.
+    return not re.search(r"[A-Za-z0-9]", valeur)
 
 
 MOTIF_AFFECTATION = re.compile(
@@ -96,7 +99,7 @@ def auditer(racine):
 
     # Motifs suspects dans les lignes ajoutées (hors tests/)
     commit_courant = fichier_courant = None
-    sortie = _git(racine, "log", "--all", "-p", "--no-color", "--format=COMMIT %h", "--", ".", ":!tests")
+    sortie = _git(racine, "log", "--all", "-p", "--no-color", "--format=COMMIT %h", "--", ".", ":!tests", ":!scripts/audit_secrets.py")
     for ligne in sortie.splitlines():
         if ligne.startswith("COMMIT "):
             commit_courant = ligne.split()[1]
