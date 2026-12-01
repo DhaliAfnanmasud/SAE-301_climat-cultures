@@ -141,8 +141,8 @@ CREATE TABLE Fact_Indicateur (
     id_temps                INT NOT NULL,
     id_modele               INT NOT NULL,
     id_verdict              INT,
-    id_session              VARCHAR(64) NOT NULL DEFAULT '',  -- derniere session qui a demande le calcul (n'est plus dans la cle)
-    id_utilisateur          INT,
+    id_session              VARCHAR(64) NOT NULL DEFAULT '',  -- reste vide : la ligne est partagee, on ne stocke aucune donnee perso ici (RGPD, contrat v1.8)
+    id_utilisateur          INT,                              -- reste NULL (ligne partagee) ; colonne gardee pour un eventuel historique
     jours_gel               DECIMAL(5,1),                     -- c'est une moyenne sur 10 ans, donc il faut des decimales
     gdd                     DECIMAL(6,1),
     jours_stress_thermique  DECIMAL(5,1),                     -- pareil, moyenne sur l'horizon
@@ -160,9 +160,8 @@ CREATE TABLE Fact_Indicateur (
     FOREIGN KEY (id_temps)   REFERENCES Dim_Temps(id_temps),
     FOREIGN KEY (id_modele)  REFERENCES Dim_Modele(id_modele),
     FOREIGN KEY (id_verdict) REFERENCES Dim_Verdict(id_verdict),
-    -- ON DELETE CASCADE : si on supprime un compte, ses calculs sont supprimes aussi
-    -- (c'est le droit a l'effacement du RGPD)
-    FOREIGN KEY (id_utilisateur) REFERENCES Utilisateur(id_utilisateur) ON DELETE CASCADE,
+ -- ON DELETE SET NULL : si on supprime un compte, la ligne reste, seul id_utilisateur passe a NULL (RGPD, contrat v1.8)
+    FOREIGN KEY (id_utilisateur) REFERENCES Utilisateur(id_utilisateur) ON DELETE SET NULL,
 
     -- grain : une ligne = une commune + une culture + un horizon + un modele.
     -- la session n'est plus dans la cle (retour du prof, jalon 2) : le resultat est le meme
