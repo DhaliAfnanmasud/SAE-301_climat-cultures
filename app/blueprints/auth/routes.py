@@ -36,20 +36,20 @@ def inscription():
             ).first()
             if deja_pris:
                 erreurs.append(MESSAGE_EMAIL_INDISPONIBLE)
-
-            utilisateur = Utilisateur(email=email)
-            utilisateur.definir_mot_de_passe(mot_de_passe)
-            utilisateur.donner_consentement()
-            db.session.add(utilisateur)
-            try:
-                db.session.commit()
-            except IntegrityError:
-                # Deux inscriptions simultanées avec le même e-mail : la BDD refuse la seconde.
-                db.session.rollback()
-                erreurs.append(MESSAGE_EMAIL_INDISPONIBLE)
             else:
-                flash("Votre compte a été créé. Vous pouvez maintenant vous connecter.", "success")
-                return redirect(url_for("auth.connexion"))
+                utilisateur = Utilisateur(email=email)
+                utilisateur.definir_mot_de_passe(mot_de_passe)
+                utilisateur.donner_consentement()
+                db.session.add(utilisateur)
+                try:
+                    db.session.commit()
+                except IntegrityError:
+                    # Deux inscriptions simultanées avec le même e-mail : la BDD refuse la seconde.
+                    db.session.rollback()
+                    erreurs.append(MESSAGE_EMAIL_INDISPONIBLE)
+                else:
+                    flash("Votre compte a été créé. Vous pouvez maintenant vous connecter.", "success")
+                    return redirect(url_for("auth.connexion"))
 
         for erreur in erreurs:
             flash(erreur, "danger")
