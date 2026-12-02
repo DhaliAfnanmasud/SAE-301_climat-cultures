@@ -12,9 +12,11 @@
     </head>
     <body class="d-flex flex-column min-vh-100">
 
+        <a class="skip-link visually-hidden-focusable" href="#contenu">Aller au contenu principal</a>
+
         {% include 'partials/navbar.html' %}
 
-        <main class="flex-grow-1">
+        <main id="contenu" tabindex="-1" class="flex-grow-1">
             {% with messages = get_flashed_messages(with_categories=true) %}
                 {% if messages %}
                     <div class="container mt-3">
