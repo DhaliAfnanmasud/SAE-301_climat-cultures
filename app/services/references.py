@@ -75,8 +75,15 @@ def lire_modele(id_modele):
     modele = _lire(DimModele, id_modele)
     if modele is None:
         return None
-    return {"id_modele": modele.id_modele, "code_api": modele.code_api}
+    return {
+        "id_modele": modele.id_modele,
+        "code_api": modele.code_api,
+        "nom": modele.nom_complet or modele.code_api,
+    }
 
+def lire_horizons():
+    """Tous les horizons de Dim_Temps, du plus ancien au plus récent."""
+    return [lire_horizon(t.id_temps) for t in DimTemps.query.order_by(DimTemps.id_temps).all()]
 
 def valider_modele(code_api):
     modele = DimModele.query.filter_by(code_api=code_api).first()
