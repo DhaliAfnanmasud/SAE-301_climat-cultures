@@ -11,6 +11,12 @@ endblock %} {% block content %}
   <a href="{{ request.full_path }}" class="btn btn-climat">
     <i class="bi bi-arrow-clockwise" aria-hidden="true"></i> Réessayer
   </a>
+  <a
+    href="{{ url_for('analyse.tableau_de_bord') }}"
+    class="btn btn-outline-secondary"
+  >
+    Modifier ma sélection
+  </a>
   <a href="{{ url_for('main.home') }}" class="btn btn-outline-secondary">
     Retour à l'accueil
   </a>

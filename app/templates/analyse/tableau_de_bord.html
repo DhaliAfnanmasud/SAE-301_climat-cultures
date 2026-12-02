@@ -7,7 +7,7 @@ Cultures{% endblock %} {% block content %}
     Choisissez une commune, une culture et un horizon temporel.
   </p>
 
-  <form method="POST">
+  <form method="POST" data-formulaire-analyse>
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
     <div class="mb-3">
       <label for="commune" class="form-label">Commune</label>
@@ -49,7 +49,26 @@ Cultures{% endblock %} {% block content %}
       </select>
     </div>
 
-    <button type="submit" class="btn btn-climat">Analyser</button>
+    <button type="submit" class="btn btn-climat" data-bouton-analyse>
+      <span
+        class="spinner-border spinner-border-sm me-2 d-none"
+        aria-hidden="true"
+        data-spinner
+      ></span>
+      <span data-libelle>Analyser</span>
+    </button>
+
+    <div
+      id="etat-analyse"
+      class="visually-hidden"
+      role="status"
+      aria-live="polite"
+    ></div>
   </form>
 </div>
+{% endblock %} {% block scripts %}
+<script
+  src="{{ url_for('static', filename='js/formulaire-analyse.js') }}"
+  defer
+></script>
 {% endblock %}
