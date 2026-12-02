@@ -1,115 +1,125 @@
 :root {
-  --cc-fond: #080f0a;
-  --cc-vert-fonce: #113d31;
-  --cc-vert-carte: #0c281c;
-  --cc-vert-bouton: #54725b;
-  --cc-vert-vif: #4baf50;
-  --cc-clair: #e8efe6;
-  --cc-clair-2: #f2f6f0;
-  --bs-link-color: #0a58ca;
-  --bs-link-color-rgb: 10, 88, 202;
-  --bs-link-hover-color: #084298;
-  --bs-link-hover-color-rgb: 8, 66, 152;
+    --cc-fond: #080f0a;
+    --cc-vert-fonce: #113d31;
+    --cc-vert-carte: #0c281c;
+    --cc-vert-bouton: #54725b;
+    --cc-vert-vif: #4baf50;
+    --cc-clair: #e8efe6;
+    --cc-clair-2: #f2f6f0;
+
+    /* Liens : le bleu par défaut de Bootstrap (#0d6efd) n'atteint pas le contraste
+       4,5:1 sur le fond clair des pages de compte (4,12). Ces valeurs donnent
+       6,44 sur blanc et 5,89 sur #f2f6f0. */
+    --bs-link-color: #0a58ca;
+    --bs-link-color-rgb: 10, 88, 202;
+    --bs-link-hover-color: #084298;
+    --bs-link-hover-color-rgb: 8, 66, 152;
 }
 
 /* Lien d'évitement (visible au focus clavier uniquement) */
 .skip-link:focus {
-  position: fixed;
-  top: 0.5rem;
-  left: 0.5rem;
-  z-index: 2000;
-  padding: 0.5rem 1rem;
-  background-color: #ffffff;
-  color: #000000;
-  border-radius: 0.25rem;
-  box-shadow: 0 0 0 3px var(--cc-vert-bouton);
+    position: fixed;
+    top: 0.5rem;
+    left: 0.5rem;
+    z-index: 2000;
+    padding: 0.5rem 1rem;
+    background-color: #ffffff;
+    color: #000000;
+    border-radius: 0.25rem;
+    box-shadow: 0 0 0 3px var(--cc-vert-bouton);
 }
 
 /* La cible du lien d'évitement reçoit le focus sans cadre parasite */
 main:focus {
-  outline: none;
+    outline: none;
 }
 
 /* Focus clavier toujours visible, sur fond sombre comme sur fond clair */
 .navbar-climat .nav-link:focus-visible,
 .navbar-climat .navbar-brand:focus-visible,
 .footer-climat a:focus-visible {
-  outline: 3px solid #ffffff;
-  outline-offset: 3px;
-  border-radius: 0.25rem;
+    outline: 3px solid #ffffff;
+    outline-offset: 3px;
+    border-radius: 0.25rem;
 }
 
 .navbar.navbar-climat {
-  background-color: var(--cc-fond);
-  --bs-navbar-color: #ffffff;
-  --bs-navbar-hover-color: var(--cc-vert-vif);
-  --bs-navbar-active-color: #ffffff;
+    background-color: var(--cc-fond);
+    --bs-navbar-color: #ffffff;
+    --bs-navbar-hover-color: var(--cc-vert-vif);
+    --bs-navbar-active-color: #ffffff;
 }
 
 .navbar-climat .nav-link {
-  font-weight: 600;
+    font-weight: 600;
 }
 
 .navbar-climat .nav-link.active {
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 0.5rem;
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.5rem;
 }
 
 .footer-climat {
-  background-color: var(--cc-vert-carte);
-  background-image:
-    linear-gradient(rgba(8, 15, 10, 0.65), rgba(8, 15, 10, 0.65)),
-    url("../img/image_fond.jpg");
-  background-size: cover;
-  background-position: center;
-  color: #ffffff;
+    background-color: var(--cc-vert-carte);
+    background-image:
+        linear-gradient(rgba(8, 15, 10, 0.65), rgba(8, 15, 10, 0.65)),
+        url('../img/image_fond.jpg');
+    background-size: cover;
+    background-position: center;
+    color: #ffffff;
 }
 
 .footer-climat a {
-  color: #ffffff;
-  text-decoration: none;
+    color: #ffffff;
+    text-decoration: none;
 }
 
 .footer-climat a:hover,
 .footer-climat a:focus-visible {
-  color: var(--cc-vert-vif);
+    color: var(--cc-vert-vif);
 }
 
 /* 92 % d'opacité : sur les zones les plus claires de l'image, le texte à 80 %
    n'atteignait que 3,97:1 (minimum AA : 4,5:1). */
 .footer-texte {
-  color: rgba(255, 255, 255, 0.92);
+    color: rgba(255, 255, 255, 0.92);
 }
 
 .footer-liens li {
-  margin-bottom: 0.75rem;
+    margin-bottom: 0.75rem;
 }
 
 .footer-liens a {
-  font-weight: 600;
-  font-size: 1.1rem;
+    font-weight: 600;
+    font-size: 1.1rem;
 }
 
 .footer-icone {
-  font-size: 1.75rem;
+    font-size: 1.75rem;
 }
 
 .btn-climat {
-  --bs-btn-color: #ffffff;
-  --bs-btn-bg: var(--cc-vert-bouton);
-  --bs-btn-border-color: var(--cc-vert-bouton);
-  --bs-btn-hover-color: #ffffff;
-  --bs-btn-hover-bg: var(--cc-vert-fonce);
-  --bs-btn-hover-border-color: var(--cc-vert-fonce);
-  --bs-btn-active-color: #ffffff;
-  --bs-btn-active-bg: var(--cc-vert-fonce);
-  --bs-btn-active-border-color: var(--cc-vert-fonce);
-  --bs-btn-focus-shadow-rgb: 84, 114, 91;
+    --bs-btn-color: #ffffff;
+    --bs-btn-bg: var(--cc-vert-bouton);
+    --bs-btn-border-color: var(--cc-vert-bouton);
+    --bs-btn-hover-color: #ffffff;
+    --bs-btn-hover-bg: var(--cc-vert-fonce);
+    --bs-btn-hover-border-color: var(--cc-vert-fonce);
+    --bs-btn-active-color: #ffffff;
+    --bs-btn-active-bg: var(--cc-vert-fonce);
+    --bs-btn-active-border-color: var(--cc-vert-fonce);
+    --bs-btn-focus-shadow-rgb: 84, 114, 91;
 }
 
 .accueil-texte {
-  max-width: 40rem;
-  margin-left: auto;
-  margin-right: auto;
+    max-width: 40rem;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+/* Bouton « Analyser » pendant le chargement (aria-disabled garde le focus clavier) */
+.btn-climat[aria-disabled="true"] {
+    opacity: 0.75;
+    cursor: progress;
 }
