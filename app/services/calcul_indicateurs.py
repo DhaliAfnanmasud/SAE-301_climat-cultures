@@ -261,6 +261,89 @@ def calculer_indicateurs(payload: dict, cultures: dict | None = None) -> dict:
     }
 
 
+# Fourchette multi-modèles (J4.2)
+
+ID_MODELE_REPERE = 1        # MRI_AGCM3_2_S : modèle repère (n° 1 dans Dim_Modele)
+NB_MODELES_MIN_FOURCHETTE = 2   # en dessous, ce n'est plus une fourchette
+INDICATEURS_FOURCHETTE = ("jours_gel", "gdd", "jours_stress_thermique", "bilan_hydrique_mm")
+
+
+def calculer_fourchette(resultats: list[dict], id_modele_repere: int = ID_MODELE_REPERE) -> dict:
+    """Résume plusieurs résultats de calculer_indicateurs (un par modèle) en une fourchette.
+
+    Entrée : liste de dicts renvoyés par calculer_indicateurs, pour la MÊME commune,
+             la MÊME culture et la MÊME période (id_temps), avec des id_modele différents.
+    Sortie : pour chaque indicateur, {min, max, repere, nb_modeles}, plus des drapeaux
+             pour que l'interface sache quoi afficher.
+
+    Règles de décision (cas dégradés) :
+      - liste vide, ou résultats incohérents (commune / culture / période différentes,
+        id_modele en double) : ValueError (c'est un bug de l'appelant, pas un cas métier).
+      - 1 seul résultat : on renvoie quand même une réponse, avec min = max = valeur
+        et fourchette_valide = False (l'interface affiche un chiffre unique, pas une fourchette).
+      - 2 résultats sur 3 : la fourchette est calculée sur les 2 (fourchette_valide = True),
+        nb_modeles = 2 pour que l'interface puisse l'indiquer.
+      - repère (MRI) absent : la fourchette est calculée sur les modèles disponibles,
+        repere = None et repere_present = False. On ne remplace PAS le repère par un autre
+        modèle (ce serait changer la signification de la valeur centrale).
+      - un indicateur absent (None) chez certains modèles, ex. bilan hydrique sans latitude :
+        ces modèles sont ignorés pour CET indicateur seulement ; si aucun n'a de valeur,
+        min = max = repere = None et nb_modeles = 0.
+    """
+    if not resultats:
+        raise ValueError("resultats vide : au moins un résultat de modèle est nécessaire")
+
+    ref = resultats[0]
+    for r in resultats:
+        for cle in ("id_commune", "id_culture", "id_temps"):
+            if r[cle] != ref[cle]:
+                raise ValueError(f"résultats incohérents : {cle} diffère ({r[cle]!r} vs {ref[cle]!r})")
+    ids = [r["id_modele"] for r in resultats]
+    if len(set(ids)) != len(ids):
+        raise ValueError(f"id_modele en double dans les résultats : {ids}")
+
+    par_modele = {r["id_modele"]: r for r in resultats}
+    repere_present = id_modele_repere in par_modele
+    nb_modeles = len(resultats)
+
+    indicateurs = {}
+    for nom in INDICATEURS_FOURCHETTE:
+        valeurs = [r[nom] for r in resultats if r.get(nom) is not None]
+        valeur_repere = par_modele[id_modele_repere].get(nom) if repere_present else None
+        indicateurs[nom] = {
+            "min": min(valeurs) if valeurs else None,
+            "max": max(valeurs) if valeurs else None,
+            "repere": valeur_repere,
+            "nb_modeles": len(valeurs),
+        }
+
+    # Verdicts : 1 = viable < 2 = menacée < 3 = non viable (ordre de Dim_Verdict).
+    id_verdicts = {r["id_modele"]: r["id_verdict"] for r in resultats}
+    pire, meilleur = max(id_verdicts.values()), min(id_verdicts.values())
+
+    return {
+        "id_commune": ref["id_commune"],
+        "id_culture": ref["id_culture"],
+        "id_temps": ref["id_temps"],
+        "id_modele_repere": id_modele_repere,
+        "modeles_utilises": sorted(ids),
+        "nb_modeles": nb_modeles,
+        "repere_present": repere_present,
+        "fourchette_valide": nb_modeles >= NB_MODELES_MIN_FOURCHETTE,
+        "serie_incomplete": any(r.get("serie_incomplete") for r in resultats),
+        "indicateurs": indicateurs,
+        "verdict": {
+            "id_verdict_repere": id_verdicts.get(id_modele_repere),
+            "id_verdict_meilleur": meilleur,
+            "id_verdict_pire": pire,
+            "verdict_meilleur": VERDICTS[meilleur],
+            "verdict_pire": VERDICTS[pire],
+            "modeles_concordants": meilleur == pire,
+            "par_modele": id_verdicts,
+        },
+    }
+
+
 # Écriture dans Fact_Indicateur (connexion DB-API fournie par l'appelant,
 # ex. mysql.connector ou PyMySQL — aucun identifiant n'est écrit ici).
 
