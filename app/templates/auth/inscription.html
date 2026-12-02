@@ -8,7 +8,7 @@ endblock %} {% block content %}
       style="background-color: var(--cc-vert-fonce)"
     >
       <p class="text-uppercase small mb-2">Une communauté engagée</p>
-      <h2 class="display-6">Cultivons ensemble un avenir plus vivant.</h2>
+      <p class="display-6 mb-3">Cultivons ensemble un avenir plus vivant.</p>
       <p class="mb-0">
         Créez votre compte pour retrouver vos analyses et agir à votre échelle.
       </p>
@@ -59,9 +59,10 @@ endblock %} {% block content %}
         #}
         <div class="small text-muted mb-3">
           <strong>Vos données.</strong> Nous conservons uniquement votre adresse
-          e-mail et votre mot de passe haché (jamais en clair). Ils servent
-          seulement à vous connecter, et sont conservés jusqu'à la suppression
-          de votre compte. Vos analyses ne sont pas liées à votre compte.
+          e-mail et votre mot de passe. Elles servent à afficher vos propres
+          résultats, et sont conservées jusqu'à la suppression de votre compte.
+          Vous pouvez demander cette suppression à tout moment via la page
+          <a href="{{ url_for('main.contact') }}">Contact</a>.
         </div>
 
         {# Case non précochée : le consentement doit être un acte volontaire #}
