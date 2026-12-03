@@ -1,10 +1,10 @@
 # Contrat d'Interface DEV ⇄ DATA — SAÉ 3.01 (Climat & Cultures)
 
-**Version :** 1.8
-**Date :** 01/12/2026
-**Jalon :** Jalon 2 (Semaine 41, mis à jour en S45), complété en Jalon 3 (S47) pour l'intégration et en Jalon 4.1 (S49)
+**Version :** 1.9
+**Date :** 03/12/2026
+**Jalon :** Jalon 2 (Semaine 41, mis à jour en S45), complété en Jalon 3 (S47) pour l'intégration, puis en Jalon 4.1 (S49) et 4.2 (S50)
 **Format retenu :** JSON ➔ JSON
-**Statut :** v1.8 validée par DATA le 01/12/2026 (conforme au schéma en étoile du datamart et au module `calcul_indicateurs.py`)
+**Statut :** v1.9 en attente de validation par DATA (section 3.6). v1.8 validée par DATA le 01/12/2026.
 
 ### Historique des versions
 
@@ -19,6 +19,7 @@
 | 1.6 | 30/11/2026 | Sortie DATA : ajout de `mois_debut` et `mois_fin` (saison utilisée pour le calcul, `null` si année entière), pour afficher la période sur la page résultat (3.1). `creation_bdd.sql` aligné sur la base : colonne `temperature_plafond` de `Dim_Culture` (4.1). |
 | 1.7 | 30/11/2026 | La session sort du grain de `Fact_Indicateur` (retour du prof, jalon 2) : la contrainte devient `uq_fait_grain` sur (commune, culture, horizon, modèle). Une ligne est partagée entre tous les visiteurs. Règle 2.3 et écriture en base (3.3) mises à jour. Anciens doublons de test supprimés en base. |
 | 1.8 | 01/12/2026 | Décision RGPD sur la ligne partagée (2.3, 3.3) : DEV n'écrit plus aucune identité dans `Fact_Indicateur`. `id_session` et `id_utilisateur` sont neutralisés (`''` et `NULL`) avant `ecrire_fact` ; la table ne contient plus aucune donnée personnelle. Les deux champs restent dans le payload d'entrée (inchangé). À faire côté DATA : clé étrangère, nettoyage des anciennes lignes, requêtes RGPD (2.3). |
+| 1.9 | 03/12/2026 | Comparaison de plusieurs modèles climatiques (J4.2). DEV appelle le module une fois par modèle de `MODELES_COMPARES` (MRI repère, CMCC) et pour chaque horizon de `Dim_Temps` ; un modèle en échec n'empêche pas les autres (3.4). Les nombres relus dans `Fact_Indicateur` sont convertis en `float` (3.5). Une seule version du calcul doit écrire dans la base partagée (3.5). Nouvelle fonction DATA `calculer_fourchette` : min, max et repère par indicateur (3.6, à valider par DATA). Variables envoyées à la page résultat : annexe A (DEV uniquement). |
 
 
 ---
@@ -27,7 +28,7 @@
 
 Ce contrat d'interface fixe le format standard des échanges de données structurées en **JSON** entre le pôle **DEV** (client API Open-Meteo & back-end Flask) et le pôle **DATA** (module de calcul d'indicateurs & alimentation de la base de données).
 
-Le module de calcul est la fonction `calculer_indicateurs(payload)` du fichier `calcul_indicateurs.py` : elle reçoit le JSON de la section 2 sous forme de dictionnaire Python et renvoie le dictionnaire de la section 3.
+Le module de calcul est la fonction `calculer_indicateurs(payload)` du fichier `calcul_indicateurs.py` : elle reçoit le JSON de la section 2 sous forme de dictionnaire Python et renvoie le dictionnaire de la section 3. Depuis la v1.9, le même fichier fournit `calculer_fourchette(resultats)`, qui compare les résultats de plusieurs modèles climatiques (section 3.6).
 
 ---
 
@@ -201,21 +202,32 @@ Le résultat est écrit dans `Fact_Indicateur` par la fonction `ecrire_fact(conn
 
 ### 3.4 Ordre d'appel côté DEV (route `/analyse/resultat`)
 
+Depuis la v1.9, la page compare plusieurs modèles climatiques sur **tous les horizons** de `Dim_Temps` (les courbes d'évolution en ont besoin), puis détaille l'horizon choisi par l'utilisateur.
+
+**Modèles comparés :** la constante `MODELES_COMPARES` de `app/blueprints/analyse/routes.py` contient les `id_modele` à comparer : `[1, 2]`, soit MRI_AGCM3_2_S puis CMCC_CM2_VHR4. **Le premier de la liste est le modèle repère.** Pour ajouter un modèle, DATA l'insère dans `Dim_Modele`, puis DEV ajoute son `id_modele` à la liste.
+
 La route enchaîne toujours les étapes dans cet ordre :
 
-1. **Vérifier les choix** de l'utilisateur (commune, culture, horizon, modèle) en base.
-2. **Construire le payload** de la section 2 : `construire_payload(...)` (lecture des dimensions, appel Open-Meteo avec cache, correspondance des variables).
-3. **Calculer** : `resultat = calculer_indicateurs(payload)`.
-4. **Écrire en base** : `ecrire_fact(conn, resultat)`. Uniquement si l'étape 3 a réussi.
-5. **Afficher** le résultat à l'utilisateur (indicateurs, verdict, source Open-Meteo et avertissement sur les projections).
+1. **Vérifier les choix** de l'utilisateur (commune, culture, horizon) en base, avant tout appel à Open-Meteo.
+2. **Pour chaque horizon** de `Dim_Temps` (du plus ancien au plus récent), et **pour chaque modèle** de `MODELES_COMPARES` :
+   1. relire le résultat dans `Fact_Indicateur` s'il existe (règle 3.5) ;
+   2. sinon, **construire le payload** de la section 2 (`construire_payload`, avec le cache Open-Meteo), **calculer** (`calculer_indicateurs`), puis **écrire en base** (`ecrire_fact`, seulement si le calcul a réussi).
+3. **Comparer les modèles** de chaque horizon : `calculer_fourchette(resultats, id_modele_repere=MODELES_COMPARES[0])` sur les modèles qui ont répondu (section 3.6).
+4. **Afficher** l'horizon choisi : indicateurs et verdict du modèle principal, fourchette, valeurs de chaque modèle, et courbes de tous les horizons (variables de l'annexe A), avec la source Open-Meteo et l'avertissement sur les projections.
+
+**Modèle principal :** le repère s'il a répondu, sinon le premier modèle disponible dans l'ordre de `MODELES_COMPARES`. Il fournit les indicateurs détaillés, le verdict principal et le graphique des séries.
 
 En cas d'erreur :
 
-| Étape | Exception | Réaction de DEV |
+| Étape | Situation | Réaction de DEV |
 |---|---|---|
-| 1, 2 ou 3 | `ValueError` (entrée invalide) | Message clair et retour au formulaire. Rien n'est écrit en base. |
-| 2 | `RuntimeError` (Open-Meteo indisponible, lent ou quota dépassé) | Page de résultat avec un message d'erreur (HTTP 503). Rien n'est écrit. |
-| 4 | Erreur de base de données | Erreur enregistrée dans les logs, message générique à l'utilisateur. |
+| 1 | `ValueError` (commune, culture ou horizon inconnu) | Message clair et retour au formulaire. Aucun appel à Open-Meteo, rien n'est écrit en base. |
+| 2 | Un modèle absent de `Dim_Modele` | Le modèle est compté comme en échec (« Modèle n° X »). Les autres continuent. |
+| 2 | Un modèle en échec : `RuntimeError` (Open-Meteo indisponible, lent ou quota dépassé), `ValueError` du module (données insuffisantes) ou erreur inattendue | Erreur enregistrée dans les logs. Le modèle est noté dans `modeles_en_echec` ; les autres modèles continuent. Rien n'est écrit pour ce modèle. |
+| 2 | Aucun modèle n'a répondu pour l'horizon **choisi** | Page de résultat avec un message d'erreur (HTTP 503) : le message du client Open-Meteo pour une `RuntimeError`, « données climatiques insuffisantes » pour une `ValueError`, sinon un message générique. |
+| 2 | Aucun modèle n'a répondu pour un **autre** horizon | La page s'affiche ; cet horizon reste dans `par_horizon` avec `fourchette` à `null` (annexe A). |
+| 2 | Erreur de base de données à l'écriture | Erreur enregistrée dans les logs, le résultat est quand même affiché. |
+| 1 ou 2 | Erreur inattendue hors d'un modèle (base injoignable…) | Message générique (HTTP 503), jamais de page 500. |
 
 **Connexion à passer à `ecrire_fact` :** l'application utilise Flask-SQLAlchemy, alors que `ecrire_fact` attend une connexion DB-API (requête avec `%s`, `conn.cursor()` et `conn.commit()`). DEV lui passe donc la connexion PyMySQL sous-jacente, et la referme toujours après usage :
 
@@ -230,6 +242,49 @@ finally:
 ### 3.5 Réutilisation d'un résultat déjà enregistré
 
 DEV peut réutiliser une ligne de `Fact_Indicateur` au lieu de recalculer, **seulement si** `version_calcul` est égale à la constante `VERSION_CALCUL` du module. Sinon il recalcule. DEV importe la constante (`from calcul_indicateurs import VERSION_CALCUL`) et ne la recopie pas à la main. Les colonnes `serie_incomplete`, `nb_annees`, `nb_annees_incompletes` et `nb_jours_ignores` permettent de garder les avertissements sur la page résultat. Les anciennes lignes (`j3-annee`) ont ces colonnes vides et ne sont pas réutilisées.
+
+Depuis la v1.9 :
+
+- **Identifiants :** la ligne relue ne contient pas `id_commune`, `id_culture`, `id_temps` et `id_modele`. DEV les ajoute avant d'appeler `calculer_fourchette`, qui en a besoin (3.6).
+- **Nombres :** les colonnes d'indicateurs sont en `DECIMAL`, relues en Python comme des `Decimal`. DEV les convertit en `float` dès la lecture, comme un résultat calculé (sinon ils deviennent du texte dans le JSON des graphiques).
+- **Une seule version du calcul doit écrire dans la base partagée.** La contrainte `uq_fait_grain` ne contient pas `version_calcul` : si deux versions de l'application (par exemple `j4.1-saison` en ligne et une nouvelle version testée en local) écrivent dans la même base, chacune ignore les lignes de l'autre, les recalcule et les écrase. En local, garder `ENREGISTRER_FACT=0` ; déployer rapidement une nouvelle `VERSION_CALCUL` une fois fusionnée.
+
+### 3.6 Comparaison des modèles : `calculer_fourchette` (DATA ➔ DEV)
+
+> **À valider par DATA.** Rédigé par DEV à partir du code et des tests de DATA (`calcul_indicateurs.py`, `tests/test_calculer_fourchette.py`).
+
+```python
+calculer_fourchette(resultats, id_modele_repere=1)
+```
+
+**Entrée :** `resultats` est une liste de dictionnaires au format de la section 3.1 (résultats de `calculer_indicateurs`, ou lignes relues dans `Fact_Indicateur` complétées par DEV, voir 3.5), **un par modèle**, pour la **même** commune, la **même** culture et le **même** horizon. `id_modele_repere` est l'`id_modele` du modèle repère ; DEV passe `MODELES_COMPARES[0]`.
+
+**Sortie :**
+
+| Champ | Type | Description |
+|---|---|---|
+| `id_commune`, `id_culture`, `id_temps` | `int` | Repris des résultats. |
+| `id_modele_repere` | `int` | Le modèle repère demandé. |
+| `modeles_utilises` | liste d'`int` | Les `id_modele` reçus, triés. |
+| `nb_modeles` | `int` | Nombre de résultats reçus. |
+| `repere_present` | `bool` | `true` si le repère fait partie des résultats. |
+| `fourchette_valide` | `bool` | `true` à partir de 2 modèles. Avec un seul modèle, l'interface affiche un chiffre seul, pas une fourchette. |
+| `serie_incomplete` | `bool` | `true` si au moins un modèle a une série incomplète. |
+| `indicateurs` | objet | Pour `jours_gel`, `gdd`, `jours_stress_thermique` et `bilan_hydrique_mm` : `{min, max, repere, nb_modeles}`. |
+| `verdict` | objet | `id_verdict_repere`, `id_verdict_meilleur`, `id_verdict_pire`, `verdict_meilleur`, `verdict_pire`, `modeles_concordants` (`true` si tous les modèles donnent le même verdict) et `par_modele` (`{id_modele: id_verdict}`). |
+
+**Cas particuliers :**
+
+| Cas | Comportement |
+|---|---|
+| Un seul résultat | `min` = `max` = la valeur du modèle ; `fourchette_valide` à `false`. |
+| Repère absent | Min et max calculés sur les modèles présents ; `repere` à `null` et `repere_present` à `false`. Le repère n'est **jamais** remplacé par un autre modèle. |
+| Indicateur `null` chez un modèle (ex. bilan hydrique sans latitude) | Ce modèle est ignoré **pour cet indicateur seulement** ; son `nb_modeles` diminue. Si aucun modèle n'a de valeur : `min`, `max` et `repere` à `null`, `nb_modeles` à 0. |
+| Liste vide, commune / culture / horizon différents, ou même `id_modele` en double | `ValueError` : c'est une erreur de l'appelant. DEV n'appelle jamais la fonction avec une liste vide. |
+
+**Exemple** (Toulouse, maïs, horizon 2050, valeurs de la section 4.1) : stress thermique MRI 14,7 et CMCC 20,7 jours par an donnent `{"min": 14.7, "max": 20.7, "repere": 14.7, "nb_modeles": 2}` ; verdicts viable (MRI) et menacée (CMCC) donnent `modeles_concordants` à `false`.
+
+**Ce que la fonction ne fait pas :** elle n'appelle ni l'API ni la base. Elle travaille sur des résultats déjà calculés.
 
 ---
 
@@ -289,3 +344,47 @@ Le module lève une `ValueError` avec un message explicite dans les cas suivants
 | Date absente, invalide ou en double | `series[i] : date absente ou invalide …` / `date en double …` |
 | Température ou précipitation non numérique | `<champ> doit être un nombre ou null, reçu : …` |
 | Aucune journée exploitable | `aucun jour exploitable (t_min / t_max absents ou incohérents)` |
+
+---
+
+## Annexe A. Variables envoyées à la page résultat (DEV uniquement)
+
+Cette annexe ne concerne pas DATA : elle fixe ce que la route `/analyse/resultat` envoie au template `analyse/resultat.html` (DEV A ➔ DEV B). Elle est ici pour que toute l'équipe trouve les formats d'échange au même endroit.
+
+**Variables existantes (inchangées) :** `erreur`, `indicateurs` et `libelle_verdict` / `classe_verdict` (du modèle principal, voir 3.4), `nom_commune`, `nom_culture`, `libelle_horizon`, `resultat_reutilise` (`true` seulement si **tous** les modèles viennent de `Fact_Indicateur`), `nb_jours` et `donnees` (graphique des séries du modèle principal).
+
+**Variables ajoutées en v1.9 :**
+
+| Variable | Contenu |
+|---|---|
+| `fourchette` | Résultat de `calculer_fourchette` (3.6) pour l'horizon choisi. |
+| `par_modele` | Une entrée par modèle **qui a répondu** pour l'horizon choisi, dans l'ordre de `MODELES_COMPARES` (format ci-dessous). |
+| `modeles_en_echec` | Noms des modèles qui n'ont pas répondu (`[]` si tout va bien). |
+| `modele_graphique` | Nom du modèle principal, dont viennent les séries du graphique. |
+| `par_horizon` | Une entrée par horizon de `Dim_Temps`, du plus ancien au plus récent (format ci-dessous). |
+
+**Format d'un élément de `par_modele` :**
+
+| Champ | Type | Description |
+|---|---|---|
+| `id_modele`, `code_api`, `nom` | `int`, `string`, `string` | Identité du modèle (`nom` : `nom_complet` de `Dim_Modele`, ou `code_api` s'il est vide). |
+| `est_repere` | `bool` | `true` pour le premier modèle de `MODELES_COMPARES`. |
+| `jours_gel`, `gdd`, `jours_stress_thermique` | `float` | Valeurs du modèle. |
+| `bilan_hydrique_mm` | `float` ou `null` | Valeur du modèle. |
+| `id_verdict`, `libelle_verdict`, `classe_verdict` | `int`, `string`, `string` | Verdict du modèle, son libellé (« Viable », « Menacée », « Non viable ») et sa classe Bootstrap (`success`, `warning`, `danger`). |
+
+**Format d'un élément de `par_horizon` :**
+
+| Champ | Type | Description |
+|---|---|---|
+| `id_temps`, `libelle` | `int`, `string` | Horizon, par exemple `2` et « 2050 (2040–2050) ». |
+| `est_selectionne` | `bool` | `true` pour l'horizon choisi par l'utilisateur. |
+| `fourchette` | objet ou `null` | Résultat de `calculer_fourchette` pour cet horizon ; `null` si aucun modèle n'a répondu. |
+| `par_modele`, `modeles_en_echec` | listes | Même format que ci-dessus, pour cet horizon. |
+
+**Règles d'affichage :**
+
+- Chaque horizon est traité séparément : un modèle peut répondre pour un horizon et échouer pour un autre.
+- Fourchette ou chiffre seul : regarder le `nb_modeles` **de chaque indicateur**, pas seulement `fourchette_valide` (un modèle peut ne pas avoir de bilan hydrique).
+- Le nombre de modèles et d'horizons n'est jamais écrit en dur dans le template : il suit `MODELES_COMPARES` et `Dim_Temps`.
+- Pour tester les cas d'échec en local, mettre temporairement `MODELES_COMPARES = [1, 2, 99]` (le 99 apparaît en échec) ou `[2]` (sans repère), sans commiter ce changement. Les cas sont aussi couverts par `tests/test_comparaison_modeles.py`.
