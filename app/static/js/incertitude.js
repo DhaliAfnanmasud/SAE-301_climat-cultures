@@ -31,6 +31,7 @@ function afficherFourchettes() {
         borderWidth: 1,
         borderSkipped: false,
         barThickness: 14,
+        clip: false,
         order: 2,
       },
       {
@@ -40,6 +41,7 @@ function afficherFourchettes() {
         backgroundColor: couleursIncertitude.minimum,
         pointStyle: "triangle",
         pointRadius: 5,
+        clip: false,
         order: 1,
       },
       {
@@ -49,6 +51,7 @@ function afficherFourchettes() {
         backgroundColor: couleursIncertitude.maximum,
         pointStyle: "rectRot",
         pointRadius: 5,
+        clip: false,
         order: 1,
       },
     ];
@@ -64,6 +67,7 @@ function afficherFourchettes() {
         borderWidth: 2,
         pointStyle: "circle",
         pointRadius: 8,
+        clip: false,
         order: 0,
       });
     }
@@ -78,6 +82,12 @@ function afficherFourchettes() {
         indexAxis: "y",
         responsive: true,
         maintainAspectRatio: false,
+        layout: {
+          padding: {
+            left: 10,
+            right: 10,
+          },
+        },
         scales: {
           x: {
             type: "linear",
