@@ -1,0 +1,64 @@
+{#
+  Phrases d'explication des indicateurs, affichées sous chaque chiffre.
+
+  Relues contre calcul_indicateurs.py (version_calcul « j4.1-saison ») :
+    - jours de gel    : jours de la saison où t_min < seuil_gel
+    - jours de stress : jours de la saison où t_max >= seuil_stress
+    - GDD             : somme jour par jour de ((max(t_min, base) + min(t_max, plafond)) / 2) - base,
+                        bornée à 0 ; le plafond n'existe que pour le maïs (30 °C)
+    - bilan hydrique  : somme(pluie) - somme(ET0 Hargreaves) ; absent si la latitude est inconnue
+  Tous les indicateurs sont calculés sur la SAISON de la culture (colza : septembre à juillet),
+  année par année, puis moyennés par an.
+
+  Verdict (règle v2, PROPOSITION à valider ; version_calcul « j4.3-verdict-gel ») : le pire de trois critères.
+    - chaleur : GDD < GDD de maturité -> non viable ; GDD < maturité + 10 % -> menacée
+    - stress  : jours de stress <= 15 -> viable, <= 30 -> menacée, au-delà -> non viable
+    - gel     : jours de gel > 2 -> menacée (jamais non viable)
+  Le bilan hydrique n'entre pas dans le verdict.
+  Si la règle change, mettre à jour explication_verdict().
+
+  Une phrase = ce qu'on regarde ; « sens » = est-ce bon ou mauvais pour la culture.
+  Tout le texte est ici, à un seul endroit.
+#}
+{% set EXPLICATIONS = {
+  'jours_gel': {
+    'phrase': "Nombre moyen de jours par an, pendant la saison de culture, où la température minimale descend sous le seuil de gel que la culture supporte.",
+    'sens': "Plus il y en a, plus la culture risque d'être abîmée par le froid."
+  },
+  'gdd': {
+    'phrase': "Chaleur utile à la croissance, cumulée jour après jour sur la saison de culture (moyenne par an). Seule compte la chaleur au-dessus d'un minimum propre à la culture (et sous un plafond de 30 °C pour le maïs).",
+    'sens': "La culture a besoin d'un cumul minimum pour arriver à maturité : en dessous, elle n'y parvient pas."
+  },
+  'jours_stress_thermique': {
+    'phrase': "Nombre moyen de jours par an, pendant la saison de culture, où la température maximale atteint ou dépasse le seuil de chaleur que la culture supporte.",
+    'sens': "Plus il y en a, plus la chaleur pénalise la culture."
+  },
+  'bilan_hydrique_mm': {
+    'phrase': "Pluie reçue moins l'évapotranspiration de référence (eau qu'un couvert bien alimenté perd par évaporation et par les plantes, estimée à partir des températures et de la latitude), cumulées sur la saison de culture (moyenne par an). La réserve d'eau du sol n'est pas prise en compte.",
+    'sens': "Positif : la pluie couvre l'évaporation estimée. Négatif : il manque de l'eau, une irrigation peut être nécessaire."
+  }
+} %}
+
+{# Explication d'un indicateur ; « identifiant » sert à relier le texte à sa carte (aria-describedby). #}
+{% macro explication(cle, identifiant) %}
+<p class="small text-muted mb-0 mt-2" id="{{ identifiant }}">
+  {{ EXPLICATIONS[cle].phrase }}
+  <span class="d-block fw-semibold">{{ EXPLICATIONS[cle].sens }}</span>
+</p>
+{% endmacro %}
+
+{# Explication du verdict #}
+{% macro explication_verdict() %}
+Le verdict résume trois points : la culture reçoit-elle assez de chaleur pour arriver à maturité (avec une marge de sécurité), combien de jours de chaleur excessive subit-elle, et combien de jours de gel dangereux ? Le point le plus défavorable décide, et le gel peut au plus rendre la culture « menacée ». Le bilan hydrique n'entre pas dans le verdict, car l'irrigation reste possible.
+{% endmacro %}
+
+{# Période de calcul, à partir de mois_debut / mois_fin du résultat (None = année entière).
+   Exemple : periode(4, 10) -> « Calculé d'avril à octobre. » #}
+{% macro periode(mois_debut, mois_fin) %}
+{%- set MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'] -%}
+{%- if mois_debut and mois_fin -%}
+Calculé {{ ("d'" ~ MOIS[mois_debut - 1]) if MOIS[mois_debut - 1][0] in 'ao' else ("de " ~ MOIS[mois_debut - 1]) }} à {{ MOIS[mois_fin - 1] }}.
+{%- else -%}
+Calculé sur l'année entière.
+{%- endif -%}
+{% endmacro %}
