@@ -24,9 +24,11 @@ sur ce qu'on a et on renvoie serie_incomplete = True.
 
 SAISON DE CULTURE (J4.1) : chaque culture a une saison (mois_debut, mois_fin), sourcée dans
 Dim_Culture.source_saison. Seuls les jours de la saison comptent pour les indicateurs (le gel d'hiver
-et le GDD hors saison ne sont pas pertinents pour une culture de printemps). Le colza garde
-l'année entière (saison = None) : son cycle dure presque 12 mois. Si mois_debut > mois_fin,
-la saison passe sur le nouvel an. Les valeurs de référence J3 (année entière) ne sont plus valables.
+et le GDD hors saison ne sont pas pertinents pour une culture de printemps). Le colza est
+calculé de septembre à juillet (saison = (9, 7)), ce qui correspond à son cycle de 250 à 310 jours
+(GDD de maturité 2330 : cumul de cycle). Si mois_debut > mois_fin, la saison passe sur le nouvel an ;
+les jours sont regroupés par année civile (janvier-juillet et septembre-décembre d'une même année
+sont additionnés : ordre de grandeur d'un cycle, pas un cycle exact). Les valeurs de référence J3 (année entière) ne sont plus valables.
 """
 from __future__ import annotations
 
@@ -38,27 +40,49 @@ from datetime import date, timedelta
 # (verifie par test_coherence_dim_culture_sql). A terme : les lire en base.
 # "saison" : (mois_debut, mois_fin) inclus, None = annee entiere.
 # J4.1 : saisons de culture (memes valeurs que Dim_Culture.mois_debut / mois_fin).
-#   mais 4-10, tournesol 3-10, pomme de terre 3-9, colza None (cycle ~ toute l'annee).
+#   mais 4-10, tournesol 3-10, pomme de terre 3-9, colza 9-7 (septembre a juillet, cycle sur deux annees civiles).
 #   sources : voir Dim_Culture.source_saison et le fichier de decisions.
 
 CULTURES = {
     1: {"nom": "Maïs grain",      "base": 6, "plafond": 30,   "seuil_gel": 0,   "seuil_stress": 35, "gdd_maturite": 1600, "saison": (4, 10)},
     2: {"nom": "Tournesol",       "base": 6, "plafond": None, "seuil_gel": -4,  "seuil_stress": 34, "gdd_maturite": 1500, "saison": (3, 10)},
-    3: {"nom": "Colza",           "base": 0, "plafond": None, "seuil_gel": -15, "seuil_stress": 29, "gdd_maturite": 2330, "saison": None},
+    3: {"nom": "Colza",           "base": 0, "plafond": None, "seuil_gel": -15, "seuil_stress": 29, "gdd_maturite": 2330, "saison": (9, 7)},
     4: {"nom": "Pomme de terre",  "base": 5, "plafond": None, "seuil_gel": -2,  "seuil_stress": 28, "gdd_maturite": 1050, "saison": (3, 9)},
 }
 
-# Verdict — RÈGLE PROVISOIRE (à remplacer par la règle validée de l'équipe).
+# Verdict — RÈGLE v2 (J4.3) : PROPOSITION, à valider par l'équipe avant de retirer la mention « provisoire ».
 # ids = ordre d'insertion de Dim_Verdict : 1 = viable, 2 = menacee, 3 = non_viable.
 VERDICTS = {1: "viable", 2: "menacee", 3: "non_viable"}
 SEUIL_STRESS_VIABLE = 15    # jours/an de stress thermique : <= 15 -> viable
 SEUIL_STRESS_MENACEE = 30   # <= 30 -> menacée, au-delà -> non viable
 
+# Règle v2 : trois critères évalués séparément ; le verdict est le PIRE des trois
+# (1 viable < 2 menacée < 3 non viable).
+#   - chaleur (GDD) : GDD < gdd_maturite -> non viable ; GDD < gdd_maturite * (1 + marge_gdd) -> menacée ; sinon viable
+#   - stress        : jours de stress <= stress_viable -> viable ; <= stress_menacee -> menacée ; au-delà -> non viable
+#   - gel           : jours de gel <= gel_menacee -> viable ; au-delà -> menacée.
+#                     Le gel ne rend JAMAIS non viable : une série journalière ne dit pas à quel stade tombe le gel
+#                     (le seuil de la culture dépend du stade, et la saison compte aussi des jours avant la levée).
+# Le bilan hydrique n'entre pas dans le verdict (l'irrigation reste possible).
+# VALEURS PAR DÉFAUT = PROPOSITION : marge_gdd et gel_menacee ne sont pas sourcés ; les seuils de stress reprennent
+# ceux de la règle v1 pour toutes les cultures. À calibrer par DATA sur les séries réelles (voir REGLES_VERDICT).
+REGLE_VERDICT_DEFAUT = {
+    "marge_gdd": 0.10,                      # GDD dans les 10 % au-dessus du GDD de maturité -> menacée
+    "stress_viable": SEUIL_STRESS_VIABLE,   # jours/an
+    "stress_menacee": SEUIL_STRESS_MENACEE, # jours/an
+    "gel_menacee": 2,                       # jours/an de gel tolérés avant de passer à menacée
+}
+# Surcharges par id_culture, une fois calibrées (mêmes clés que REGLE_VERDICT_DEFAUT).
+# Exemple : REGLES_VERDICT = {4: {"stress_viable": 25, "stress_menacee": 50}}
+REGLES_VERDICT = {}
+
 # Version du calcul : a changer a chaque fois que la methode change (saison, formule...).
 # Elle est ecrite dans Fact_Indicateur.version_calcul pour ne reutiliser que les resultats compatibles.
 #   j3-annee    : indicateurs sur l'annee entiere (J3)
-#   j4.1-saison : indicateurs sur la saison de culture (J4.1)
-VERSION_CALCUL = "j4.1-saison"
+#   j4.1-saison : indicateurs sur la saison de culture (J4.1), colza sur l'annee entiere
+#   j4.2-colza-sept-juil : idem, colza calcule de septembre a juillet
+#   j4.3-verdict-gel : idem + regle de verdict v2 (gel, marge GDD, regles par culture)
+VERSION_CALCUL = "j4.3-verdict-gel"
 
 AGREGATION = "moyenne"      # "moyenne" (par an) ou "somme" sur toute la série
 COUVERTURE_MIN = 0.9        # part minimale des jours attendus pour qu'une année soit « complète »
@@ -169,14 +193,32 @@ def _indicateurs_annee(jours, culture, latitude):
             "bilan_hydrique_mm": bilan, "ignores": ignores}
 
 
-def _verdict(gdd, jours_stress, culture):
+def _regle(id_culture):
+    """Règle de verdict d'une culture : valeurs par défaut, surchargées par REGLES_VERDICT."""
+    return {**REGLE_VERDICT_DEFAUT, **REGLES_VERDICT.get(id_culture, {})}
+
+
+def _verdict(gdd, jours_stress, culture, jours_gel=None, regle=None):
+    """Id du verdict (1 viable, 2 menacée, 3 non viable) = le pire des critères chaleur, stress et gel.
+
+    jours_gel=None : le gel est ignoré (ancien appel à 3 arguments).
+    """
+    regle = regle or REGLE_VERDICT_DEFAUT
+    niveaux = [1]
+    # chaleur
     if gdd < culture["gdd_maturite"]:
-        return 3
-    if jours_stress <= SEUIL_STRESS_VIABLE:
-        return 1
-    if jours_stress <= SEUIL_STRESS_MENACEE:
-        return 2
-    return 3
+        niveaux.append(3)
+    elif gdd < round(culture["gdd_maturite"] * (1 + regle["marge_gdd"]), 6):   # round : évite le bruit flottant (1600*1.1)
+        niveaux.append(2)
+    # stress thermique
+    if jours_stress > regle["stress_menacee"]:
+        niveaux.append(3)
+    elif jours_stress > regle["stress_viable"]:
+        niveaux.append(2)
+    # gel : au plus « menacée »
+    if jours_gel is not None and jours_gel > regle["gel_menacee"]:
+        niveaux.append(2)
+    return max(niveaux)
 
 
 # Point d'entrée
@@ -236,7 +278,7 @@ def calculer_indicateurs(payload: dict, cultures: dict | None = None) -> dict:
     bilan = agreger("bilan_hydrique_mm")
     bilan = None if bilan is None else round(bilan, 1)
 
-    id_verdict = _verdict(gdd, jours_stress, culture)
+    id_verdict = _verdict(gdd, jours_stress, culture, jours_gel, _regle(id_culture))
     return {
         "id_commune": payload["id_commune"],
         "id_culture": id_culture,
@@ -259,6 +301,8 @@ def calculer_indicateurs(payload: dict, cultures: dict | None = None) -> dict:
         "mois_debut": culture["saison"][0] if culture["saison"] else None,
         "mois_fin": culture["saison"][1] if culture["saison"] else None,
     }
+
+
 
 
 # Fourchette multi-modèles (J4.2)

@@ -75,10 +75,10 @@ def _leve(payload, fragment=""):
 # ---------------------------------------------------------------- cas de référence
 
 def test_valeurs_de_reference():
-    """Cas 1 du document : gel 20, GDD 3136.9, stress 11, bilan NULL, viable."""
+    """Cas 1 du document : gel 20, GDD 3136.9, stress 11, bilan NULL, menacée (V2)."""
     r = calculer_indicateurs(charger(), cultures=CULTURES_ANNEE)
     assert (r["jours_gel"], r["gdd"], r["jours_stress_thermique"]) == (20, 3136.9, 11), r
-    assert r["bilan_hydrique_mm"] is None and r["verdict"] == "viable", r
+    assert r["bilan_hydrique_mm"] is None and r["verdict"] == "menacee", r
     assert r["nb_annees"] == 1 and r["nb_jours_ignores"] == 0 and not r["serie_incomplete"], r
 
 
@@ -273,11 +273,19 @@ def test_seuils_du_verdict_stress():
 
 
 def test_seuil_du_verdict_gdd():
-    """GDD == GDD de maturité (1600) : pas « non viable » ; 1584 : non viable."""
-    assert calculer_indicateurs(_payload(_serie_verdict(0, 100, 20, 24)))["gdd"] == 1600.0
-    assert calculer_indicateurs(_payload(_serie_verdict(0, 100, 20, 24)))["verdict"] == "viable"
-    r = calculer_indicateurs(_payload(_serie_verdict(0, 99, 20, 24)))
-    assert r["gdd"] == 1584.0 and r["verdict"] == "non_viable", r
+    """V2 : seuil de maturité de 1600 GDD et marge de 10 %."""
+    for n, gdd, verdict in (
+        (99, 1584.0, "non_viable"),
+        (100, 1600.0, "menacee"),
+        (109, 1744.0, "menacee"),
+        (110, 1760.0, "viable"),
+    ):
+        r = calculer_indicateurs(
+            _payload(_serie_verdict(0, n, 20, 24))
+        )
+
+        assert r["gdd"] == gdd, r
+        assert r["verdict"] == verdict, (n, r)
 
 
 # ---------------------------------------------------------------- années, saison, bilan

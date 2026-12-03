@@ -1,0 +1,145 @@
+{% from 'partials/explications.html' import explication %} {# Indicateurs et
+unités à afficher dans les cartes #} {% set cartes = [ ("jours_gel", "Jours de
+gel", "jours par an"), ("gdd", "Degrés-jours (GDD)", "°C·jour par an"),
+("jours_stress_thermique", "Jours de stress thermique", "jours par an"),
+("bilan_hydrique_mm", "Bilan hydrique", "mm par an") ] %} {# Identifiants
+utilisés pour l'accessibilité des cartes #} {% set identifiants = { "jours_gel":
+"gel", "gdd": "gdd", "jours_stress_thermique": "stress", "bilan_hydrique_mm":
+"bilan" } %}
+
+<p class="text-muted">
+  Comparaison de {{ fourchette.nb_modeles }} modèle{{ 's' if
+  fourchette.nb_modeles > 1 }} climatique{{ 's' if fourchette.nb_modeles > 1 }}.
+</p>
+
+{% if modeles_en_echec|default([]) %}
+<div class="alert alert-warning" role="status">
+  Modèles indisponibles : {{ modeles_en_echec|join(', ') }}. Les résultats
+  reposent uniquement sur les modèles disponibles.
+</div>
+{% endif %} {% if not fourchette.repere_present %}
+<p class="text-muted small">
+  Le modèle repère MRI est indisponible. Aucune valeur repère ne peut être
+  affichée.
+</p>
+{% endif %}
+
+<div class="row g-3">
+  {% for cle, titre, unite in cartes %} {% set valeur =
+  fourchette.indicateurs[cle] %}
+
+  <div class="col-12 col-sm-6 col-xl-3">
+    <div
+      class="card h-100"
+      role="group"
+      aria-labelledby="titre-{{ identifiants[cle] }}"
+      aria-describedby="aide-{{ identifiants[cle] }}"
+    >
+      <div class="card-body">
+        <h3 class="h6 text-muted" id="titre-{{ identifiants[cle] }}">
+          {{ titre }}
+        </h3>
+
+        {% if valeur.nb_modeles >= 2 %} {# Fourchette disponible sur au moins
+        deux modèles #}
+        <div class="fs-4 fw-bold">
+          {{ ('%.1f' % valeur.min)|replace('.', ',') }} à {{ ('%.1f' %
+          valeur.max)|replace('.', ',') }}
+        </div>
+
+        <div class="text-muted small">{{ unite }}</div>
+
+        {# Graphique de la fourchette de l'indicateur #}
+        <div class="position-relative mt-3" style="height: 100px">
+          <canvas
+            class="graphique-fourchette"
+            role="img"
+            aria-label="{{ titre }} : entre {{ ('%.1f' % valeur.min)|replace('.', ',') }} et {{ ('%.1f' % valeur.max)|replace('.', ',') }} {{ unite }}, selon {{ valeur.nb_modeles }} modèles. {% if valeur.repere is not none %}Repère MRI : {{ ('%.1f' % valeur.repere)|replace('.', ',') }} {{ unite }}.{% else %}Repère MRI indisponible.{% endif %}"
+            data-min="{{ valeur.min|float }}"
+            data-max="{{ valeur.max|float }}"
+            data-repere="{{ valeur.repere|float if valeur.repere is not none else '' }}"
+            data-unite="{{ unite }}"
+            data-indicateur="{{ cle }}"
+          ></canvas>
+        </div>
+
+        {% if valeur.repere is not none %}
+        <p class="small mt-3 mb-1">
+          Repère MRI :
+          <strong> {{ ('%.1f' % valeur.repere)|replace('.', ',') }} </strong>
+        </p>
+        {% else %}
+        <p class="text-muted small mt-3 mb-1">Valeur repère indisponible.</p>
+        {% endif %}
+
+        <p class="small mb-1">
+          Écart entre modèles :
+          <strong>
+            {{ ('%.1f' % (valeur.max|float - valeur.min|float))|replace('.',
+            ',') }}
+          </strong>
+          {{ unite }}
+        </p>
+
+        {% if valeur.min == valeur.max %}
+        <p class="small mb-1">Les modèles concordent sur cette valeur.</p>
+        {% endif %}
+
+        <p class="text-muted small mb-0">
+          {{ valeur.nb_modeles }} modèles utilisés
+        </p>
+
+        {% elif valeur.nb_modeles == 1 %} {# Une seule valeur : impossible de
+        comparer #}
+        <div class="fs-4 fw-bold">
+          {{ ('%.1f' % valeur.min)|replace('.', ',') }}
+        </div>
+
+        <div class="text-muted small">{{ unite }}</div>
+
+        <p class="small mt-3 mb-0">
+          Un seul modèle disponible pour cet indicateur. Fourchette non
+          disponible.
+        </p>
+
+        {% else %} {# Aucun modèle ne fournit cet indicateur #}
+        <div class="fs-5 fw-bold">Non disponible</div>
+
+        <p class="text-muted small mt-3 mb-0">
+          Aucun modèle ne fournit cette donnée.
+        </p>
+
+        {% endif %} {# Explication de l'indicateur fournie par DEV C #} {{
+        explication(cle, "aide-" ~ identifiants[cle]) }}
+      </div>
+    </div>
+  </div>
+
+  {% endfor %}
+</div>
+
+{# Légende commune aux graphiques #} {% if fourchette.fourchette_valide %}
+<div class="d-flex flex-wrap gap-3 small mt-3">
+  <span>
+    <span style="color: #1565c0" aria-hidden="true">▲</span>
+    Minimum
+  </span>
+
+  {% if fourchette.repere_present %}
+  <span>
+    <span style="color: #2e7d32" aria-hidden="true">○</span>
+    Repère MRI
+  </span>
+  {% endif %}
+
+  <span>
+    <span style="color: #c62828" aria-hidden="true">◆</span>
+    Maximum
+  </span>
+</div>
+{% endif %}
+
+<p class="text-muted small mt-3">
+  Les fourchettes représentent les écarts entre les modèles climatiques étudiés.
+  Il s'agit de projections et non de prédictions.
+</p>

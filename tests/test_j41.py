@@ -142,16 +142,25 @@ class TestVersionEtEcriture(unittest.TestCase):
 
     def test_le_resultat_contient_la_version_et_la_completude(self):
         r = calculer_indicateurs(payload(TROIS_JOURS + [jour("2030-05-04", None, None, None)]))
-        self.assertEqual(r["version_calcul"], "j4.1-saison")
+        self.assertEqual(r["version_calcul"], "j4.3-verdict-gel")
         self.assertEqual(r["nb_annees"], 1)
         self.assertEqual(r["nb_jours_ignores"], 1)
         self.assertTrue(r["serie_incomplete"])        # 3 jours seulement : aucune annee complete
 
     def test_le_resultat_donne_la_saison_utilisee(self):
-        mais = calculer_indicateurs(payload(TROIS_JOURS))                 # mais : avril a octobre
-        self.assertEqual((mais["mois_debut"], mais["mois_fin"]), (4, 10))
-        colza = calculer_indicateurs(payload(TROIS_JOURS, id_culture=3))  # colza : annee entiere
-        self.assertEqual((colza["mois_debut"], colza["mois_fin"]), (None, None))
+        # Maïs : avril à octobre
+        mais = calculer_indicateurs(payload(TROIS_JOURS))
+        self.assertEqual(
+            (mais["mois_debut"], mais["mois_fin"]), (4, 10)
+        )
+
+        # Colza : septembre à juillet
+        colza = calculer_indicateurs(
+            payload(TROIS_JOURS, id_culture=3)
+        )
+        self.assertEqual(
+            (colza["mois_debut"], colza["mois_fin"]), (9, 7)
+        )
 
     def test_ecrire_fact_envoie_les_nouvelles_colonnes(self):
         # fausse connexion : on regarde juste ce que la requete recoit (pas de vraie base)
@@ -170,7 +179,7 @@ class TestVersionEtEcriture(unittest.TestCase):
         sql, params = conn.curseur.appels[0]
         self.assertIn("version_calcul", sql)
         self.assertEqual(sql.count("%s"), len(params))      # autant de valeurs que de colonnes
-        self.assertEqual(params[11], "j4.1-saison")
+        self.assertEqual(params[11], "j4.3-verdict-gel")
         self.assertEqual(params[12], 1)                      # serie_incomplete (0/1)
         self.assertTrue(conn.valide)
 
