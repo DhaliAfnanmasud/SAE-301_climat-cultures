@@ -1,5 +1,5 @@
 from unittest.mock import MagicMock, patch
-
+import pytest
 from app import create_app
 from app.blueprints.analyse.routes import resultat
 from app.models import Utilisateur
@@ -48,6 +48,7 @@ CULTURE = {
 MODELE = {
     "id_modele": 1,
     "code_api": "MRI_AGCM3_2_S",
+    "nom": "MRI-AGCM3.2S",
 }
 HORIZON = {
     "id_temps": 2,
@@ -67,6 +68,16 @@ def _fausse_base(culture=CULTURE):
         lire_indicateurs=MagicMock(return_value=None),
         lire_series_cache=MagicMock(return_value=None),
     )
+
+@pytest.fixture(autouse=True)
+def un_modele_un_horizon():
+    """Ces tests datent d'avant la comparaison des modèles (J4.2) : ils gardent
+    leur scénario d'origine, un seul modèle (MRI) et un seul horizon (2050).
+    Les cas à plusieurs modèles et plusieurs horizons sont testés à part."""
+    with patch(f"{ROUTES}.MODELES_COMPARES", [1]), patch(
+        f"{ROUTES}.lire_horizons", return_value=[HORIZON]
+    ):
+        yield
 
 
 def _client():
@@ -255,12 +266,14 @@ def test_culture_inconnue_refusee_sans_appel_api():
 
 
 def test_id_invalide_renvoie_vers_le_formulaire_avec_message():
+    # J4.2 : la commune est vérifiée en base avant toute comparaison des modèles, donc avant tout appel à Open-Meteo.
     client = _client()
     with _fausse_base(), patch(
-        f"{ROUTES}.construire_payload", side_effect=ValueError("Commune inconnue.")
-    ):
+        f"{ROUTES}.lire_commune", return_value=None
+    ), patch(f"{ROUTES}.construire_payload") as mock_payload:
         reponse = client.get(URL)
 
+    mock_payload.assert_not_called()
     assert reponse.status_code == 302
     assert reponse.headers["Location"].endswith("/analyse/")
     assert "Commune inconnue." in _messages_flash(client)
