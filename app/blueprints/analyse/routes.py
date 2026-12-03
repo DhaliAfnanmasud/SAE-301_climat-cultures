@@ -7,15 +7,17 @@ from app.blueprints.analyse import analyse_bp
 from app.extensions import db
 from app.models import DimCommune, DimCulture, DimTemps
 from app.services.apercu import agreger_par_mois
-from app.services.calcul_indicateurs import calculer_indicateurs, ecrire_fact
+from app.services.calcul_indicateurs import (
+    INDICATEURS_FOURCHETTE, calculer_fourchette, calculer_indicateurs, ecrire_fact,
+)
 from app.services.payload import construire_payload
-from app.services.references import lire_commune, lire_culture, lire_horizon, lire_modele
+from app.services.references import lire_commune, lire_culture, lire_horizon, lire_horizons, lire_modele
 from app.services.session_id import obtenir_id_session
 from app.services.indicateurs import lire_indicateurs
 from app.services.openmeteo_client import lire_series_cache
 
-# Modèle climatique par défaut : le choix du modèle viendra en J4.
-MODELE_PAR_DEFAUT = 1
+# Modèles comparés : 1 = MRI (repère, en premier), 2 = CMCC.
+MODELES_COMPARES = [1, 2]
 
 # Affichage du verdict calculé par DATA : id_verdict -> (libellé, couleur Bootstrap).
 VERDICTS_AFFICHAGE = {
@@ -66,149 +68,208 @@ def _enregistrer_resultat(resultat):
         current_app.logger.exception("Écriture dans Fact_Indicateur impossible")
 
 
+def _resultat_modele(commune, culture, horizon, refs, modele_ref, id_session, id_utilisateur):
+    """Indicateurs et séries d'UN modèle : relus en base si possible, sinon calculés.
+    """
+    commune_ref, culture_ref, horizon_ref = refs["commune"], refs["culture"], refs["horizon"]
+    identifiants = {
+        "id_commune": commune_ref["id_commune"],
+        "id_culture": culture_ref["id_culture"],
+        "id_temps": horizon_ref["id_temps"],
+        "id_modele": modele_ref["id_modele"],
+    }
+
+    # Cas 1 : résultat déjà calculé dans Fact_Indicateur.
+    indicateurs = lire_indicateurs(**identifiants)
+    if indicateurs is not None:
+        # La ligne relue n'a ni les identifiants ni la saison 
+        indicateurs.update(identifiants)
+        # Fact_Indicateur renvoie des DECIMAL : on les remet en float, comme un résultat calculé (sinon ils deviennent du texte dans le JSON des graphiques).
+        for cle in INDICATEURS_FOURCHETTE:
+            if indicateurs.get(cle) is not None:
+                indicateurs[cle] = float(indicateurs[cle])
+        indicateurs["mois_debut"] = culture_ref["mois_debut"]
+        indicateurs["mois_fin"] = culture_ref["mois_fin"]
+        try:
+            series = lire_series_cache(
+                commune_ref["latitude"],
+                commune_ref["longitude"],
+                modele_ref["code_api"],
+                horizon_ref["date_debut"],
+                horizon_ref["date_fin"],
+            )
+        except Exception:
+            current_app.logger.exception("Lecture du cache climatique impossible")
+            series = None
+        return {"indicateurs": indicateurs, "series": series, "reutilise": True}
+
+    # Cas 2 : séries (cache ou Open-Meteo), calcul par DATA, enregistrement.
+    payload = construire_payload(
+        commune, culture, horizon, modele_ref["id_modele"],
+        id_session,
+        id_utilisateur=id_utilisateur,
+    )
+    indicateurs = calculer_indicateurs(payload)
+    _enregistrer_resultat(indicateurs)
+    return {"indicateurs": indicateurs, "series": payload["series"], "reutilise": False}
+
+def _comparer_modeles(commune, culture, refs, id_session, id_utilisateur):
+    """Compare les modèles de MODELES_COMPARES pour UN horizon (celui de refs).
+    Un modèle qui échoue est noté dans modeles_en_echec sans bloquer les autres.
+    """
+    resultats, modeles_en_echec, erreurs = [], [], []
+    for id_modele in MODELES_COMPARES:
+        modele_ref = lire_modele(id_modele)
+        if modele_ref is None:
+            current_app.logger.error("Modèle %s absent de Dim_Modele", id_modele)
+            modeles_en_echec.append(f"Modèle n° {id_modele}")
+            continue
+        try:
+            resultat = _resultat_modele(
+                commune, culture, refs["horizon"]["id_temps"], refs,
+                modele_ref, id_session, id_utilisateur,
+            )
+        except Exception as erreur:
+            current_app.logger.exception("Modèle %s indisponible", modele_ref["code_api"])
+            modeles_en_echec.append(modele_ref["nom"])
+            erreurs.append(erreur)
+            continue
+        resultat["modele"] = modele_ref
+        resultats.append(resultat)
+
+    fourchette = None
+    if resultats:
+        fourchette = calculer_fourchette(
+            [r["indicateurs"] for r in resultats],
+            id_modele_repere=MODELES_COMPARES[0],
+        )
+    return {"resultats": resultats, "modeles_en_echec": modeles_en_echec, "erreurs": erreurs, "fourchette": fourchette}
+
+def _message_echec(erreurs):
+    """Message de la page d'erreur quand aucun modèle n'a répondu."""
+    erreur = erreurs[0] if erreurs else None
+    if isinstance(erreur, RuntimeError):
+        return str(erreur)  # Open-Meteo indisponible, trop lent ou quota dépassé
+    if isinstance(erreur, ValueError):
+        return ("Les données climatiques sont insuffisantes pour calculer "
+                "les indicateurs de cette commune.")
+    return "Une erreur inattendue est survenue. Veuillez réessayer."
+
+def _par_modele(comparaison):
+    """Valeurs et verdict de chaque modèle qui a répondu"""
+    par_modele = []
+    for r in comparaison["resultats"]:
+        modele, indicateurs = r["modele"], r["indicateurs"]
+        libelle_verdict, classe_verdict = VERDICTS_AFFICHAGE.get(
+            indicateurs["id_verdict"], ("Indéterminé", "secondary")
+        )
+        par_modele.append({
+            "id_modele": modele["id_modele"],
+            "code_api": modele["code_api"],
+            "nom": modele["nom"],
+            "est_repere": modele["id_modele"] == MODELES_COMPARES[0],
+            "jours_gel": indicateurs.get("jours_gel"),
+            "gdd": indicateurs.get("gdd"),
+            "jours_stress_thermique": indicateurs.get("jours_stress_thermique"),
+            "bilan_hydrique_mm": indicateurs.get("bilan_hydrique_mm"),
+            "id_verdict": indicateurs["id_verdict"],
+            "libelle_verdict": libelle_verdict,
+            "classe_verdict": classe_verdict,
+        })
+    return par_modele
+
 @analyse_bp.route("/resultat")
 def resultat():
-    """Page de résultat : aperçu des séries climatiques (graphique) et
-    indicateurs calculés par le module de DATA.
+    """Page de résultat : indicateurs de chaque modèle climatique, fourchette
+    et graphique des séries, pour la commune, la culture et l'horizon choisis.
 
-    Exemple : /analyse/resultat?commune=13&culture=1&horizon=2
+    Tous les horizons sont calculés (courbes d'évolution) ; la page détaille
+    l'horizon choisi. Exemple : /analyse/resultat?commune=13&culture=1&horizon=2
     """
     commune = request.args.get("commune")
     culture = request.args.get("culture")
     horizon = request.args.get("horizon")
 
-    # Vérification des paramètres obligatoires avant de lancer l'analyse.
-    # Si un paramètre manque, on retourne au formulaire de sélection.
     if not commune or not culture or not horizon:
         flash("Veuillez choisir une commune, une culture et un horizon.", "warning")
         return redirect(url_for("analyse.tableau_de_bord"))
 
     try:
-        # Vérification des références en base avant toute recherche
-        # d'un résultat existant ou tout appel à Open-Meteo.
-        # Les paramètres de l'URL peuvent avoir été modifiés.
+        # Paramètres de l'URL vérifiés en base avant tout appel à Open-Meteo.
         culture_ref = lire_culture(culture)
         if culture_ref is None:
             raise ValueError("Culture inconnue.")
-
         commune_ref = lire_commune(commune)
         if commune_ref is None:
             raise ValueError("Commune inconnue.")
-
         horizon_ref = lire_horizon(horizon)
         if horizon_ref is None:
             raise ValueError("Horizon temporel inconnu.")
 
-        modele_ref = lire_modele(MODELE_PAR_DEFAUT)
-        if modele_ref is None:
-            raise ValueError("Modèle climatique inconnu.")
-
         id_session = obtenir_id_session()
         id_utilisateur = _id_utilisateur_connecte()
 
-        # Recherche d'un résultat partagé entre tous les visiteurs
-        indicateurs_existants = lire_indicateurs(
-            id_commune=commune_ref["id_commune"],
-            id_culture=culture_ref["id_culture"],
-            id_temps=horizon_ref["id_temps"],
-            id_modele=modele_ref["id_modele"],
-        )
+        # Une comparaison des modèles par horizon, l'horizon choisi compris.
+        comparaisons = []
+        for horizon_h in lire_horizons():
+            refs = {"commune": commune_ref, "culture": culture_ref, "horizon": horizon_h}
+            comparaison = _comparer_modeles(commune, culture, refs, id_session, id_utilisateur)
+            comparaison["horizon"] = horizon_h
+            comparaisons.append(comparaison)
 
-        # Si un résultat existe, inutile de rappeler l'API
-        # ou de refaire le calcul DATA.
-        if indicateurs_existants is not None:
-            # La saison est définie dans Dim_Culture,
-            # et non dans la table Fact_Indicateur.
-            indicateurs_existants["mois_debut"] = culture_ref["mois_debut"]
-            indicateurs_existants["mois_fin"] = culture_ref["mois_fin"]
-            # Récupération des séries climatiques sans appel à Open-Meteo
-            try:
-                series_cache = lire_series_cache(
-                    commune_ref["latitude"],
-                    commune_ref["longitude"],
-                    modele_ref["code_api"],
-                    horizon_ref["date_debut"],
-                    horizon_ref["date_fin"],
-                )
-            except Exception:
-                current_app.logger.exception("Lecture du cache climatique impossible")
-                series_cache = None
-
-            libelle_verdict, classe_verdict = VERDICTS_AFFICHAGE.get(
-                indicateurs_existants["id_verdict"],
-                ("Indéterminé", "secondary")
-            )
-
-            return render_template(
-                "analyse/resultat.html",
-                erreur=None,
-                indicateurs=indicateurs_existants,
-                libelle_verdict=libelle_verdict,
-                classe_verdict=classe_verdict,
-                nom_commune=commune_ref["nom"],
-                nom_culture=culture_ref["nom"],
-                libelle_horizon=horizon_ref["libelle"],
-                resultat_reutilise=True,
-                nb_jours=len(series_cache) if series_cache else None,
-                donnees=agreger_par_mois(series_cache) if series_cache else None,
-            )
-
-        # Construction du payload du contrat (appel Open-Meteo, cache inclus).
-        payload = construire_payload(
-            commune, culture, horizon, MODELE_PAR_DEFAUT,
-            id_session,
-            id_utilisateur=id_utilisateur,
-        )
-
-        # Noms à afficher dans le rappel du choix.
-        nom_commune = lire_commune(payload["id_commune"])["nom"]
-        horizon_ref = lire_horizon(payload["id_temps"])
-    
     except ValueError as erreur:
-        # Entrée invalide (id inconnu ou modifié) : message clair + retour.
         flash(str(erreur), "danger")
         return redirect(url_for("analyse.tableau_de_bord"))
-    
-    except RuntimeError as erreur:
-        # Open-Meteo indisponible, trop lent ou quota dépassé.
-        return _page_erreur(str(erreur))
-    
     except Exception:
-        # Jamais de page 500 pour l'utilisateur (base injoignable, bug...).
         current_app.logger.exception("Erreur inattendue sur /analyse/resultat")
         return _page_erreur("Une erreur inattendue est survenue. Veuillez réessayer.")
 
-    # Calcul des indicateurs par le module de DATA (à partir du payload du contrat).
-    try:
-        indicateurs = calculer_indicateurs(payload)
-    except ValueError as erreur:
-        # Le module refuse le payload (ex. aucun jour exploitable).
-        current_app.logger.warning("Calcul des indicateurs refusé : %s", erreur)
-        return _page_erreur(
-            "Les données climatiques sont insuffisantes pour calculer "
-            "les indicateurs de cette commune."
-        )
-    except Exception:
-        current_app.logger.exception("Erreur inattendue dans calculer_indicateurs")
-        return _page_erreur("Une erreur inattendue est survenue. Veuillez réessayer.")
+    choisie = next(
+        (c for c in comparaisons if c["horizon"]["id_temps"] == horizon_ref["id_temps"]),
+        None,
+    )
+    if choisie is None or not choisie["resultats"]:
+        return _page_erreur(_message_echec(choisie["erreurs"] if choisie else []))
 
-    _enregistrer_resultat(indicateurs)
+    # Modèle principal : le repère s'il a répondu, sinon le premier disponible.
+    principal = choisie["resultats"][0]
+    indicateurs = principal["indicateurs"]
+    series = principal["series"]
     libelle_verdict, classe_verdict = VERDICTS_AFFICHAGE.get(
         indicateurs["id_verdict"], ("Indéterminé", "secondary")
     )
 
-    # Données de la page : rappel du choix, graphique Chart.js et indicateurs.
+    # Une entrée par horizon, pour les courbes d'évolution de DEV B.
+    par_horizon = [
+        {
+            "id_temps": c["horizon"]["id_temps"],
+            "libelle": c["horizon"]["libelle"],
+            "est_selectionne": c is choisie,
+            "fourchette": c["fourchette"],
+            "par_modele": _par_modele(c),
+            "modeles_en_echec": c["modeles_en_echec"],
+        }
+        for c in comparaisons
+    ]
+
     return render_template(
         "analyse/resultat.html",
         erreur=None,
         indicateurs=indicateurs,
         libelle_verdict=libelle_verdict,
         classe_verdict=classe_verdict,
-        nom_commune=nom_commune,
+        nom_commune=commune_ref["nom"],
         nom_culture=culture_ref["nom"],
         libelle_horizon=horizon_ref["libelle"],
-        nb_jours=len(payload["series"]),
-        donnees=agreger_par_mois(payload["series"]),
+        resultat_reutilise=all(r["reutilise"] for r in choisie["resultats"]),
+        nb_jours=len(series) if series else None,
+        donnees=agreger_par_mois(series) if series else None,
+        # Comparaison des modèles, pour l'horizon choisi.
+        fourchette=choisie["fourchette"],
+        par_modele=_par_modele(choisie),
+        modeles_en_echec=choisie["modeles_en_echec"],
+        modele_graphique=principal["modele"]["nom"],
+        par_horizon=par_horizon,
     )
 
 
