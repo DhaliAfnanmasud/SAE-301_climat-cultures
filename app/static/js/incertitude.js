@@ -9,6 +9,22 @@ const couleursIncertitude = {
 function afficherFourchettes() {
   const graphiques = document.querySelectorAll(".graphique-fourchette");
 
+  // Message de repli si Chart.js est indisponible.
+  if (typeof Chart === "undefined") {
+    graphiques.forEach((canvas) => {
+      canvas.hidden = true;
+
+      const message = document.createElement("p");
+      message.className = "small text-muted";
+      message.textContent =
+        "Graphique indisponible. Les valeurs restent consultables dans cette carte.";
+
+      canvas.parentElement.appendChild(message);
+    });
+
+    return;
+  }
+
   graphiques.forEach((canvas) => {
     const minimum = Number(canvas.dataset.min);
     const maximum = Number(canvas.dataset.max);
@@ -28,7 +44,7 @@ function afficherFourchettes() {
         data: [[minimum, maximum]],
         backgroundColor: couleursIncertitude.fourchette,
         borderColor: "#6b8f71",
-        borderWidth: 1,
+        borderWidth: 2,
         borderSkipped: false,
         barThickness: 14,
         clip: false,
@@ -79,15 +95,25 @@ function afficherFourchettes() {
         datasets: datasets,
       },
       options: {
+        locale: "fr-FR",
+        animation:
+          typeof window !== "undefined" &&
+          typeof window.matchMedia === "function" &&
+          window.matchMedia("(prefers-reduced-motion: reduce)").matches
+            ? false
+            : { duration: 400 },
+
         indexAxis: "y",
         responsive: true,
         maintainAspectRatio: false,
+
         layout: {
           padding: {
             left: 10,
             right: 10,
           },
         },
+
         scales: {
           x: {
             type: "linear",
@@ -96,10 +122,16 @@ function afficherFourchettes() {
             grace: "15%",
             ticks: {
               maxTicksLimit: 4,
+              font: {
+                size: 12,
+              },
             },
             title: {
               display: true,
               text: unite,
+              font: {
+                size: 12,
+              },
             },
           },
           y: {
@@ -107,6 +139,7 @@ function afficherFourchettes() {
             display: false,
           },
         },
+
         plugins: {
           legend: {
             display: false,

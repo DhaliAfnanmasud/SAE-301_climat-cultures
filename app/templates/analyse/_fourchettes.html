@@ -1,7 +1,11 @@
-{# Indicateurs et unités à afficher dans les cartes #} {% set cartes = [
-("jours_gel", "Jours de gel", "jours par an"), ("gdd", "Degrés-jours (GDD)",
-"°C·jour par an"), ("jours_stress_thermique", "Jours de stress thermique",
-"jours par an"), ("bilan_hydrique_mm", "Bilan hydrique", "mm par an") ] %}
+{% from 'partials/explications.html' import explication %} {# Indicateurs et
+unités à afficher dans les cartes #} {% set cartes = [ ("jours_gel", "Jours de
+gel", "jours par an"), ("gdd", "Degrés-jours (GDD)", "°C·jour par an"),
+("jours_stress_thermique", "Jours de stress thermique", "jours par an"),
+("bilan_hydrique_mm", "Bilan hydrique", "mm par an") ] %} {# Identifiants
+utilisés pour l'accessibilité des cartes #} {% set identifiants = { "jours_gel":
+"gel", "gdd": "gdd", "jours_stress_thermique": "stress", "bilan_hydrique_mm":
+"bilan" } %}
 
 <p class="text-muted">
   Comparaison de {{ fourchette.nb_modeles }} modèle{{ 's' if
@@ -25,9 +29,16 @@
   fourchette.indicateurs[cle] %}
 
   <div class="col-12 col-sm-6 col-xl-3">
-    <div class="card h-100">
+    <div
+      class="card h-100"
+      role="group"
+      aria-labelledby="titre-{{ identifiants[cle] }}"
+      aria-describedby="aide-{{ identifiants[cle] }}"
+    >
       <div class="card-body">
-        <h3 class="h6 text-muted">{{ titre }}</h3>
+        <h3 class="h6 text-muted" id="titre-{{ identifiants[cle] }}">
+          {{ titre }}
+        </h3>
 
         {% if valeur.nb_modeles >= 2 %} {# Fourchette disponible sur au moins
         deux modèles #}
@@ -43,7 +54,7 @@
           <canvas
             class="graphique-fourchette"
             role="img"
-            aria-label="{{ titre }} : minimum {{ valeur.min }}, maximum {{ valeur.max }} {{ unite }}. {% if valeur.repere is not none %}Repère MRI : {{ valeur.repere }}.{% endif %}"
+            aria-label="{{ titre }} : entre {{ ('%.1f' % valeur.min)|replace('.', ',') }} et {{ ('%.1f' % valeur.max)|replace('.', ',') }} {{ unite }}, selon {{ valeur.nb_modeles }} modèles. {% if valeur.repere is not none %}Repère MRI : {{ ('%.1f' % valeur.repere)|replace('.', ',') }} {{ unite }}.{% else %}Repère MRI indisponible.{% endif %}"
             data-min="{{ valeur.min|float }}"
             data-max="{{ valeur.max|float }}"
             data-repere="{{ valeur.repere|float if valeur.repere is not none else '' }}"
@@ -98,7 +109,8 @@
           Aucun modèle ne fournit cette donnée.
         </p>
 
-        {% endif %}
+        {% endif %} {# Explication de l'indicateur fournie par DEV C #} {{
+        explication(cle, "aide-" ~ identifiants[cle]) }}
       </div>
     </div>
   </div>
@@ -106,7 +118,7 @@
   {% endfor %}
 </div>
 
-{% if fourchette.fourchette_valide %}
+{# Légende commune aux graphiques #} {% if fourchette.fourchette_valide %}
 <div class="d-flex flex-wrap gap-3 small mt-3">
   <span>
     <span style="color: #1565c0" aria-hidden="true">▲</span>
