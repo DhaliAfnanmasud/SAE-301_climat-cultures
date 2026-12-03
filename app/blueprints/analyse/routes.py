@@ -7,7 +7,9 @@ from app.blueprints.analyse import analyse_bp
 from app.extensions import db
 from app.models import DimCommune, DimCulture, DimTemps
 from app.services.apercu import agreger_par_mois
-from app.services.calcul_indicateurs import calculer_fourchette, calculer_indicateurs, ecrire_fact
+from app.services.calcul_indicateurs import (
+    INDICATEURS_FOURCHETTE, calculer_fourchette, calculer_indicateurs, ecrire_fact,
+)
 from app.services.payload import construire_payload
 from app.services.references import lire_commune, lire_culture, lire_horizon, lire_horizons, lire_modele
 from app.services.session_id import obtenir_id_session
@@ -82,6 +84,10 @@ def _resultat_modele(commune, culture, horizon, refs, modele_ref, id_session, id
     if indicateurs is not None:
         # La ligne relue n'a ni les identifiants ni la saison 
         indicateurs.update(identifiants)
+        # Fact_Indicateur renvoie des DECIMAL : on les remet en float, comme un résultat calculé (sinon ils deviennent du texte dans le JSON des graphiques).
+        for cle in INDICATEURS_FOURCHETTE:
+            if indicateurs.get(cle) is not None:
+                indicateurs[cle] = float(indicateurs[cle])
         indicateurs["mois_debut"] = culture_ref["mois_debut"]
         indicateurs["mois_fin"] = culture_ref["mois_fin"]
         try:
@@ -149,6 +155,29 @@ def _message_echec(erreurs):
                 "les indicateurs de cette commune.")
     return "Une erreur inattendue est survenue. Veuillez réessayer."
 
+def _par_modele(comparaison):
+    """Valeurs et verdict de chaque modèle qui a répondu"""
+    par_modele = []
+    for r in comparaison["resultats"]:
+        modele, indicateurs = r["modele"], r["indicateurs"]
+        libelle_verdict, classe_verdict = VERDICTS_AFFICHAGE.get(
+            indicateurs["id_verdict"], ("Indéterminé", "secondary")
+        )
+        par_modele.append({
+            "id_modele": modele["id_modele"],
+            "code_api": modele["code_api"],
+            "nom": modele["nom"],
+            "est_repere": modele["id_modele"] == MODELES_COMPARES[0],
+            "jours_gel": indicateurs.get("jours_gel"),
+            "gdd": indicateurs.get("gdd"),
+            "jours_stress_thermique": indicateurs.get("jours_stress_thermique"),
+            "bilan_hydrique_mm": indicateurs.get("bilan_hydrique_mm"),
+            "id_verdict": indicateurs["id_verdict"],
+            "libelle_verdict": libelle_verdict,
+            "classe_verdict": classe_verdict,
+        })
+    return par_modele
+
 @analyse_bp.route("/resultat")
 def resultat():
     """Page de résultat : indicateurs de chaque modèle climatique, fourchette
@@ -210,6 +239,19 @@ def resultat():
         indicateurs["id_verdict"], ("Indéterminé", "secondary")
     )
 
+    # Une entrée par horizon, pour les courbes d'évolution de DEV B.
+    par_horizon = [
+        {
+            "id_temps": c["horizon"]["id_temps"],
+            "libelle": c["horizon"]["libelle"],
+            "est_selectionne": c is choisie,
+            "fourchette": c["fourchette"],
+            "par_modele": _par_modele(c),
+            "modeles_en_echec": c["modeles_en_echec"],
+        }
+        for c in comparaisons
+    ]
+
     return render_template(
         "analyse/resultat.html",
         erreur=None,
@@ -222,6 +264,12 @@ def resultat():
         resultat_reutilise=all(r["reutilise"] for r in choisie["resultats"]),
         nb_jours=len(series) if series else None,
         donnees=agreger_par_mois(series) if series else None,
+        # Comparaison des modèles, pour l'horizon choisi.
+        fourchette=choisie["fourchette"],
+        par_modele=_par_modele(choisie),
+        modeles_en_echec=choisie["modeles_en_echec"],
+        modele_graphique=principal["modele"]["nom"],
+        par_horizon=par_horizon,
     )
 
 
