@@ -67,7 +67,8 @@ endblock %} {% block content %}
     indicateurs.nb_annees_incompletes > 1 }} exclue{{ 's' if
     indicateurs.nb_annees_incompletes > 1 }} du calcul.
   </div>
-  {% endif %}
+  {% endif %} {% if fourchette is defined and fourchette %} {% include
+  'analyse/_fourchettes.html' %} {% else %}
 
   <div class="row g-3">
     <div class="col-6 col-lg-3">
@@ -81,6 +82,7 @@ endblock %} {% block content %}
         </div>
       </div>
     </div>
+
     <div class="col-6 col-lg-3">
       <div class="card h-100">
         <div class="card-body">
@@ -92,6 +94,7 @@ endblock %} {% block content %}
         </div>
       </div>
     </div>
+
     <div class="col-6 col-lg-3">
       <div class="card h-100">
         <div class="card-body">
@@ -104,6 +107,7 @@ endblock %} {% block content %}
         </div>
       </div>
     </div>
+
     <div class="col-6 col-lg-3">
       <div class="card h-100">
         <div class="card-body">
@@ -121,13 +125,15 @@ endblock %} {% block content %}
     </div>
   </div>
 
-  {% if indicateurs.nb_jours_ignores %}
+  {% endif %} {% if indicateurs.nb_jours_ignores %}
+
   <p class="text-muted small mt-2">
     {% if indicateurs.nb_jours_ignores > 1 %} {{ indicateurs.nb_jours_ignores }}
     jours sans température exploitable ignorés. {% else %} 1 jour sans
     température exploitable ignoré. {% endif %}
   </p>
-  {% endif %}
+  {% endif %} {% if fourchette is defined and fourchette %} {% include
+  'analyse/_verdict_fourchette.html' %} {% else %}
 
   <div class="alert alert-{{ classe_verdict }} mt-4" role="status">
     <strong>Verdict : {{ libelle_verdict }}</strong>
@@ -136,7 +142,7 @@ endblock %} {% block content %}
     </div>
   </div>
 
-  {# Nuance exigée par l'énoncé + source des données #}
+  {% endif %} {# Nuance exigée par l'énoncé + source des données #}
   <p class="text-muted small mt-3">
     Projection issue d'un modèle climatique (scénario d'émissions élevé), à
     interpréter comme une tendance. Calcul des indicateurs sur la saison de
@@ -176,12 +182,18 @@ endblock %} {% block content %}
   </a>
   {% endif %}
 </div>
-{% endblock %} {% block scripts %} {% if not erreur and donnees %} {# Données du
-graphique, injectées en JSON sûr (échappé par Jinja) #}
+
+{% endblock %} {% block scripts %} {% if not erreur and (donnees or (fourchette
+is defined and fourchette)) %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+{% endif %} {% if not erreur and fourchette is defined and fourchette %}
+<script src="{{ url_for('static', filename='js/incertitude.js') }}"></script>
+{% endif %} {% if not erreur and donnees %} {# Données du graphique, injectées
+en JSON sûr (échappé par Jinja) #}
 <script id="donnees-climat" type="application/json">
   {{ donnees|tojson }}
 </script>
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+
 <script>
   const donnees = JSON.parse(
     document.getElementById("donnees-climat").textContent,

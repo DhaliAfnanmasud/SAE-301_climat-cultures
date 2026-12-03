@@ -1,0 +1,59 @@
+{# Libelles et classes des verdicts fournis par DATA #} {% set libelles = {
+"viable": "Viable", "menacee": "Menacée", "non_viable": "Non viable" } %} {% set
+classes = { "viable": "success", "menacee": "warning", "non_viable": "danger" }
+%} {% set verdict = fourchette.verdict %} {% if fourchette.nb_modeles == 1 %}
+
+<div class="alert alert-{{ classes[verdict.verdict_pire] }} mt-4" role="status">
+  <strong>Verdict : {{ libelles[verdict.verdict_pire] }}</strong>
+
+  <p class="mb-1">
+    Verdict établi à partir d'un seul modèle climatique. La comparaison entre
+    modèles est impossible.
+  </p>
+
+  <div class="small">
+    Règle de verdict provisoire, en cours de validation par l'équipe.
+  </div>
+</div>
+
+{% elif verdict.modeles_concordants %}
+
+<div class="alert alert-{{ classes[verdict.verdict_pire] }} mt-4" role="status">
+  <strong>Verdict : {{ libelles[verdict.verdict_pire] }}</strong>
+
+  <p class="mb-1">
+    Les {{ fourchette.nb_modeles }} modèles disponibles concordent sur ce
+    verdict.
+  </p>
+
+  <div class="small">
+    Règle de verdict provisoire, en cours de validation par l'équipe.
+  </div>
+</div>
+
+{% else %}
+
+<div class="alert alert-warning mt-4" role="status">
+  <strong>Verdict : les modèles divergent</strong>
+
+  <p class="mt-2 mb-1">
+    Verdict le plus favorable :
+    <strong>{{ libelles[verdict.verdict_meilleur] }}</strong>
+  </p>
+
+  <p class="mb-2">
+    Verdict le moins favorable :
+    <strong>{{ libelles[verdict.verdict_pire] }}</strong>
+  </p>
+
+  <p class="small mb-1">
+    La viabilité de la culture dépend du modèle climatique utilisé. Les
+    résultats doivent donc être interprétés avec prudence.
+  </p>
+
+  <div class="small">
+    Règle de verdict provisoire, en cours de validation par l'équipe.
+  </div>
+</div>
+
+{% endif %}
