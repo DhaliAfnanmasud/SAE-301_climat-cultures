@@ -1,4 +1,4 @@
-"""Test des graphiques climatiques mensuels : tableau de données accessible et styles accessibles"""
+"""Graphiques climatiques mensuels : tableau de données accessible et styles accessibles"""
 
 import re
 from html.parser import HTMLParser
