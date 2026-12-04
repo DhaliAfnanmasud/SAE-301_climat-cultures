@@ -1,0 +1,112 @@
+{#
+  Enveloppe accessible du graphique d'évolution de l'incertitude.
+
+  Utilisation dans resultat.html :
+    {% from 'analyse/_enveloppe_graphique.html' import enveloppe_graphique %}
+    {% call(aria_label) enveloppe_graphique(par_modele, par_horizon, libelle_horizon) %}
+      <canvas id="graphique-evolution-incertitude" role="img" aria-label="{{ aria_label }}"></canvas>
+    {% endcall %}
+#}
+
+{% from 'analyse/_selecteur_evolution.html' import selecteur_evolution %}
+{% from 'analyse/_tableau_donnees.html' import tableau_donnees, nombre %}
+
+{# Fourchette d'un indicateur en une expression #}
+{% macro plage(v, unite) -%}
+
+{%- if v is none or v.nb_modeles == 0 -%}
+donnée non disponible
+{%- elif v.nb_modeles == 1 -%}
+une seule valeur ({{ nombre(v.min) }} {{ unite }}), pas de fourchette
+{%- elif v.min == v.max -%}
+les modèles concordent : {{ nombre(v.min) }} {{ unite }}
+{%- else -%}
+entre {{ nombre(v.min) }} et {{ nombre(v.max) }} {{ unite }} selon les modèles ({% if v.repere is not none %}repère MRI : {{ nombre(v.repere) }}{% else %}repère MRI indisponible{% endif %})
+{%- endif -%}
+
+{%- endmacro %}
+
+{% macro enveloppe_graphique(par_modele, par_horizon, libelle_horizon="", defaut="jours_gel") %}
+
+{% if par_horizon %}
+{% set indicateurs = [
+  ("jours_gel", "Jours de gel", "jours par an"),
+  ("gdd", "Degrés-jours (GDD)", "°C·jour par an"),
+  ("jours_stress_thermique", "Jours de stress thermique", "jours par an"),
+  ("bilan_hydrique_mm", "Bilan hydrique", "mm par an")
+] %}
+
+{# Horizon détaillé que l'utilisateur a choisi #}
+{% set ns = namespace(choisi=par_horizon[-1]) %}
+{% for hh in par_horizon %}{% if hh.est_selectionne %}{% set ns.choisi = hh %}{% endif %}{% endfor %}
+{% set h = ns.choisi %}
+{% set f = h.fourchette %}
+{% set nb_ok = f.nb_modeles if f else 0 %}
+{% set nb_echec = h.modeles_en_echec|length %}
+
+{# Un libellé par indicateur qui sert à l'aria-label du canvas #}
+{% set labels = {} %}
+{% for cle, titre, unite in indicateurs %}
+  {% set label -%}
+    Graphique d'évolution : {{ titre }} ({{ unite }}) selon l'horizon, entre les modèles climatiques.
+    {%- for hh in par_horizon %} {{ hh.libelle }} : {{ plage(hh.fourchette.indicateurs[cle] if hh.fourchette else none, unite) }}{{ " ;" if not loop.last else "." }}{% endfor %}
+  {%- endset %}
+  {% set _ = labels.update({cle: label|trim}) %}
+{% endfor %}
+
+<section class="mt-5" aria-labelledby="titre-evolution-incertitude" data-enveloppe-evolution>
+  <h2 class="h4" id="titre-evolution-incertitude">Évolution de l'incertitude selon l'horizon</h2>
+  <p class="text-muted">
+    Pour chaque horizon, la zone colorée montre l'écart entre les modèles climatiques.
+    Choisissez l'indicateur à afficher.
+  </p>
+
+  {{ selecteur_evolution(defaut) }}
+
+  {% for cle, titre, unite in indicateurs %}
+  {% set v = f.indicateurs[cle] if f else none %}
+  <div data-resume-indicateur="{{ cle }}" data-aria-label="{{ labels[cle] }}"{% if cle != defaut %} hidden{% endif %}>
+    <h3 class="h5">{{ titre }} <span class="fw-normal text-muted">({{ unite }})</span></h3>
+    <p class="mb-1">{{ titre }}, horizon {{ h.libelle }} : {{ plage(v, unite) }}.</p>
+    {% if v and v.nb_modeles >= 2 %}
+    <p class="small mb-1">Écart entre modèles : <strong>{{ nombre(v.max - v.min) }}</strong> {{ unite }}</p>
+    {% endif %}
+  </div>
+  {% endfor %}
+
+  {% if nb_echec %}
+  <div class="alert alert-warning small mt-2" role="status">
+    <i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>
+    Fourchette calculée sur {{ nb_ok }} modèle{{ 's' if nb_ok > 1 }} sur {{ nb_ok + nb_echec }} :
+    {{ h.modeles_en_echec|join(', ') }} indisponible{{ 's' if nb_echec > 1 }}.
+  </div>
+  {% endif %}
+  {% if f and not f.repere_present %}
+  <div class="alert alert-warning small mt-2" role="status">
+    <i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>
+    Le modèle repère MRI est indisponible : aucune valeur repère n'est affichée.
+  </div>
+  {% endif %}
+
+  <figure class="mt-3 mb-0">
+    <div class="position-relative" style="height: 360px">
+      {{ caller(labels[defaut]) }}
+    </div>
+    <figcaption class="small mt-2">
+      <span class="d-block">Lecture : la zone colorée va du minimum au maximum donnés par les modèles.</span>
+      <span class="d-flex flex-wrap gap-3 mt-1">
+        <span><span style="color: #c62828" aria-hidden="true">◆</span> Maximum (trait continu)</span>
+        {% if not f or f.repere_present %}
+        <span><span style="color: #2e7d32" aria-hidden="true">○</span> Repère MRI (tirets)</span>
+        {% endif %}
+        <span><span style="color: #1565c0" aria-hidden="true">▲</span> Minimum (pointillés)</span>
+      </span>
+      <span class="d-block text-muted mt-1">Ce sont des projections issues de modèles climatiques, pas des prédictions.</span>
+    </figcaption>
+  </figure>
+
+  {{ tableau_donnees(par_modele, par_horizon, libelle_horizon) }}
+</section>
+{% endif %}
+
+{% endmacro %}
