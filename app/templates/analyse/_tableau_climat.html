@@ -1,0 +1,47 @@
+{#
+  Équivalent texte du graphique climatique pour les températures et les précipitations par mois.
+  Utilisation dans resultat.html (variable `donnees` : labels, t_min, t_moy, t_max, precip) :
+    {% from 'analyse/_tableau_climat.html' import tableau_climat %}
+    {{ tableau_climat(donnees) }}
+
+#}
+
+{% from 'analyse/_tableau_donnees.html' import nombre %}
+
+{% macro tableau_climat(donnees, identifiant="tableau-climat") %}
+
+{% if donnees and donnees.labels %}
+<details class="mt-3" id="{{ identifiant }}">
+  <summary class="btn btn-outline-secondary">Voir les données du graphique climatique sous forme de tableau</summary>
+  <div class="table-responsive mt-3" role="region" tabindex="0" aria-labelledby="{{ identifiant }}-legende"
+       style="max-height: 420px; overflow-y: auto">
+    <table class="table table-sm align-middle">
+      <caption id="{{ identifiant }}-legende" class="text-muted caption-top">
+        Températures et précipitations moyennes par mois
+      </caption>
+      <thead>
+        <tr>
+          <th scope="col">Mois</th>
+          <th scope="col">Température minimale <span class="fw-normal">(°C)</span></th>
+          <th scope="col">Température moyenne <span class="fw-normal">(°C)</span></th>
+          <th scope="col">Température maximale <span class="fw-normal">(°C)</span></th>
+          <th scope="col">Précipitations <span class="fw-normal">(mm par mois)</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for mois in donnees.labels %}
+        <tr>
+          <th scope="row">{{ mois }}</th>
+          <td>{{ nombre(donnees.t_min[loop.index0]) }}</td>
+          <td>{{ nombre(donnees.t_moy[loop.index0]) }}</td>
+          <td>{{ nombre(donnees.t_max[loop.index0]) }}</td>
+          <td>{{ nombre(donnees.precip[loop.index0]) }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</details>
+{% endif %}
+
+{% endmacro %}
