@@ -221,6 +221,7 @@ différents graphiques #} {% if not erreur and (donnees or (fourchette is define
 and fourchette)) %}
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<script src="{{ url_for('static', filename='js/chart-defaults.js') }}"></script>
 
 {% endif %} {# Graphiques des fourchettes multi-modèles #} {% if not erreur and
 fourchette is defined and fourchette %}
