@@ -104,7 +104,7 @@ explication, explication_verdict %}
         class="card h-100"
         role="group"
         aria-labelledby="titre-{{ identifiant }}"
-        aria-describedby="expl-{{ identifiant }}"
+        aria-describedby="aide-{{ identifiant }}"
       >
         <div class="card-body">
           <h3 class="h6 text-muted" id="titre-{{ identifiant }}">
@@ -125,7 +125,7 @@ explication, explication_verdict %}
 
           <div class="text-muted small">{{ unite }}</div>
 
-          {% endif %} {{ explication(cle, "expl-" ~ identifiant) }}
+          {% endif %} {{ explication(cle, "aide-" ~ identifiant) }}
         </div>
       </div>
     </div>
@@ -150,6 +150,7 @@ explication, explication_verdict %}
   {% else %}
 
   <div class="alert alert-{{ classe_verdict }} mt-4" role="status">
+    <i class="bi {{ {"success": "bi-check-circle-fill", "warning": "bi-exclamation-triangle-fill", "danger": "bi-x-octagon-fill"}.get(classe_verdict, "bi-info-circle-fill") }}" aria-hidden="true"></i>
     <strong>Verdict : {{ libelle_verdict }}</strong>
 
     <div class="small">{{ explication_verdict() }}</div>
