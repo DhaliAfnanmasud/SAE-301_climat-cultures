@@ -1,0 +1,95 @@
+{#
+  Équivalent texte des graphique. 
+
+  Utilisation dans resultat.html :
+    {% from 'analyse/_tableau_donnees.html' import tableau_donnees %}
+    {{ tableau_donnees(par_modele, par_horizon, libelle_horizon) }}
+#}
+
+{% macro nombre(valeur) -%}
+{%- if valeur is none -%}n.d.{%- else -%}{{ ('%.1f' % valeur|float)|replace('.', ',') }}{%- endif -%}
+{%- endmacro %}
+
+{% macro tableau_donnees(par_modele, par_horizon, libelle_horizon="", identifiant="donnees") %}
+{% set colonnes = [
+  ("jours_gel", "Jours de gel", "jours par an"),
+  ("gdd", "Degrés-jours (GDD)", "°C·jour par an"),
+  ("jours_stress_thermique", "Jours de stress thermique", "jours par an"),
+  ("bilan_hydrique_mm", "Bilan hydrique", "mm par an")
+] %}
+
+<details class="mt-3" id="{{ identifiant }}">
+  <summary class="btn btn-outline-secondary">Voir les données des graphiques sous forme de tableaux</summary>
+
+  {% if par_modele %}
+  <div class="table-responsive mt-3" role="region" tabindex="0" aria-labelledby="{{ identifiant }}-leg-modeles">
+    <table class="table table-sm align-middle">
+      <caption id="{{ identifiant }}-leg-modeles" class="text-muted caption-top">
+        Valeurs par modèle climatique{% if libelle_horizon %}, horizon {{ libelle_horizon }}{% endif %}
+      </caption>
+      <thead>
+        <tr>
+          <th scope="col">Modèle</th>
+          {% for cle, titre, unite in colonnes %}
+          <th scope="col">{{ titre }} <span class="fw-normal">({{ unite }})</span></th>
+          {% endfor %}
+          <th scope="col">Verdict</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for m in par_modele %}
+        <tr>
+          <th scope="row">{{ m.nom }}{% if m.est_repere %} (repère){% endif %}</th>
+          {% for cle, titre, unite in colonnes %}
+          <td>{{ nombre(m[cle]) }}</td>
+          {% endfor %}
+          <td>{{ m.libelle_verdict }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
+
+  {% if par_horizon %}
+  <div class="table-responsive mt-3" role="region" tabindex="0" aria-labelledby="{{ identifiant }}-leg-horizons">
+    <table class="table table-sm align-middle">
+      <caption id="{{ identifiant }}-leg-horizons" class="text-muted caption-top">
+        Évolution selon l'horizon : minimum, repère MRI et maximum entre les modèles
+      </caption>
+      <thead>
+        <tr>
+          <th scope="col">Horizon et valeur</th>
+          {% for cle, titre, unite in colonnes %}
+          <th scope="col">{{ titre }} <span class="fw-normal">({{ unite }})</span></th>
+          {% endfor %}
+          <th scope="col">Modèles utilisés</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for h in par_horizon %}
+        {% set f = h.fourchette %}
+        {% for cle_stat, nom_stat in [("min", "minimum"), ("repere", "repère MRI"), ("max", "maximum")] %}
+        <tr>
+          <th scope="row">{{ h.libelle }}{% if h.est_selectionne %} (horizon choisi){% endif %} : {{ nom_stat }}</th>
+          {% for cle, titre, unite in colonnes %}
+          <td>{{ nombre(f.indicateurs[cle][cle_stat] if f else none) }}</td>
+          {% endfor %}
+          <td>{% if f %}{{ f.nb_modeles }}{% else %}0{% endif %}</td>
+        </tr>
+        {% endfor %}
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="small text-muted mb-0">
+    n.d. : donnée non disponible.
+    {% for h in par_horizon if h.modeles_en_echec %}
+    {% if loop.first %}Modèles indisponibles :{% endif %}
+    {{ h.libelle }} ({{ h.modeles_en_echec|join(', ') }}){% if not loop.last %} ;{% else %}.{% endif %}
+    {% endfor %}
+  </p>
+  {% endif %}
+</details>
+
+{% endmacro %}
