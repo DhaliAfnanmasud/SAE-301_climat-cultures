@@ -1,0 +1,44 @@
+{#
+  Sélecteur de l'indicateur du graphique d'évolution 
+
+  Utilisation dans resultat.html :
+    {% from 'analyse/_selecteur_evolution.html' import selecteur_evolution %}
+    {{ selecteur_evolution() }}
+
+  Contrat avec le JavaScript de DEV B :
+    - boutons radio name="indicateur-evolution", value = clé de l'indicateur (jours_gel, gdd, ...)
+    - à chaque changement, DEV B met à jour le graphique ET l'aria-label du canvas
+      #graphique-evolution-incertitude
+    - #annonce-evolution : zone role="status" (invisible) ; DEV B y écrit une phrase après le changement,
+      par ex. « Graphique mis à jour : Jours de gel. » (les lecteurs d'écran l'annoncent)
+  Clavier : un groupe de radios natif se parcourt avec Tab (entrée dans le groupe) puis les flèches. Pas de JS requis.
+#}
+{% macro selecteur_evolution(defaut="jours_gel") %}
+
+{% set indicateurs = [
+  ("jours_gel", "Jours de gel", "jours par an"),
+  ("gdd", "Degrés-jours (GDD)", "°C·jour par an"),
+  ("jours_stress_thermique", "Jours de stress thermique", "jours par an"),
+  ("bilan_hydrique_mm", "Bilan hydrique", "mm par an")
+] %}
+
+<fieldset class="mb-3" data-selecteur-evolution>
+  <legend class="h6">Indicateur affiché sur le graphique d'évolution</legend>
+  <div class="d-flex flex-wrap gap-3">
+    {% for cle, titre, unite in indicateurs %}
+    <div class="form-check">
+      <input class="form-check-input" type="radio" name="indicateur-evolution"
+             id="evolution-{{ cle }}" value="{{ cle }}"
+             aria-controls="graphique-evolution-incertitude"
+             {% if cle == defaut %}checked{% endif %}>
+      <label class="form-check-label" for="evolution-{{ cle }}">
+        {{ titre }} <span class="text-muted">({{ unite }})</span>
+      </label>
+    </div>
+    {% endfor %}
+  </div>
+</fieldset>
+
+<p id="annonce-evolution" class="visually-hidden" role="status" aria-live="polite"></p>
+
+{% endmacro %}
