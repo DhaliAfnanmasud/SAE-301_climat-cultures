@@ -174,6 +174,22 @@ explication, explication_verdict %} {% from 'analyse/_tableau_climat.html' impor
     (licence CC BY 4.0).
   </p>
 
+  {# Enveloppe accessible fournie par DEV C et canvas de DEV B #}
+  {% if par_horizon is defined and par_horizon %}
+    {% from 'analyse/_enveloppe_graphique.html' import enveloppe_graphique %}
+    {% call(aria_label) enveloppe_graphique(par_modele, par_horizon, libelle_horizon) %}
+      <canvas id="graphique-evolution-incertitude" role="img" aria-label="{{ aria_label }}"></canvas>
+    {% endcall %}
+    <p id="repli-evolution" class="text-muted small mt-2" role="status" hidden></p>
+    <p class="text-muted small mt-2">
+      Les segments relient les moyennes des périodes, pas des valeurs annuelles.
+      Un carré indique une seule valeur sans comparaison ni repère MRI.
+      Le repère MRI peut être disponible sur certains horizons seulement.
+      Les modèles disponibles peuvent varier selon les horizons.
+      La bande ne représente pas un intervalle de confiance statistique.
+    </p>
+  {% endif %}
+
   {# Aperçu des séries climatiques si elles sont disponibles #} {% if donnees %}
 
   <h2 class="h4 mt-5">Évolution du climat</h2>
@@ -218,20 +234,27 @@ explication, explication_verdict %} {% from 'analyse/_tableau_climat.html' impor
 
 {% endblock %} {% block scripts %} {# Chargement unique de Chart.js pour les
 différents graphiques #} {% if not erreur and (donnees or (fourchette is defined
-and fourchette)) %}
+and fourchette) or (par_horizon is defined and par_horizon)) %}
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
 <script src="{{ url_for('static', filename='js/chart-defaults.js') }}"></script>
+<script src="{{ url_for('static', filename='js/palette-accessible.js') }}"></script>
 
 {% endif %} {# Graphiques des fourchettes multi-modèles #} {% if not erreur and
 fourchette is defined and fourchette %}
 
 <script src="{{ url_for('static', filename='js/incertitude.js') }}"></script>
 
-{% endif %} {# Graphique climatique du modèle disponible #} {% if not erreur and
-donnees %}
+{% endif %}
 
-<script src="{{ url_for('static', filename='js/palette-accessible.js') }}"></script>
+{# Courbes multi-horizons : données JSON échappées par Jinja #}
+{% if not erreur and par_horizon is defined and par_horizon %}
+<script id="donnees-evolution" type="application/json">{{ par_horizon|tojson }}</script>
+<script src="{{ url_for('static', filename='js/evolution-incertitude.js') }}"></script>
+{% endif %}
+
+{# Graphique climatique du modèle disponible #} {% if not erreur and
+donnees %}
 
 <script id="donnees-climat" type="application/json">
   {{ donnees|tojson }}

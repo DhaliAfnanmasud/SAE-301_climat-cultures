@@ -1,9 +1,11 @@
 {# Libelles et classes des verdicts fournis par DATA #} {% set libelles = {
 "viable": "Viable", "menacee": "Menacée", "non_viable": "Non viable" } %} {% set
 classes = { "viable": "success", "menacee": "warning", "non_viable": "danger" }
-%} {% set verdict = fourchette.verdict %} {% if fourchette.nb_modeles == 1 %}
+%} {% set icones = {"viable": "bi-check-circle-fill", "menacee": "bi-exclamation-triangle-fill", "non_viable": "bi-x-octagon-fill"} %}
+{% set verdict = fourchette.verdict %} {% if fourchette.nb_modeles == 1 %}
 
 <div class="alert alert-{{ classes[verdict.verdict_pire] }} mt-4" role="status">
+  <i class="bi {{ icones[verdict.verdict_pire] }}" aria-hidden="true"></i>
   <strong>Verdict : {{ libelles[verdict.verdict_pire] }}</strong>
 
   <p class="mb-1">
@@ -19,6 +21,7 @@ classes = { "viable": "success", "menacee": "warning", "non_viable": "danger" }
 {% elif verdict.modeles_concordants %}
 
 <div class="alert alert-{{ classes[verdict.verdict_pire] }} mt-4" role="status">
+  <i class="bi {{ icones[verdict.verdict_pire] }}" aria-hidden="true"></i>
   <strong>Verdict : {{ libelles[verdict.verdict_pire] }}</strong>
 
   <p class="mb-1">
@@ -34,6 +37,7 @@ classes = { "viable": "success", "menacee": "warning", "non_viable": "danger" }
 {% else %}
 
 <div class="alert alert-warning mt-4" role="status">
+  <i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>
   <strong>Verdict : les modèles divergent</strong>
 
   <p class="mt-2 mb-1">

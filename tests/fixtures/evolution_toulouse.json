@@ -1,0 +1,174 @@
+[
+  {
+    "id_temps": 1,
+    "libelle": "reference (2015–2025)",
+    "est_selectionne": false,
+    "fourchette": {
+      "id_commune": 13,
+      "id_culture": 1,
+      "id_temps": 1,
+      "id_modele_repere": 1,
+      "modeles_utilises": [
+        1,
+        2
+      ],
+      "nb_modeles": 2,
+      "repere_present": true,
+      "fourchette_valide": true,
+      "serie_incomplete": false,
+      "indicateurs": {
+        "jours_gel": {
+          "min": 0.0,
+          "max": 0.2,
+          "repere": 0.2,
+          "nb_modeles": 2
+        },
+        "gdd": {
+          "min": 2560.3,
+          "max": 2688.1,
+          "repere": 2560.3,
+          "nb_modeles": 2
+        },
+        "jours_stress_thermique": {
+          "min": 6.8,
+          "max": 12.0,
+          "repere": 6.8,
+          "nb_modeles": 2
+        },
+        "bilan_hydrique_mm": {
+          "min": -328.0,
+          "max": -312.8,
+          "repere": -328.0,
+          "nb_modeles": 2
+        }
+      },
+      "verdict": {
+        "id_verdict_repere": 1,
+        "id_verdict_meilleur": 1,
+        "id_verdict_pire": 1,
+        "verdict_meilleur": "viable",
+        "verdict_pire": "viable",
+        "modeles_concordants": true,
+        "par_modele": {
+          "1": 1,
+          "2": 1
+        }
+      }
+    },
+    "par_modele": [
+      {
+        "id_modele": 1,
+        "code_api": "MRI_AGCM3_2_S",
+        "nom": "MRI-AGCM3.2S",
+        "est_repere": true,
+        "jours_gel": 0.2,
+        "gdd": 2560.3,
+        "jours_stress_thermique": 6.8,
+        "bilan_hydrique_mm": -328.0,
+        "id_verdict": 1,
+        "libelle_verdict": "Viable",
+        "classe_verdict": "success"
+      },
+      {
+        "id_modele": 2,
+        "code_api": "CMCC_CM2_VHR4",
+        "nom": "CMCC-CM2-VHR4",
+        "est_repere": false,
+        "jours_gel": 0.0,
+        "gdd": 2688.1,
+        "jours_stress_thermique": 12.0,
+        "bilan_hydrique_mm": -312.8,
+        "id_verdict": 1,
+        "libelle_verdict": "Viable",
+        "classe_verdict": "success"
+      }
+    ],
+    "modeles_en_echec": []
+  },
+  {
+    "id_temps": 2,
+    "libelle": "2050 (2040–2050)",
+    "est_selectionne": true,
+    "fourchette": {
+      "id_commune": 13,
+      "id_culture": 1,
+      "id_temps": 2,
+      "id_modele_repere": 1,
+      "modeles_utilises": [
+        1,
+        2
+      ],
+      "nb_modeles": 2,
+      "repere_present": true,
+      "fourchette_valide": true,
+      "serie_incomplete": false,
+      "indicateurs": {
+        "jours_gel": {
+          "min": 0.0,
+          "max": 0.2,
+          "repere": 0.0,
+          "nb_modeles": 2
+        },
+        "gdd": {
+          "min": 2854.7,
+          "max": 2958.8,
+          "repere": 2854.7,
+          "nb_modeles": 2
+        },
+        "jours_stress_thermique": {
+          "min": 14.7,
+          "max": 20.7,
+          "repere": 14.7,
+          "nb_modeles": 2
+        },
+        "bilan_hydrique_mm": {
+          "min": -419.2,
+          "max": -351.0,
+          "repere": -351.0,
+          "nb_modeles": 2
+        }
+      },
+      "verdict": {
+        "id_verdict_repere": 1,
+        "id_verdict_meilleur": 1,
+        "id_verdict_pire": 2,
+        "verdict_meilleur": "viable",
+        "verdict_pire": "menacee",
+        "modeles_concordants": false,
+        "par_modele": {
+          "1": 1,
+          "2": 2
+        }
+      }
+    },
+    "par_modele": [
+      {
+        "id_modele": 1,
+        "code_api": "MRI_AGCM3_2_S",
+        "nom": "MRI-AGCM3.2S",
+        "est_repere": true,
+        "jours_gel": 0.0,
+        "gdd": 2854.7,
+        "jours_stress_thermique": 14.7,
+        "bilan_hydrique_mm": -351.0,
+        "id_verdict": 1,
+        "libelle_verdict": "Viable",
+        "classe_verdict": "success"
+      },
+      {
+        "id_modele": 2,
+        "code_api": "CMCC_CM2_VHR4",
+        "nom": "CMCC-CM2-VHR4",
+        "est_repere": false,
+        "jours_gel": 0.2,
+        "gdd": 2958.8,
+        "jours_stress_thermique": 20.7,
+        "bilan_hydrique_mm": -419.2,
+        "id_verdict": 2,
+        "libelle_verdict": "Menacée",
+        "classe_verdict": "warning"
+      }
+    ],
+    "modeles_en_echec": []
+  }
+]
