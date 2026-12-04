@@ -201,7 +201,7 @@ INSERT INTO Dim_Culture
 (nom_culture, temperature_base, temperature_plafond, gdd_maturite, seuil_gel, stade_gel_reference, seuil_stress_thermique, temperature_optimale_min, temperature_optimale_max, besoin_eau_min_mm, besoin_eau_max_mm, ordre_priorite_mvp, mois_debut, mois_fin, source_saison) VALUES
 ('Maïs grain',      6.0, 30.0, 1600,   0.0, 'avant 5-6 feuilles',            35.0, 25.0, 30.0, NULL, NULL, 1, 4, 10, 'Terre-net : semis mi-avril à mi-mai, récolte fin septembre (semis précoces) - mois_fin = 10 non sourcé précisément'),
 ('Tournesol',       6.0, NULL, 1500,  -4.0, 'stade cotylédons (-7 à -2°C)',  34.0, 20.0, 27.0,  230,  230, 2, 3, 10, 'Terres Inovia guide tournesol 2026 (semis dès fin mars) - Réussir (récolte fin août à mi-octobre)'),
-('Colza', 0.0, NULL, 2330, -15.0, 'bien implanté (létal : -18°C)', 29.0, 10.0, 30.0, 600, 650, 3, 9, 7, 'Convention du projet : septembre à juillet pour le colza d’hiver (source à confirmer)'),
+('Colza', 0.0, NULL, 2330, -15.0, 'bien implanté (létal : -18°C)', 29.0, 10.0, 30.0, 600, 650, 3, 9, 7, 'Terres Inovia (fiche colza) et Semae pédagogie (culture du colza d''hiver) : semis août-septembre, récolte juillet. Septembre-juillet = convention simplifiée du projet'),
 ('Pomme de terre',  5.0, NULL, 1050,  -2.0, 'stade feuillage',               28.0, NULL, 18.0,  350,  450, 4, 3, 9, 'La CAB, fiche technique pomme de terre : plantation mi-mars, récolte mi-juillet à fin septembre');
 
 -- 2 modeles climatiques : un de reference et un pour comparer
