@@ -1,6 +1,6 @@
 {% extends 'base.html' %} {% block title %}Résultat | Climat &amp; Cultures{%
 endblock %} {% block content %} {% from 'partials/explications.html' import
-explication, explication_verdict %}
+explication, explication_verdict %} {% from 'analyse/_tableau_climat.html' import tableau_climat %}
 
 <div class="container py-5">
   <h1>Résultat de l'analyse</h1>
@@ -198,6 +198,8 @@ explication, explication_verdict %}
     </figcaption>
   </figure>
 
+  {{ tableau_climat(donnees) }}
+
   {% else %}
 
   <p class="text-muted mt-4">
@@ -228,6 +230,8 @@ fourchette is defined and fourchette %}
 {% endif %} {# Graphique climatique du modèle disponible #} {% if not erreur and
 donnees %}
 
+<script src="{{ url_for('static', filename='js/palette-accessible.js') }}"></script>
+
 <script id="donnees-climat" type="application/json">
   {{ donnees|tojson }}
 </script>
@@ -236,6 +240,18 @@ donnees %}
   const donnees = JSON.parse(
     document.getElementById("donnees-climat").textContent,
   );
+
+  // Styles accessibles 
+  const styleSerie = (s) => ({
+    borderColor: s.couleur,
+    backgroundColor: s.couleur,
+    borderWidth: 2,
+    borderDash: s.tirets,
+    pointStyle: s.point,
+    // une forme par an seulement, sinon les 132 mois chargent le graphique
+    pointRadius: (c) => (c.dataIndex % 12 === 0 ? s.rayon : 0),
+    pointHoverRadius: s.rayon + 2,
+  });
 
   new Chart(document.getElementById("graphique-climat"), {
     data: {
@@ -247,7 +263,9 @@ donnees %}
           type: "bar",
           label: "Précipitations (mm/mois)",
           data: donnees.precip,
-          backgroundColor: "rgba(84, 114, 91, 0.35)",
+          backgroundColor: window.PaletteCC.precipitations.remplissage,
+          borderColor: window.PaletteCC.precipitations.contour,
+          borderWidth: window.PaletteCC.precipitations.epaisseurContour,
           yAxisID: "yPrecip",
         },
 
@@ -256,8 +274,7 @@ donnees %}
           type: "line",
           label: "Température max (°C)",
           data: donnees.t_max,
-          borderColor: "#d9534f",
-          pointRadius: 0,
+          ...styleSerie(window.PaletteCC.series.t_max),
           yAxisID: "yTemp",
         },
 
@@ -265,8 +282,7 @@ donnees %}
           type: "line",
           label: "Température moyenne (°C)",
           data: donnees.t_moy,
-          borderColor: "#4baf50",
-          pointRadius: 0,
+          ...styleSerie(window.PaletteCC.series.t_moy),
           yAxisID: "yTemp",
         },
 
@@ -274,8 +290,7 @@ donnees %}
           type: "line",
           label: "Température min (°C)",
           data: donnees.t_min,
-          borderColor: "#4f8fc0",
-          pointRadius: 0,
+          ...styleSerie(window.PaletteCC.series.t_min),
           yAxisID: "yTemp",
         },
       ],
