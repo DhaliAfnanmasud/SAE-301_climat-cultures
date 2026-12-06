@@ -1,18 +1,56 @@
 {% extends 'base.html' %}
-
 {% block title %}Carte | Climat &amp; Cultures{% endblock %}
-
 {% block content %}
+{% from 'main/_donnees_cartes.html' import tableau_culture %}
+{% set cultures = [
+    ('Maïs grain', 'mais_grain', 'avril à octobre'),
+    ('Tournesol', 'tournesol', 'mars à octobre'),
+    ('Colza', 'colza', 'septembre à juillet'),
+    ('Pomme de terre', 'pomme_de_terre', 'mars à septembre')
+] %}
 <div class="container py-5">
-    <h1>Carte</h1>
-
-    <div class="alert alert-info mt-4" role="status">
-        <i class="bi bi-cone-striped" aria-hidden="true"></i>
-        Cette page est en cours de construction.
+  <h1>Carte des cultures</h1>
+  <p>Comparez la viabilité et le stress thermique de quatre cultures dans les 16 communes étudiées, entre la période de référence (2015–2025) et la projection (2040–2050), selon deux modèles climatiques.</p>
+  <p class="text-muted small">Visuels statiques du pôle DATA, associés à l'export du 3 décembre 2026 (j4.3-verdict-gel). Projections Open-Meteo, pas des prédictions. Ces visuels ne sont pas recalculés à chaque visite.</p>
+  <nav aria-label="Cultures" class="mb-4">
+    {% for nom, slug, saison in cultures %}
+    <a class="btn btn-outline-secondary me-2 mb-2" href="#culture-{{ slug }}">{{ nom }}</a>
+    {% endfor %}
+  </nav>
+  <p>Verdict provisoire V2 : le critère le plus défavorable entre chaleur (GDD avec marge de 10 %), stress thermique et gel détermine le verdict. Le gel seul peut rendre une culture menacée, mais pas non viable. Le bilan hydrique n'entre pas dans le verdict.</p>
+  <p>Les zones colorées des courbes concernent uniquement le stress thermique. Les annotations des jours ignorés signalent certains cas ; le détail complet figure dans les tableaux.</p>
+  {% for nom, slug, saison in cultures %}
+  <section id="culture-{{ slug }}" class="mt-5" aria-labelledby="titre-{{ slug }}">
+    <h2 id="titre-{{ slug }}">{{ nom }}</h2>
+    <p class="text-muted">Saison de culture : {{ saison }}.</p>
+    <div class="row g-4">
+      <div class="col-12 col-xl-6">
+        <h3 class="h5">Cartes de viabilité</h3>
+        <figure>
+          <a href="{{ url_for('static', filename='img/data/carte_verdict_' ~ slug ~ '.png') }}">
+            <img class="img-fluid border rounded" loading="lazy" width="1800" height="1875" src="{{ url_for('static', filename='img/data/carte_verdict_' ~ slug ~ '.png') }}" alt="Cartes de viabilité pour {{ nom }} : deux modèles et deux horizons. Les verdicts par commune sont détaillés dans le tableau ci-dessous.">
+          </a>
+          <figcaption class="small mt-2">Cercles verts : viable ; carrés jaunes : menacée ; triangles rouges : non viable. Cliquez sur l'image pour l'afficher en taille originale.</figcaption>
+        </figure>
+      </div>
+      <div class="col-12 col-xl-6">
+        <h3 class="h5">Évolution du stress thermique</h3>
+        <figure>
+          <a href="{{ url_for('static', filename='img/data/courbes_stress_' ~ slug ~ '.png') }}">
+            <img class="img-fluid border rounded" loading="lazy" width="2100" height="1800" src="{{ url_for('static', filename='img/data/courbes_stress_' ~ slug ~ '.png') }}" alt="Stress thermique pour {{ nom }} dans les 16 communes, comparé entre les deux horizons et les deux modèles. Les valeurs sont dans le tableau ci-dessous.">
+          </a>
+          <figcaption class="small mt-2">Nombre moyen de jours de stress par an, sur la saison de culture. Cliquez sur l'image pour l'afficher en taille originale.</figcaption>
+        </figure>
+      </div>
     </div>
-
-    <a href="{{ url_for('main.home') }}" class="btn btn-outline-secondary">
-        <i class="bi bi-arrow-left" aria-hidden="true"></i> Retour à l'accueil
-    </a>
+    <details class="mb-4">
+      <summary class="fw-semibold">Voir les données de {{ nom }}</summary>
+      {{ tableau_culture(slug, nom) }}
+    </details>
+  </section>
+  {% endfor %}
+  <p><a href="{{ url_for('static', filename='img/data/donnees_j42.json') }}" download>Télécharger les données DATA (JSON)</a></p>
+  <p class="small text-muted">Source : <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a> (CC BY 4.0). Calculs et visuels : pôle DATA, Climat &amp; Cultures.</p>
+  <a href="{{ url_for('main.home') }}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left" aria-hidden="true"></i> Retour à l'accueil</a>
 </div>
-{% endblock %}  
+{% endblock %}
