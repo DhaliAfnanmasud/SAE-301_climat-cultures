@@ -140,3 +140,10 @@ main:focus {
   opacity: 0.75;
   cursor: progress;
 }
+
+.form-check-input,
+.form-control,
+.form-select {
+  --bs-border-color: #767676;
+  border-color: #767676;
+}

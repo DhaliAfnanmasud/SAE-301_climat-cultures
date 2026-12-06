@@ -1,7 +1,4 @@
-{#
-  Enveloppe accessible du graphique d'évolution de l'incertitude.
-
-  Utilisation dans resultat.html :
+{# Enveloppe accessible du graphique d'évolution de l'incertitude
     {% from 'analyse/_enveloppe_graphique.html' import enveloppe_graphique %}
     {% call(aria_label) enveloppe_graphique(par_modele, par_horizon, libelle_horizon) %}
       <canvas id="graphique-evolution-incertitude" role="img" aria-label="{{ aria_label }}"></canvas>
@@ -11,9 +8,8 @@
 {% from 'analyse/_selecteur_evolution.html' import selecteur_evolution %}
 {% from 'analyse/_tableau_donnees.html' import tableau_donnees, nombre %}
 
-{# Fourchette d'un indicateur en une expression #}
+{# Fourchette d'un indicateur en une expression (sans majuscule ni point final) ; v = fourchette.indicateurs[cle] ou none. #}
 {% macro plage(v, unite) -%}
-
 {%- if v is none or v.nb_modeles == 0 -%}
 donnée non disponible
 {%- elif v.nb_modeles == 1 -%}
@@ -23,11 +19,9 @@ les modèles concordent : {{ nombre(v.min) }} {{ unite }}
 {%- else -%}
 entre {{ nombre(v.min) }} et {{ nombre(v.max) }} {{ unite }} selon les modèles ({% if v.repere is not none %}repère MRI : {{ nombre(v.repere) }}{% else %}repère MRI indisponible{% endif %})
 {%- endif -%}
-
 {%- endmacro %}
 
 {% macro enveloppe_graphique(par_modele, par_horizon, libelle_horizon="", defaut="jours_gel") %}
-
 {% if par_horizon %}
 {% set indicateurs = [
   ("jours_gel", "Jours de gel", "jours par an"),
@@ -36,15 +30,29 @@ entre {{ nombre(v.min) }} et {{ nombre(v.max) }} {{ unite }} selon les modèles 
   ("bilan_hydrique_mm", "Bilan hydrique", "mm par an")
 ] %}
 
-{# Horizon détaillé que l'utilisateur a choisi #}
+{# Horizon détaillé : celui que l'utilisateur a choisi (sinon le dernier). #}
+
 {% set ns = namespace(choisi=par_horizon[-1]) %}
 {% for hh in par_horizon %}{% if hh.est_selectionne %}{% set ns.choisi = hh %}{% endif %}{% endfor %}
 {% set h = ns.choisi %}
+
+{# La légende ne promet que ce que le graphique dessine : repère si au moins un horizon en a un, carré si une valeur est seule. #}
+
+{% set vu = namespace(repere=false, unique=false) %}
+{% for hh in par_horizon %}{% if hh.fourchette %}
+  {% if hh.fourchette.repere_present %}{% set vu.repere = true %}{% endif %}
+  {% for _cle, _v in hh.fourchette.indicateurs.items() %}{% if _v.nb_modeles == 1 and _v.repere is none %}{% set vu.unique = true %}{% endif %}{% endfor %}
+{% endif %}{% endfor %}
+{# Données lues par static/js/evolution-incertitude.js (DEV B) : seulement ce qui sert aux courbes. #}
+{% set horizons_json = [] %}
+{% for hh in par_horizon %}
+  {% set _ = horizons_json.append({"libelle": hh.libelle, "est_selectionne": hh.est_selectionne,
+     "fourchette": {"nb_modeles": hh.fourchette.nb_modeles, "indicateurs": hh.fourchette.indicateurs} if hh.fourchette else none}) %}
+{% endfor %}
 {% set f = h.fourchette %}
 {% set nb_ok = f.nb_modeles if f else 0 %}
 {% set nb_echec = h.modeles_en_echec|length %}
-
-{# Un libellé par indicateur qui sert à l'aria-label du canvas #}
+{# Un libellé par indicateur : sert à l'aria-label du canvas (initial, puis mis à jour par le JavaScript de DEV B). #}
 {% set labels = {} %}
 {% for cle, titre, unite in indicateurs %}
   {% set label -%}
@@ -62,6 +70,8 @@ entre {{ nombre(v.min) }} et {{ nombre(v.max) }} {{ unite }} selon les modèles 
   </p>
 
   {{ selecteur_evolution(defaut) }}
+
+  <script id="donnees-evolution" type="application/json">{{ horizons_json|tojson }}</script>
 
   {% for cle, titre, unite in indicateurs %}
   {% set v = f.indicateurs[cle] if f else none %}
@@ -92,21 +102,34 @@ entre {{ nombre(v.min) }} et {{ nombre(v.max) }} {{ unite }} selon les modèles 
     <div class="position-relative" style="height: 360px">
       {{ caller(labels[defaut]) }}
     </div>
+    <p id="repli-evolution" class="text-muted" hidden>Graphique indisponible. Les données restent consultables dans les tableaux.</p>
     <figcaption class="small mt-2">
       <span class="d-block">Lecture : la zone colorée va du minimum au maximum donnés par les modèles.</span>
       <span class="d-flex flex-wrap gap-3 mt-1">
         <span><span style="color: #c62828" aria-hidden="true">◆</span> Maximum (trait continu)</span>
-        {% if not f or f.repere_present %}
+        {% if vu.repere %}
         <span><span style="color: #2e7d32" aria-hidden="true">○</span> Repère MRI (tirets)</span>
         {% endif %}
         <span><span style="color: #1565c0" aria-hidden="true">▲</span> Minimum (pointillés)</span>
+        {% if vu.unique %}
+        <span><span style="color: #3f5f47" aria-hidden="true">■</span> Valeur unique, sans repère (un seul modèle)</span>
+        {% endif %}
       </span>
       <span class="d-block text-muted mt-1">Ce sont des projections issues de modèles climatiques, pas des prédictions.</span>
     </figcaption>
   </figure>
 
+  {# Comparaison des fourchettes horizon par horizon : une barre du minimum au maximum par horizon (JavaScript de DEV B). #}
+  <h3 class="h5 mt-4" id="titre-fourchettes-horizons">Comparaison des fourchettes par horizon</h3>
+  <figure class="mb-0" aria-labelledby="titre-fourchettes-horizons">
+    <div class="position-relative" style="height: 180px" hidden>
+      <canvas id="graphique-fourchettes-horizons" role="img" aria-label="Comparaison des fourchettes par horizon" hidden></canvas>
+    </div>
+    <p id="repli-fourchettes-horizons" class="text-muted small" hidden>Comparaison par horizon indisponible. Les données restent consultables dans les tableaux.</p>
+    <figcaption class="small text-muted mt-1">Une barre par horizon : elle va du minimum au maximum donnés par les modèles. Mêmes repères que ci-dessus.</figcaption>
+  </figure>
+
   {{ tableau_donnees(par_modele, par_horizon, libelle_horizon) }}
 </section>
 {% endif %}
-
 {% endmacro %}

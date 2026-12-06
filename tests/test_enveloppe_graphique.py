@@ -1,5 +1,4 @@
-"""Enveloppe accessible du graphique d'évolution : titre, phrases de fourchette, mentions,
-aria-label, légende et tableau."""
+"""Enveloppe accessible du graphique d'évolution : titre, phrases de fourchette, mentions, aria-label, légende et tableau."""
 
 import json
 import re
@@ -159,8 +158,9 @@ def test_mention_deux_modeles_sur_trois():
 
 
 def test_pas_de_mention_quand_tous_les_modeles_repondent():
-    t = _texte(_rendre(_deux()))
-    assert "Fourchette calculée sur" not in t and "indisponible" not in t
+    html = _rendre(_deux())
+    # les messages de repli du graphique contiennent « indisponible » mais restent cachés afin qu'on vérifie les alertes
+    assert "Fourchette calculée sur" not in _texte(html) and "alert alert-warning" not in html
 
 
 def test_mention_repere_absent_dans_le_texte_la_legende_et_la_phrase():

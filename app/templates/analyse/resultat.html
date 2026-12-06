@@ -1,6 +1,12 @@
-{% extends 'base.html' %} {% block title %}Résultat | Climat &amp; Cultures{%
-endblock %} {% block content %} {% from 'partials/explications.html' import
-explication, explication_verdict %} {% from 'analyse/_tableau_climat.html' import tableau_climat %}
+{% extends 'base.html' %} 
+{% block title %}Résultat | Climat &amp; Cultures
+{%endblock %} 
+
+{% block content %} 
+
+{% from 'partials/explications.html' import explication, explication_verdict %} 
+{% from 'analyse/_tableau_climat.html' import tableau_climat %}
+{% from 'analyse/_enveloppe_graphique.html' import enveloppe_graphique %}
 
 <div class="container py-5">
   <h1>Résultat de l'analyse</h1>
@@ -174,13 +180,11 @@ explication, explication_verdict %} {% from 'analyse/_tableau_climat.html' impor
     (licence CC BY 4.0).
   </p>
 
-  {# Enveloppe accessible fournie par DEV C et canvas de DEV B #}
-  {% if par_horizon is defined and par_horizon %}
-    {% from 'analyse/_enveloppe_graphique.html' import enveloppe_graphique %}
-    {% call(aria_label) enveloppe_graphique(par_modele, par_horizon, libelle_horizon) %}
-      <canvas id="graphique-evolution-incertitude" role="img" aria-label="{{ aria_label }}"></canvas>
+  {# Enveloppe accessible (DEV C) : sélecteur, phrase de fourchette, courbes, barres par horizon et tableaux #}
+  {% if fourchette is defined and fourchette and par_horizon is defined and par_horizon %}
+    {% call(aria_label) enveloppe_graphique(par_modele, par_horizon, libelle_horizon, "jours_stress_thermique") %}
+    <canvas id="graphique-evolution-incertitude" role="img" aria-label="{{ aria_label }}"></canvas>
     {% endcall %}
-    <p id="repli-evolution" class="text-muted small mt-2" role="status" hidden></p>
     <p class="text-muted small mt-2">
       Les segments relient les moyennes des périodes, pas des valeurs annuelles.
       Un carré indique une seule valeur sans comparaison ni repère MRI.
@@ -188,27 +192,6 @@ explication, explication_verdict %} {% from 'analyse/_tableau_climat.html' impor
       Les modèles disponibles peuvent varier selon les horizons.
       La bande ne représente pas un intervalle de confiance statistique.
     </p>
-    <section class="mt-4" aria-labelledby="titre-fourchettes-horizons">
-      <h3 class="h5" id="titre-fourchettes-horizons">Comparaison des fourchettes par horizon</h3>
-      <p class="text-muted small">Même indicateur que la courbe ci-dessus, sur une échelle commune.</p>
-      <figure class="mb-0">
-        <div class="position-relative" style="height: 194px">
-          <canvas id="graphique-fourchettes-horizons" role="img"
-                  aria-label="Comparaison des fourchettes par horizon"></canvas>
-        </div>
-        <figcaption class="small mt-2">
-          <span class="d-block">La longueur de chaque barre représente l'écart entre les modèles.</span>
-          <span style="color: #1565c0" aria-hidden="true">▲</span> Minimum ·
-          <span style="color: #2e7d32" aria-hidden="true">○</span> Repère MRI ·
-          <span style="color: #c62828" aria-hidden="true">◆</span> Maximum ·
-          <span aria-hidden="true">■</span> Valeur unique sans repère.
-          Un horizon sans donnée reste vide. Les valeurs sont disponibles dans les tableaux ci-dessus.
-        </figcaption>
-      </figure>
-      <p id="repli-fourchettes-horizons" class="text-muted small mt-2" role="status" hidden>
-        Graphique indisponible ou aucune donnée pour cet indicateur. Consultez les tableaux ci-dessus.
-      </p>
-    </section>
   {% endif %}
 
   {# Aperçu des séries climatiques si elles sont disponibles #} {% if donnees %}
@@ -252,30 +235,29 @@ explication, explication_verdict %} {% from 'analyse/_tableau_climat.html' impor
 
   {% endif %}
 </div>
+{% endblock %}
 
-{% endblock %} {% block scripts %} {# Chargement unique de Chart.js pour les
-différents graphiques #} {% if not erreur and (donnees or (fourchette is defined
-and fourchette) or (par_horizon is defined and par_horizon)) %}
+{% block scripts %}
 
+{# Chargement unique de Chart.js, de ses réglages communs et de la palette accessible #}
+{% if not erreur and (donnees or (fourchette is defined and fourchette) or (par_horizon is defined and par_horizon)) %}
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
 <script src="{{ url_for('static', filename='js/chart-defaults.js') }}"></script>
 <script src="{{ url_for('static', filename='js/palette-accessible.js') }}"></script>
-
-{% endif %} {# Graphiques des fourchettes multi-modèles #} {% if not erreur and
-fourchette is defined and fourchette %}
-
-<script src="{{ url_for('static', filename='js/incertitude.js') }}"></script>
-
 {% endif %}
 
-{# Courbes multi-horizons : données JSON échappées par Jinja #}
-{% if not erreur and par_horizon is defined and par_horizon %}
-<script id="donnees-evolution" type="application/json">{{ par_horizon|tojson }}</script>
+{# Graphiques des fourchettes multi-modèles #}
+{% if not erreur and fourchette is defined and fourchette %}
+<script src="{{ url_for('static', filename='js/incertitude.js') }}"></script>
+{% endif %}
+
+{# Courbes multi-horizons (DEV B) : une seule fois, uniquement quand le graphique est dans la page #}
+{% if not erreur and fourchette is defined and fourchette and par_horizon is defined and par_horizon %}
 <script src="{{ url_for('static', filename='js/evolution-incertitude.js') }}"></script>
 {% endif %}
 
-{# Graphique climatique du modèle disponible #} {% if not erreur and
-donnees %}
+{# Graphique climatique du modèle disponible #} 
+{% if not erreur and donnees %}
 
 <script id="donnees-climat" type="application/json">
   {{ donnees|tojson }}
@@ -384,4 +366,5 @@ donnees %}
   });
 </script>
 
-{% endif %} {% endblock %}
+{% endif %} 
+{% endblock %}
