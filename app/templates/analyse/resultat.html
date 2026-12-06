@@ -188,6 +188,27 @@ explication, explication_verdict %} {% from 'analyse/_tableau_climat.html' impor
       Les modèles disponibles peuvent varier selon les horizons.
       La bande ne représente pas un intervalle de confiance statistique.
     </p>
+    <section class="mt-4" aria-labelledby="titre-fourchettes-horizons">
+      <h3 class="h5" id="titre-fourchettes-horizons">Comparaison des fourchettes par horizon</h3>
+      <p class="text-muted small">Même indicateur que la courbe ci-dessus, sur une échelle commune.</p>
+      <figure class="mb-0">
+        <div class="position-relative" style="height: 194px">
+          <canvas id="graphique-fourchettes-horizons" role="img"
+                  aria-label="Comparaison des fourchettes par horizon"></canvas>
+        </div>
+        <figcaption class="small mt-2">
+          <span class="d-block">La longueur de chaque barre représente l'écart entre les modèles.</span>
+          <span style="color: #1565c0" aria-hidden="true">▲</span> Minimum ·
+          <span style="color: #2e7d32" aria-hidden="true">○</span> Repère MRI ·
+          <span style="color: #c62828" aria-hidden="true">◆</span> Maximum ·
+          <span aria-hidden="true">■</span> Valeur unique sans repère.
+          Un horizon sans donnée reste vide. Les valeurs sont disponibles dans les tableaux ci-dessus.
+        </figcaption>
+      </figure>
+      <p id="repli-fourchettes-horizons" class="text-muted small mt-2" role="status" hidden>
+        Graphique indisponible ou aucune donnée pour cet indicateur. Consultez les tableaux ci-dessus.
+      </p>
+    </section>
   {% endif %}
 
   {# Aperçu des séries climatiques si elles sont disponibles #} {% if donnees %}

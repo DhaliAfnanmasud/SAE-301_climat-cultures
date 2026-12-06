@@ -85,6 +85,68 @@
     };
   }
 
+  // Une barre flottante par horizon, sur une même échelle pour comparer.
+  function configurationBarres(horizons, cle, palette, mouvementReduit) {
+    const s = preparerSeries(horizons, cle);
+    const valeurs = s.minimum.concat(s.maximum, s.repere, s.unique).filter(v => v !== null);
+    const min = Math.min(...valeurs);
+    const max = Math.max(...valeurs);
+    const points = (valeurs) => valeurs.flatMap((x, i) =>
+      x === null ? [] : [{ x, y: i }]);
+    const marqueur = (label, valeurs, style, extra = {}) => ({
+      type: "scatter", label, data: points(valeurs),
+      xAxisID: "x", yAxisID: "y", indexAxis: "y", showLine: false,
+      backgroundColor: style.couleur, borderColor: style.couleur,
+      pointStyle: style.point, pointRadius: style.rayon,
+      pointHoverRadius: style.rayon + 2, clip: false, order: 1,
+      ...extra,
+    });
+    return {
+      type: "bar",
+      data: {
+        labels: s.labels,
+        datasets: [
+          { label: "Fourchette", data: s.minimum.map((min, i) =>
+              min === null || s.maximum[i] === null ? null : [min, s.maximum[i]]),
+            backgroundColor: palette.bande.remplissage, borderColor: palette.bande.contour,
+            borderWidth: 2, borderSkipped: false, barThickness: 18, order: 2 },
+          marqueur("Minimum", s.minimum, palette.minimum),
+          marqueur("Maximum", s.maximum, palette.maximum),
+          marqueur("Repère MRI", s.repere, palette.repere, {
+            pointBackgroundColor: "transparent", pointBorderWidth: 2,
+            pointRadius: palette.repere.rayon + 4, order: 0,
+          }),
+          marqueur("Valeur unique (sans repère)", s.unique,
+            { couleur: palette.bande.contour, point: "rect", rayon: 5 }),
+        ],
+      },
+      options: {
+        indexAxis: "y", locale: "fr-FR", responsive: true, maintainAspectRatio: false,
+        animation: mouvementReduit ? false : { duration: 400 },
+        layout: { padding: 12 },
+        interaction: { mode: "nearest", intersect: false },
+        scales: {
+          x: { type: "linear", beginAtZero: false, grace: "10%",
+            // Pour le gel, le GDD et le stress, ne jamais afficher de valeur négative.
+            min: cle === "bilan_hydrique_mm" ? undefined :
+              (valeurs.length && min <= (max - min) * 0.15 ? 0 : undefined),
+            ticks: { font: { size: 12 }, maxTicksLimit: 6 },
+            title: { display: true, text: indicateurs[cle].unite, font: { size: 12 } } },
+          y: { type: "category", offset: true, ticks: { font: { size: 12 }, autoSkip: false,
+            callback: function (v) { return s.labels[v]?.replace(/\s*\(/, "\n(").split("\n") || ""; } } },
+        },
+        plugins: { legend: { display: false }, tooltip: { callbacks: {
+          label: c => {
+            const fmt = n => n.toLocaleString("fr-FR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+            return Array.isArray(c.raw)
+              ? `Fourchette : ${fmt(c.raw[0])} à ${fmt(c.raw[1])} ${indicateurs[cle].unite}`
+              : `${c.dataset.label} : ${fmt(c.parsed.x)} ${indicateurs[cle].unite}`;
+          },
+        } } },
+      },
+    };
+  }
+
   function initialiser(doc, navigateur) {
     const canvas = doc.getElementById("graphique-evolution-incertitude");
     const source = doc.getElementById("donnees-evolution");
@@ -100,6 +162,35 @@
       navigateur.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let horizons;
     let graphique;
+    let graphiqueBarres;
+    const canvasBarres = doc.getElementById("graphique-fourchettes-horizons");
+    const repliBarres = doc.getElementById("repli-fourchettes-horizons");
+
+    function afficherBarres(cle) {
+      if (!canvasBarres) return;
+      const config = Array.isArray(horizons) && palette && typeof navigateur.Chart === "function"
+        ? configurationBarres(horizons, cle, palette, mouvementReduit) : null;
+      const disponible = config && config.data.datasets.some(d => d.data.some(v => v !== null));
+      if (!disponible) {
+        if (graphiqueBarres) { graphiqueBarres.destroy(); graphiqueBarres = undefined; }
+        canvasBarres.hidden = true;
+        canvasBarres.parentElement.hidden = true;
+        if (repliBarres) repliBarres.hidden = false;
+        return;
+      }
+      canvasBarres.hidden = false;
+      canvasBarres.parentElement.hidden = false;
+      if (repliBarres) repliBarres.hidden = true;
+      // La hauteur suit le nombre d'horizons, même si l'un est indisponible.
+      canvasBarres.parentElement.style.height = `${Math.max(180, 90 + horizons.length * 52)}px`;
+      if (graphiqueBarres) {
+        graphiqueBarres.data = config.data;
+        graphiqueBarres.options = config.options;
+        graphiqueBarres.update(mouvementReduit ? "none" : undefined);
+      } else {
+        graphiqueBarres = new navigateur.Chart(canvasBarres, config);
+      }
+    }
     try { horizons = JSON.parse(source.textContent); } catch { horizons = null; }
 
     function afficherRepli(message) {
@@ -112,7 +203,11 @@
       if (!Object.prototype.hasOwnProperty.call(indicateurs, cle)) return;
       for (const bloc of resumes) {
         bloc.hidden = bloc.dataset.resumeIndicateur !== cle;
-        if (!bloc.hidden) canvas.setAttribute("aria-label", bloc.dataset.ariaLabel);
+        if (!bloc.hidden) {
+          canvas.setAttribute("aria-label", bloc.dataset.ariaLabel);
+          if (canvasBarres) canvasBarres.setAttribute("aria-label",
+            `Comparaison des fourchettes par horizon. ${bloc.dataset.ariaLabel}`);
+        }
       }
       let rendu = false;
       if (!Array.isArray(horizons) || !palette || typeof navigateur.Chart !== "function") {
@@ -136,6 +231,7 @@
           rendu = true;
         }
       }
+      afficherBarres(cle);
       if (annoncer && annonce) {
         annonce.textContent = rendu ? `Graphique mis à jour : ${indicateurs[cle].nom}.`
           : `Indicateur sélectionné : ${indicateurs[cle].nom}. Graphique indisponible.`;
@@ -149,7 +245,7 @@
 
   // Les tests Node vérifient la configuration et le branchement sans navigateur.
   if (typeof module !== "undefined" && module.exports) {
-    module.exports = { preparerSeries, configuration, initialiser };
+    module.exports = { preparerSeries, configuration, configurationBarres, initialiser };
   } else {
     initialiser(document, window);
   }

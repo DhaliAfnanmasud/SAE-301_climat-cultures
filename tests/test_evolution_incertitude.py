@@ -66,4 +66,13 @@ def test_javascript_evolution():
     resultat = subprocess.run(["node", "tests/js/evolution-incertitude.test.js"], cwd=RACINE,
                               capture_output=True, encoding="utf-8", timeout=30)
     assert resultat.returncode == 0, resultat.stderr
-    assert "11 scenarios OK" in resultat.stdout
+    assert "16 scenarios OK" in resultat.stdout
+
+
+def test_barres_par_horizon_partagent_le_selecteur():
+    page = _page()
+    assert page.count('id="graphique-fourchettes-horizons"') == 1
+    assert page.count('id="repli-fourchettes-horizons"') == 1
+    assert page.count('name="indicateur-evolution"') == 4
+    assert 'id="graphique-fourchettes-horizons"' not in _page(par_horizon=[])
+    assert 'id="graphique-fourchettes-horizons"' not in _page(erreur="Erreur test")
