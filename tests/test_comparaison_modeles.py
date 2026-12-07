@@ -37,9 +37,11 @@ def _indicateurs(id_modele, id_temps):
         "nb_jours_ignores": 0, "mois_debut": 4, "mois_fin": 10,
     }
 
-def _page(pannes=(), en_base=None):
+def _page(pannes=(), en_base=None, climat=None, series_cache=None):
     """Affiche la page avec des modèles en panne et des résultats déjà en base."""
     en_base = en_base or {}
+    # Par défaut, Open-Meteo ne répond pas : un test n'appelle jamais la vraie API.
+    climat = climat or MagicMock(side_effect=RuntimeError("API coupée pendant les tests"))
 
     def construire_payload(commune, culture, horizon, id_modele, id_session, id_utilisateur=None):
         if id_modele in pannes or (id_modele, int(horizon)) in pannes:
@@ -65,7 +67,8 @@ def _page(pannes=(), en_base=None):
         lire_horizons=MagicMock(return_value=[HORIZONS[1], HORIZONS[2]]),
         lire_modele=MagicMock(side_effect=lambda id_modele: MODELES.get(id_modele)),
         lire_indicateurs=MagicMock(side_effect=lire_indicateurs),
-        lire_series_cache=MagicMock(return_value=None),
+        lire_series_cache=MagicMock(return_value=series_cache),
+        recuperer_climat=climat,
         construire_payload=faux_payload,
         calculer_indicateurs=MagicMock(
             side_effect=lambda p: _indicateurs(p["id_modele"], p["id_temps"])
@@ -160,3 +163,51 @@ def test_resultat_relu_en_base_et_resultat_calcule_ensemble():
     assert isinstance(mri["jours_stress_thermique"], float)  # plus de DECIMAL
     stress = v["fourchette"]["indicateurs"]["jours_stress_thermique"]
     assert (stress["min"], stress["max"]) == (14.7, 20.7)
+
+
+
+
+# Graphique d'un résultat relu en base : séries absentes du cache serveur.
+LIGNE_BASE = {"id_verdict": 1, "jours_gel": 0.0, "gdd": 2854.7,
+              "jours_stress_thermique": 14.7, "bilan_hydrique_mm": -351.0,
+              "serie_incomplete": 0, "nb_annees": 11, "nb_annees_incompletes": 0,
+              "nb_jours_ignores": 0}
+TOUT_EN_BASE = {(m, h): LIGNE_BASE for m in (1, 2) for h in (1, 2)}
+DAILY = {
+    "time": ["2050-06-01", "2050-06-02"],
+    "temperature_2m_min": [15.0, 16.0],
+    "temperature_2m_max": [28.0, 30.0],
+    "temperature_2m_mean": [21.5, 23.0],
+    "precipitation_sum": [0.0, 2.4],
+}
+
+
+def test_series_absentes_du_cache_recuperees_pour_le_graphique():
+    climat = MagicMock(return_value=DAILY)
+    reponse, v, faux_payload = _page(en_base=TOUT_EN_BASE, climat=climat)
+
+    assert reponse.status_code == 200
+    faux_payload.assert_not_called()  # indicateurs relus en base, pas recalculés
+    # Un seul appel : le modèle affiché (MRI) sur l'horizon choisi (2050).
+    climat.assert_called_once_with(43.60, 1.44, "MRI_AGCM3_2_S", "2040-01-01", "2050-12-31")
+    assert v["nb_jours"] == 2
+    assert v["donnees"]["labels"] == ["2050-06"]
+
+
+def test_series_deja_en_cache_pas_dappel_a_open_meteo():
+    climat = MagicMock(return_value=DAILY)
+    series = [{"date": "2050-06-01", "t_min": 15.0, "t_max": 28.0, "t_moy": 21.5, "precip": 0.0}]
+    reponse, v, _ = _page(en_base=TOUT_EN_BASE, climat=climat, series_cache=series)
+
+    assert reponse.status_code == 200
+    climat.assert_not_called()
+    assert v["nb_jours"] == 1
+
+
+def test_open_meteo_en_panne_page_affichee_sans_graphique():
+    reponse, v, _ = _page(en_base=TOUT_EN_BASE)  # climat par défaut : RuntimeError
+
+    assert reponse.status_code == 200
+    assert v["donnees"] is None
+    assert v["par_modele"][0]["jours_stress_thermique"] == 14.7
+    assert "Graphique climatique non disponible" in reponse.get_data(as_text=True)

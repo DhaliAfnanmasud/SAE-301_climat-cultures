@@ -67,6 +67,7 @@ def _fausse_base(culture=CULTURE):
         lire_modele=MagicMock(return_value=MODELE),
         lire_indicateurs=MagicMock(return_value=None),
         lire_series_cache=MagicMock(return_value=None),
+        recuperer_climat=MagicMock(side_effect=RuntimeError("API coupée pendant les tests")),
     )
 
 @pytest.fixture(autouse=True)

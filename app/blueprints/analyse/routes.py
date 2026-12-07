@@ -14,7 +14,7 @@ from app.services.payload import construire_payload
 from app.services.references import lire_commune, lire_culture, lire_horizon, lire_horizons, lire_modele
 from app.services.session_id import obtenir_id_session
 from app.services.indicateurs import lire_indicateurs
-from app.services.openmeteo_client import lire_series_cache
+from app.services.openmeteo_client import lire_series_cache, recuperer_climat, transformer_reponse
 
 # Modèles comparés : 1 = MRI (repère, en premier), 2 = CMCC.
 MODELES_COMPARES = [1, 2]
@@ -231,10 +231,22 @@ def resultat():
     if choisie is None or not choisie["resultats"]:
         return _page_erreur(_message_echec(choisie["erreurs"] if choisie else []))
 
-    # Modèle principal : le repère s'il a répondu, sinon le premier disponible.
+     # Modèle principal : le repère s'il a répondu, sinon le premier disponible.
     principal = choisie["resultats"][0]
     indicateurs = principal["indicateurs"]
     series = principal["series"]
+    if series is None:
+        try:
+            series = transformer_reponse(recuperer_climat(
+                commune_ref["latitude"],
+                commune_ref["longitude"],
+                principal["modele"]["code_api"],
+                choisie["horizon"]["date_debut"],
+                choisie["horizon"]["date_fin"],
+            ))
+        except Exception:
+            current_app.logger.exception("Séries climatiques indisponibles pour le graphique")
+            series = None
     libelle_verdict, classe_verdict = VERDICTS_AFFICHAGE.get(
         indicateurs["id_verdict"], ("Indéterminé", "secondary")
     )
