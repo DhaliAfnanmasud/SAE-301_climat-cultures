@@ -1,11 +1,14 @@
 import time
 import requests
 import csv
+import logging
 
 from datetime import date
 from pathlib import Path
 from requests.exceptions import Timeout, RequestException
 from app.services.cache import ecrire_cache, generer_cle_cache, lire_cache
+
+logger = logging.getLogger(__name__)
 
 ENDPOINT = "https://climate-api.open-meteo.com/v1/climate"
 
@@ -34,6 +37,10 @@ FICHIER_COMMUNES = (
 TIMEZONE = "Europe/Paris"
 ANNEE_MIN = 1950
 ANNEE_MAX = 2050
+
+# Open-Meteo lent ou muet : 2 tentatives de 15 s au plus 
+TIMEOUT_SECONDES = 15
+MAX_REESSAIS = 1
 
 
 def valider_dates(date_debut, date_fin):
@@ -102,7 +109,7 @@ def recuperer_climat(latitude, longitude, modele, date_debut, date_fin):
     if donnees_cache is not None:
         return donnees_cache
 
-    max_retries = 2 # 3 tentatives au total (1 tentative initial + 2 réessai)
+    max_retries = MAX_REESSAIS
     tentative = 0
 
     while tentative <= max_retries:
@@ -110,7 +117,7 @@ def recuperer_climat(latitude, longitude, modele, date_debut, date_fin):
             reponse = requests.get(
                 ENDPOINT,
                 params=parametres,
-                timeout=30
+                timeout=TIMEOUT_SECONDES
             )
 
             # En cas de succès (Code 200)
@@ -138,7 +145,7 @@ def recuperer_climat(latitude, longitude, modele, date_debut, date_fin):
                     )
 
                 if tentative == 0:
-                    print("Erreur 429 (saturation). Nouvelle tentative dans 2 secondes...")
+                    logger.warning("Erreur 429 (saturation). Nouvelle tentative dans 2 secondes...")
                     time.sleep(2)
                     tentative += 1
                     continue
@@ -148,7 +155,10 @@ def recuperer_climat(latitude, longitude, modele, date_debut, date_fin):
             # Gestions des erreurs avec le code serveur 5xx
             if reponse.status_code >= 500:
                 if tentative < max_retries:
-                    print(f"Erreur serveur {reponse.status_code}. Tentative ({tentative + 1}/{max_retries + 1})...")
+                    logger.warning(
+                        "Erreur serveur %s. Tentative (%s/%s)...",
+                        reponse.status_code, tentative + 1, max_retries + 1,
+                    )
                     tentative += 1
                     time.sleep(1)
                     continue
@@ -160,7 +170,10 @@ def recuperer_climat(latitude, longitude, modele, date_debut, date_fin):
         except RequestException:
             # Si il y a des problèmes réseau ou de timeout
             if tentative < max_retries:
-                print(f"Problème réseau ou timeout. Tentative ({tentative + 1}/{max_retries + 1})...")
+                logger.warning(
+                    "Problème réseau ou timeout. Tentative (%s/%s)...",
+                    tentative + 1, max_retries + 1,
+                )
                 tentative += 1
                 time.sleep(1)
                 continue

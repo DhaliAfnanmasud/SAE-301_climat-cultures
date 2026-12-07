@@ -12,7 +12,7 @@ from requests.exceptions import Timeout
 from app.services.cache import generer_cle_cache
 from sqlalchemy import create_engine
 from app.services import cache
-from app.services.openmeteo_client import lire_series_cache
+from app.services.openmeteo_client import MAX_REESSAIS, TIMEOUT_SECONDES, lire_series_cache
 
 
 def test_format_contrat_dev_data():
@@ -166,7 +166,7 @@ def test_reponse_vide():
         assert mock_get.call_count == 1
 
 
-def test_erreur_500_trois_tentatives():
+def test_erreur_500_une_seule_nouvelle_tentative():
     mock_reponse = Mock()
     mock_reponse.status_code = 500
 
@@ -192,7 +192,7 @@ def test_erreur_500_trois_tentatives():
                 "2049-12-31"
             )
 
-        assert mock_get.call_count == 3
+        assert mock_get.call_count == MAX_REESSAIS + 1
 
 
 def test_erreur_429_quota_journalier():
@@ -253,7 +253,7 @@ def test_erreur_429_saturation_un_seul_reessai():
         assert mock_get.call_count == 2
 
 
-def test_timeout_trois_tentatives():
+def test_timeout_une_seule_nouvelle_tentative():
     with patch(
         "app.services.openmeteo_client.lire_cache",
         return_value=None
@@ -276,7 +276,8 @@ def test_timeout_trois_tentatives():
                 "2049-12-31"
             )
 
-        assert mock_get.call_count == 3
+        assert mock_get.call_count == MAX_REESSAIS + 1
+        assert mock_get.call_args.kwargs["timeout"] == TIMEOUT_SECONDES
 
 
 # -----------------------------
