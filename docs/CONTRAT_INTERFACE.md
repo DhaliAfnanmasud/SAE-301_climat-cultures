@@ -4,7 +4,7 @@
 **Date :** 03/12/2026
 **Jalon :** Jalon 2 (Semaine 41, mis à jour en S45), complété en Jalon 3 (S47) pour l'intégration, puis en Jalon 4.1 (S49) et 4.2 (S50)
 **Format retenu :** JSON ➔ JSON
-**Statut :** v1.9 en attente de validation par DATA (section 3.6). v1.8 validée par DATA le 01/12/2026.
+**Statut :** v1.9 validée par DATA le 07/12/2026.
 
 ### Historique des versions
 
@@ -19,7 +19,7 @@
 | 1.6 | 30/11/2026 | Sortie DATA : ajout de `mois_debut` et `mois_fin` (saison utilisée pour le calcul, `null` si année entière), pour afficher la période sur la page résultat (3.1). `creation_bdd.sql` aligné sur la base : colonne `temperature_plafond` de `Dim_Culture` (4.1). |
 | 1.7 | 30/11/2026 | La session sort du grain de `Fact_Indicateur` (retour du prof, jalon 2) : la contrainte devient `uq_fait_grain` sur (commune, culture, horizon, modèle). Une ligne est partagée entre tous les visiteurs. Règle 2.3 et écriture en base (3.3) mises à jour. Anciens doublons de test supprimés en base. |
 | 1.8 | 01/12/2026 | Décision RGPD sur la ligne partagée (2.3, 3.3) : DEV n'écrit plus aucune identité dans `Fact_Indicateur`. `id_session` et `id_utilisateur` sont neutralisés (`''` et `NULL`) avant `ecrire_fact` ; la table ne contient plus aucune donnée personnelle. Les deux champs restent dans le payload d'entrée (inchangé). À faire côté DATA : clé étrangère, nettoyage des anciennes lignes, requêtes RGPD (2.3). |
-| 1.9 | 03/12/2026 | Comparaison de plusieurs modèles climatiques (J4.2). DEV appelle le module une fois par modèle de `MODELES_COMPARES` (MRI repère, CMCC) et pour chaque horizon de `Dim_Temps` ; un modèle en échec n'empêche pas les autres (3.4). Les nombres relus dans `Fact_Indicateur` sont convertis en `float` (3.5). Une seule version du calcul doit écrire dans la base partagée (3.5). Nouvelle fonction DATA `calculer_fourchette` : min, max et repère par indicateur (3.6, à valider par DATA). Variables envoyées à la page résultat : annexe A (DEV uniquement). |
+| 1.9 | 03/12/2026 | Comparaison de plusieurs modèles climatiques (J4.2). DEV appelle le module une fois par modèle de `MODELES_COMPARES` (MRI repère, CMCC) et pour chaque horizon de `Dim_Temps` ; un modèle en échec n'empêche pas les autres (3.4). Les nombres relus dans `Fact_Indicateur` sont convertis en `float` (3.5). Une seule version du calcul doit écrire dans la base partagée (3.5). Nouvelle fonction DATA `calculer_fourchette` : min, max et repère par indicateur (3.6). Variables envoyées à la page résultat : annexe A (DEV uniquement). |
 
 
 ---
@@ -251,7 +251,7 @@ Depuis la v1.9 :
 
 ### 3.6 Comparaison des modèles : `calculer_fourchette` (DATA ➔ DEV)
 
-> **À valider par DATA.** Rédigé par DEV à partir du code et des tests de DATA (`calcul_indicateurs.py`, `tests/test_calculer_fourchette.py`).
+> **Validé par DATA le 07/12/2026.** Rédigé par DEV à partir du code et des tests de DATA (`calcul_indicateurs.py`, `tests/test_calculer_fourchette.py`).
 
 ```python
 calculer_fourchette(resultats, id_modele_repere=1)
