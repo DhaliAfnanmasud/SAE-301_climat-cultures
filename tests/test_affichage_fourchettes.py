@@ -1,5 +1,7 @@
 from pathlib import Path
 
+import pytest
+
 from jinja2 import Environment, FileSystemLoader, StrictUndefined
 
 from app.services.calcul_indicateurs import calculer_fourchette
@@ -155,6 +157,7 @@ def test_verdicts_concordants():
     assert "Verdict : Viable" in html
     assert "concordent sur ce verdict" in html
     assert "alert-success" in html
+    assert '<i class="bi bi-check-circle-fill" aria-hidden="true"></i>' in html
 
 
 def test_verdict_un_seul_modele():
@@ -163,6 +166,7 @@ def test_verdict_un_seul_modele():
     assert "Verdict : Viable" in html
     assert "un seul modèle climatique" in html
     assert "La comparaison entre modèles est impossible" in html
+    assert '<i class="bi bi-check-circle-fill" aria-hidden="true"></i>' in html
 
 
 def test_verdict_non_viable():
@@ -173,3 +177,17 @@ def test_verdict_non_viable():
 
     assert "Verdict : Non viable" in html
     assert "alert-danger" in html
+
+@pytest.mark.parametrize("meilleur, pire, icone_meilleur, libelle_meilleur, icone_pire, libelle_pire", [
+    (1, 2, "bi-check-circle-fill", "Viable", "bi-exclamation-triangle-fill", "Menacée"),
+    (1, 3, "bi-check-circle-fill", "Viable", "bi-x-octagon-fill", "Non viable"),
+    (2, 3, "bi-exclamation-triangle-fill", "Menacée", "bi-x-octagon-fill", "Non viable"),
+])
+def test_icones_des_verdicts_divergents(meilleur, pire, icone_meilleur, libelle_meilleur,
+                                       icone_pire, libelle_pire):
+    html = afficher_verdict([dict(MRI, id_verdict=pire), dict(CMCC, id_verdict=meilleur)])
+
+    assert (f'Verdict le plus favorable : <i class="bi {icone_meilleur}" aria-hidden="true"></i> '
+            f'<strong>{libelle_meilleur}</strong>') in html
+    assert (f'Verdict le moins favorable : <i class="bi {icone_pire}" aria-hidden="true"></i> '
+            f'<strong>{libelle_pire}</strong>') in html

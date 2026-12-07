@@ -42,11 +42,13 @@ classes = { "viable": "success", "menacee": "warning", "non_viable": "danger" }
 
   <p class="mt-2 mb-1">
     Verdict le plus favorable :
+    <i class="bi {{ icones[verdict.verdict_meilleur] }}" aria-hidden="true"></i>
     <strong>{{ libelles[verdict.verdict_meilleur] }}</strong>
   </p>
 
   <p class="mb-2">
     Verdict le moins favorable :
+    <i class="bi {{ icones[verdict.verdict_pire] }}" aria-hidden="true"></i>
     <strong>{{ libelles[verdict.verdict_pire] }}</strong>
   </p>
 
