@@ -169,8 +169,8 @@
   {% endif %} {# Nuance exigée par l'énoncé et source des données #}
   <p class="text-muted small mt-3">
     Projection climatique (scénario d'émissions élevé), à interpréter comme une
-    tendance. Calcul des indicateurs sur la saison de culture (septembre à
-    juillet pour le colza).
+    tendance. Calcul des indicateurs sur la saison de culture (voir « Période de
+    calcul » ci-dessus).
     <br />
 
     Source des données :
@@ -210,6 +210,11 @@
         aria-label="Températures minimale, moyenne et maximale mensuelles et cumul de précipitations pour {{ nom_commune }}, {{ libelle_horizon }}"
       ></canvas>
     </div>
+
+    <p id="repli-climat" class="alert alert-warning mt-2" role="status" hidden>
+      Le graphique n'a pas pu être chargé. Les valeurs restent disponibles dans
+      le tableau ci-dessous.
+    </p>
 
     <figcaption class="text-muted mt-2">
       Moyennes mensuelles calculées à partir de {{ nb_jours }} jours de données
@@ -264,6 +269,14 @@
 </script>
 
 <script>
+  (function () {
+  // Si Chart.js n'a pas pu être chargé, on l'indique au lieu de laisser un cadre vide.
+  if (typeof Chart === "undefined" || !window.PaletteCC) {
+    document.getElementById("graphique-climat").hidden = true;
+    document.getElementById("repli-climat").hidden = false;
+    return;
+  }
+
   const donnees = JSON.parse(
     document.getElementById("donnees-climat").textContent,
   );
@@ -364,6 +377,7 @@
       },
     },
   });
+  })();
 </script>
 
 {% endif %} 
