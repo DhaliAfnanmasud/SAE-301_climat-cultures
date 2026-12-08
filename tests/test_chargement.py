@@ -52,6 +52,22 @@ def test_la_page_d_erreur_du_resultat_propose_de_modifier_la_selection():
     assert "Modifier ma sélection" in page
 
 
+def test_le_formulaire_prevoit_un_message_d_attente_visible_pour_les_analyses_longues():
+    page = _formulaire()
+
+    # Affiché à l'écran, mais masqué pour les lecteurs d'écran : la zone role="status" annonce déjà la même phrase.
+    balise = page[page.index("data-attente") - 80: page.index("data-attente") + 60]
+    assert 'aria-hidden="true"' in balise and "hidden" in balise
+
+
+def test_le_script_previent_quand_l_analyse_est_longue():
+    code = (RACINE / "app" / "static" / "js" / "formulaire-analyse.js").read_text(encoding="utf-8")
+
+    assert "setTimeout" in code and "clearTimeout" in code, "messages différés, annulés au retour arrière"
+    assert "8000" in code and "25000" in code
+    assert "première consultation" in code, "le message doit expliquer pourquoi c'est long"
+
+
 @pytest.mark.skipif(shutil.which("node") is None, reason="Node.js n'est pas installé")
 def test_comportement_du_script_de_chargement_avec_un_faux_dom():
     resultat = subprocess.run(

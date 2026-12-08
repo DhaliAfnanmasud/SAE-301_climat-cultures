@@ -22,6 +22,16 @@ function element(extra = {}) {
   }, extra.proprietes || {});
 }
 
+// Fausses minuteries : rien n'attend vraiment, les tests déclenchent les rappels eux-mêmes.
+function minuteries() {
+  const planifiees = [];
+  return {
+    planifiees,
+    setTimeout: (rappel, delai) => { planifiees.push({ rappel, delai, annulee: false }); return planifiees.length - 1; },
+    clearTimeout: (id) => { if (planifiees[id]) planifiees[id].annulee = true; },
+  };
+}
+
 function monter() {
   const spinner = element({ classes: ["d-none"] });
   const libelle = element({ texte: "Analyser" });
@@ -30,19 +40,20 @@ function monter() {
   const formulaire = element();
   formulaire.querySelector = () => bouton;
   const etat = element();
+  const attente = element({ proprietes: { hidden: true } });
   const ecouteursFenetre = {};
+  const faux = minuteries();
   const document = {
-    querySelector: () => formulaire,
+    querySelector: (sel) => (sel === "[data-attente]" ? attente : formulaire),
     getElementById: (id) => (id === "etat-analyse" ? etat : null),
   };
   const window = { addEventListener: (type, f) => { ecouteursFenetre[type] = f; } };
-  vm.runInNewContext(code, { document, window });
-  return { formulaire, bouton, spinner, libelle, etat, fenetre: ecouteursFenetre };
+  vm.runInNewContext(code, { document, window, setTimeout: faux.setTimeout, clearTimeout: faux.clearTimeout });
+  return { formulaire, bouton, spinner, libelle, etat, attente, fenetre: ecouteursFenetre, faux };
 }
 
 function envoi() {
-  const evenement = { bloque: false, preventDefault() { this.bloque = true; } };
-  return evenement;
+  return { bloque: false, preventDefault() { this.bloque = true; } };
 }
 
 // 1. Un envoi affiche le chargement et l'annonce
@@ -95,7 +106,37 @@ function envoi() {
 // 5. Sur une page sans ce formulaire, le script ne plante pas
 {
   const document = { querySelector: () => null, getElementById: () => null };
-  vm.runInNewContext(code, { document, window: { addEventListener() {} } });
+  vm.runInNewContext(code, { document, window: { addEventListener() {} }, setTimeout() {}, clearTimeout() {} });
 }
 
-console.log("formulaire-analyse.js : 5 scénarios OK");
+// 6. Analyse longue : deux messages d'attente, annoncés ET affichés, au bout de 8 s puis de 25 s
+{
+  const { formulaire, etat, attente, faux } = monter();
+  assert.strictEqual(faux.planifiees.length, 0, "rien n'est planifié avant l'envoi");
+  formulaire.declencher("submit", envoi());
+  assert.deepStrictEqual(faux.planifiees.map((p) => p.delai), [8000, 25000]);
+  assert.strictEqual(attente.hidden, true, "pas de message d'attente tout de suite");
+
+  faux.planifiees[0].rappel();
+  assert.ok(etat.textContent.includes("un peu longue"), "annoncé aux lecteurs d'écran");
+  assert.strictEqual(attente.textContent, etat.textContent, "même texte affiché à l'écran");
+  assert.strictEqual(attente.hidden, false);
+
+  faux.planifiees[1].rappel();
+  assert.ok(etat.textContent.includes("répond lentement"));
+  assert.strictEqual(attente.textContent, etat.textContent);
+}
+
+// 7. Retour arrière : les messages d'attente prévus sont annulés et le message affiché disparaît
+{
+  const { formulaire, etat, attente, fenetre, faux } = monter();
+  formulaire.declencher("submit", envoi());
+  faux.planifiees[0].rappel();
+  fenetre.pageshow({ persisted: true });
+  assert.strictEqual(faux.planifiees.every((p) => p.annulee), true, "les minuteries doivent être annulées");
+  assert.strictEqual(attente.hidden, true);
+  assert.strictEqual(attente.textContent, "");
+  assert.strictEqual(etat.textContent, "");
+}
+
+console.log("formulaire-analyse.js : 7 scénarios OK");
