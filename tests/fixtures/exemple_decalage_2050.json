@@ -1,0 +1,474 @@
+{
+  "meta": {
+    "exemple_fictif": true,
+    "genere_le": "exemple",
+    "version_calcul": "j4.3-verdict-gel",
+    "verdict_provisoire": true,
+    "modele_repere": "MRI_AGCM3_2_S",
+    "valeurs_verdict": [
+      "viable",
+      "menacee",
+      "non_viable"
+    ],
+    "valeurs_evolution_modele": [
+      "se_degrade",
+      "stable",
+      "s_ameliore"
+    ],
+    "valeurs_evolution_globale": [
+      "amelioration",
+      "degradation",
+      "stable",
+      "divergence",
+      "donnees_insuffisantes"
+    ],
+    "regle_evolution_globale": "2 modeles avec la meme evolution = cette evolution ; evolutions differentes = divergence ; ligne manquante ou serie incomplete = donnees_insuffisantes",
+    "note": "EXEMPLE : valeurs inventees (2 communes, 3 cultures), genere avec export_decalage.py. Les vraies donnees auront exactement le meme format, avec exemple_fictif a false et 16 communes x 4 cultures.",
+    "nb_decalages": 6
+  },
+  "decalages": [
+    {
+      "commune": "Bordeaux",
+      "lat": 44.84,
+      "lon": -0.58,
+      "culture": "Colza",
+      "modeles": [
+        {
+          "modele": "MRI_AGCM3_2_S",
+          "verdict_reference": "viable",
+          "verdict_2050": "viable",
+          "evolution": "stable"
+        }
+      ],
+      "indicateurs": {
+        "reference": {
+          "jours_gel": {
+            "min": 2.0,
+            "max": 2.0,
+            "repere": 2.0,
+            "nb_modeles": 1
+          },
+          "gdd": {
+            "min": 2300.0,
+            "max": 2300.0,
+            "repere": 2300.0,
+            "nb_modeles": 1
+          },
+          "jours_stress_thermique": {
+            "min": 1.0,
+            "max": 1.0,
+            "repere": 1.0,
+            "nb_modeles": 1
+          },
+          "bilan_hydrique_mm": {
+            "min": -40.0,
+            "max": -40.0,
+            "repere": -40.0,
+            "nb_modeles": 1
+          }
+        },
+        "2050": {
+          "jours_gel": {
+            "min": 0.5,
+            "max": 0.5,
+            "repere": 0.5,
+            "nb_modeles": 1
+          },
+          "gdd": {
+            "min": 2600.0,
+            "max": 2600.0,
+            "repere": 2600.0,
+            "nb_modeles": 1
+          },
+          "jours_stress_thermique": {
+            "min": 5.0,
+            "max": 5.0,
+            "repere": 5.0,
+            "nb_modeles": 1
+          },
+          "bilan_hydrique_mm": {
+            "min": -90.0,
+            "max": -90.0,
+            "repere": -90.0,
+            "nb_modeles": 1
+          }
+        }
+      },
+      "accord_modeles": null,
+      "evolution_globale": "donnees_insuffisantes",
+      "qualite": {
+        "raison": "il manque un modele"
+      }
+    },
+    {
+      "commune": "Bordeaux",
+      "lat": 44.84,
+      "lon": -0.58,
+      "culture": "Maïs grain",
+      "modeles": [
+        {
+          "modele": "MRI_AGCM3_2_S",
+          "verdict_reference": "viable",
+          "verdict_2050": "menacee",
+          "evolution": "se_degrade"
+        },
+        {
+          "modele": "CMCC_CM2_VHR4",
+          "verdict_reference": "viable",
+          "verdict_2050": "non_viable",
+          "evolution": "se_degrade"
+        }
+      ],
+      "indicateurs": {
+        "reference": {
+          "jours_gel": {
+            "min": 0.4,
+            "max": 0.6,
+            "repere": 0.4,
+            "nb_modeles": 2
+          },
+          "gdd": {
+            "min": 1600.0,
+            "max": 1620.0,
+            "repere": 1600.0,
+            "nb_modeles": 2
+          },
+          "jours_stress_thermique": {
+            "min": 4.0,
+            "max": 5.0,
+            "repere": 4.0,
+            "nb_modeles": 2
+          },
+          "bilan_hydrique_mm": {
+            "min": -90.0,
+            "max": -80.0,
+            "repere": -90.0,
+            "nb_modeles": 2
+          }
+        },
+        "2050": {
+          "jours_gel": {
+            "min": 0.1,
+            "max": 0.1,
+            "repere": 0.1,
+            "nb_modeles": 2
+          },
+          "gdd": {
+            "min": 1900.0,
+            "max": 2050.0,
+            "repere": 1900.0,
+            "nb_modeles": 2
+          },
+          "jours_stress_thermique": {
+            "min": 14.0,
+            "max": 20.0,
+            "repere": 14.0,
+            "nb_modeles": 2
+          },
+          "bilan_hydrique_mm": {
+            "min": -210.0,
+            "max": -190.0,
+            "repere": -190.0,
+            "nb_modeles": 2
+          }
+        }
+      },
+      "accord_modeles": true,
+      "evolution_globale": "degradation"
+    },
+    {
+      "commune": "Bordeaux",
+      "lat": 44.84,
+      "lon": -0.58,
+      "culture": "Tournesol",
+      "modeles": [],
+      "indicateurs": {
+        "reference": {
+          "jours_gel": {
+            "min": null,
+            "max": null,
+            "repere": null,
+            "nb_modeles": 0
+          },
+          "gdd": {
+            "min": null,
+            "max": null,
+            "repere": null,
+            "nb_modeles": 0
+          },
+          "jours_stress_thermique": {
+            "min": null,
+            "max": null,
+            "repere": null,
+            "nb_modeles": 0
+          },
+          "bilan_hydrique_mm": {
+            "min": null,
+            "max": null,
+            "repere": null,
+            "nb_modeles": 0
+          }
+        },
+        "2050": {
+          "jours_gel": {
+            "min": null,
+            "max": null,
+            "repere": null,
+            "nb_modeles": 0
+          },
+          "gdd": {
+            "min": null,
+            "max": null,
+            "repere": null,
+            "nb_modeles": 0
+          },
+          "jours_stress_thermique": {
+            "min": null,
+            "max": null,
+            "repere": null,
+            "nb_modeles": 0
+          },
+          "bilan_hydrique_mm": {
+            "min": null,
+            "max": null,
+            "repere": null,
+            "nb_modeles": 0
+          }
+        }
+      },
+      "accord_modeles": null,
+      "evolution_globale": "donnees_insuffisantes",
+      "qualite": {
+        "raison": "aucune ligne en base pour cette commune et cette culture"
+      }
+    },
+    {
+      "commune": "Toulouse",
+      "lat": 43.6,
+      "lon": 1.44,
+      "culture": "Colza",
+      "modeles": [
+        {
+          "modele": "MRI_AGCM3_2_S",
+          "verdict_reference": "menacee",
+          "verdict_2050": "non_viable",
+          "evolution": "se_degrade"
+        },
+        {
+          "modele": "CMCC_CM2_VHR4",
+          "verdict_reference": "menacee",
+          "verdict_2050": "menacee",
+          "evolution": "stable"
+        }
+      ],
+      "indicateurs": {
+        "reference": {
+          "jours_gel": {
+            "min": 0.5,
+            "max": 0.8,
+            "repere": 0.5,
+            "nb_modeles": 2
+          },
+          "gdd": {
+            "min": 2500.0,
+            "max": 2550.0,
+            "repere": 2500.0,
+            "nb_modeles": 2
+          },
+          "jours_stress_thermique": {
+            "min": 3.0,
+            "max": 4.0,
+            "repere": 3.0,
+            "nb_modeles": 2
+          },
+          "bilan_hydrique_mm": {
+            "min": -110.0,
+            "max": -80.0,
+            "repere": -110.0,
+            "nb_modeles": 2
+          }
+        },
+        "2050": {
+          "jours_gel": {
+            "min": 0.1,
+            "max": 0.3,
+            "repere": 0.1,
+            "nb_modeles": 2
+          },
+          "gdd": {
+            "min": 2700.0,
+            "max": 2900.0,
+            "repere": 2900.0,
+            "nb_modeles": 2
+          },
+          "jours_stress_thermique": {
+            "min": 6.0,
+            "max": 12.0,
+            "repere": 12.0,
+            "nb_modeles": 2
+          },
+          "bilan_hydrique_mm": {
+            "min": -160.0,
+            "max": -110.0,
+            "repere": -160.0,
+            "nb_modeles": 2
+          }
+        }
+      },
+      "accord_modeles": false,
+      "evolution_globale": "divergence"
+    },
+    {
+      "commune": "Toulouse",
+      "lat": 43.6,
+      "lon": 1.44,
+      "culture": "Maïs grain",
+      "modeles": [
+        {
+          "modele": "MRI_AGCM3_2_S",
+          "verdict_reference": "viable",
+          "verdict_2050": "viable",
+          "evolution": "stable"
+        },
+        {
+          "modele": "CMCC_CM2_VHR4",
+          "verdict_reference": "viable",
+          "verdict_2050": "viable",
+          "evolution": "stable"
+        }
+      ],
+      "indicateurs": {
+        "reference": {
+          "jours_gel": {
+            "min": 0.5,
+            "max": 0.8,
+            "repere": 0.5,
+            "nb_modeles": 2
+          },
+          "gdd": {
+            "min": 1650.0,
+            "max": 1700.0,
+            "repere": 1650.0,
+            "nb_modeles": 2
+          },
+          "jours_stress_thermique": {
+            "min": 2.0,
+            "max": 3.1,
+            "repere": 2.0,
+            "nb_modeles": 2
+          },
+          "bilan_hydrique_mm": {
+            "min": -120.0,
+            "max": -90.0,
+            "repere": -120.0,
+            "nb_modeles": 2
+          }
+        },
+        "2050": {
+          "jours_gel": {
+            "min": 0.1,
+            "max": 0.3,
+            "repere": 0.1,
+            "nb_modeles": 2
+          },
+          "gdd": {
+            "min": 1900.0,
+            "max": 2000.0,
+            "repere": 1900.0,
+            "nb_modeles": 2
+          },
+          "jours_stress_thermique": {
+            "min": 4.0,
+            "max": 6.0,
+            "repere": 4.0,
+            "nb_modeles": 2
+          },
+          "bilan_hydrique_mm": {
+            "min": -200.0,
+            "max": -150.0,
+            "repere": -200.0,
+            "nb_modeles": 2
+          }
+        }
+      },
+      "accord_modeles": true,
+      "evolution_globale": "stable"
+    },
+    {
+      "commune": "Toulouse",
+      "lat": 43.6,
+      "lon": 1.44,
+      "culture": "Tournesol",
+      "modeles": [
+        {
+          "modele": "MRI_AGCM3_2_S",
+          "verdict_reference": "menacee",
+          "verdict_2050": "viable",
+          "evolution": "s_ameliore"
+        },
+        {
+          "modele": "CMCC_CM2_VHR4",
+          "verdict_reference": "non_viable",
+          "verdict_2050": "menacee",
+          "evolution": "s_ameliore"
+        }
+      ],
+      "indicateurs": {
+        "reference": {
+          "jours_gel": {
+            "min": 1.0,
+            "max": 1.5,
+            "repere": 1.0,
+            "nb_modeles": 2
+          },
+          "gdd": {
+            "min": 1480.0,
+            "max": 1500.0,
+            "repere": 1500.0,
+            "nb_modeles": 2
+          },
+          "jours_stress_thermique": {
+            "min": 5.0,
+            "max": 8.0,
+            "repere": 5.0,
+            "nb_modeles": 2
+          },
+          "bilan_hydrique_mm": {
+            "min": -120.0,
+            "max": -100.0,
+            "repere": -100.0,
+            "nb_modeles": 2
+          }
+        },
+        "2050": {
+          "jours_gel": {
+            "min": 0.2,
+            "max": 0.4,
+            "repere": 0.2,
+            "nb_modeles": 2
+          },
+          "gdd": {
+            "min": 1650.0,
+            "max": 1700.0,
+            "repere": 1700.0,
+            "nb_modeles": 2
+          },
+          "jours_stress_thermique": {
+            "min": 3.0,
+            "max": 5.0,
+            "repere": 3.0,
+            "nb_modeles": 2
+          },
+          "bilan_hydrique_mm": {
+            "min": -100.0,
+            "max": -90.0,
+            "repere": -90.0,
+            "nb_modeles": 2
+          }
+        }
+      },
+      "accord_modeles": true,
+      "evolution_globale": "amelioration"
+    }
+  ]
+}

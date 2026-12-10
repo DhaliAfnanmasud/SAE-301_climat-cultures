@@ -1,0 +1,93 @@
+--- a/docs/CONTRAT_INTERFACE.md
++++ b/docs/CONTRAT_INTERFACE.md
+@@ -1,10 +1,10 @@
+ # Contrat d'Interface DEV ⇄ DATA — SAÉ 3.01 (Climat & Cultures)
+ 
+-**Version :** 1.9
+-**Date :** 03/12/2026
+-**Jalon :** Jalon 2 (Semaine 41, mis à jour en S45), complété en Jalon 3 (S47) pour l'intégration, puis en Jalon 4.1 (S49) et 4.2 (S50)
++**Version :** 1.10
++**Date :** 10/12/2026
++**Jalon :** Jalon 2 (Semaine 41, mis à jour en S45), complété en Jalon 3 (S47) pour l'intégration, puis en Jalon 4.1 (S49) et 4.2 (S50), puis 4.3 (S51)
+ **Format retenu :** JSON ➔ JSON
+-**Statut :** v1.9 validée par DATA le 07/12/2026.
++**Statut :** format J4.3 convenu entre DEV B et DATA le 10/12/2026 ; export réel à vérifier.
+ 
+ ### Historique des versions
+ 
+@@ -21,6 +21,7 @@
+ | 1.8 | 01/12/2026 | Décision RGPD sur la ligne partagée (2.3, 3.3) : DEV n'écrit plus aucune identité dans `Fact_Indicateur`. `id_session` et `id_utilisateur` sont neutralisés (`''` et `NULL`) avant `ecrire_fact` ; la table ne contient plus aucune donnée personnelle. Les deux champs restent dans le payload d'entrée (inchangé). À faire côté DATA : clé étrangère, nettoyage des anciennes lignes, requêtes RGPD (2.3). |
+ | 1.9 | 03/12/2026 | Comparaison de plusieurs modèles climatiques (J4.2). DEV appelle le module une fois par modèle de `MODELES_COMPARES` (MRI repère, CMCC) et pour chaque horizon de `Dim_Temps` ; un modèle en échec n'empêche pas les autres (3.4). Les nombres relus dans `Fact_Indicateur` sont convertis en `float` (3.5). Une seule version du calcul doit écrire dans la base partagée (3.5). Nouvelle fonction DATA `calculer_fourchette` : min, max et repère par indicateur (3.6). Variables envoyées à la page résultat : annexe A (DEV uniquement). |
+ 
++| 1.10 | 10/12/2026 | Ajout du flux DATA ➔ DEV pour le décalage des zones de culture à l’horizon 2050 (section 3.7) : export JSON, verdicts par modèle, évolution globale, fourchettes et qualité des données. |
+ 
+ ---
+ 
+@@ -286,6 +287,67 @@
+ 
+ **Ce que la fonction ne fait pas :** elle n'appelle ni l'API ni la base. Elle travaille sur des résultats déjà calculés.
+ 
++### 3.7 Décalage des zones de culture en 2050 (J4.3)
++
++DATA compare les verdicts de la période de référence (2015–2025) et de l’horizon 2050 (2040–2050), pour chaque couple commune/culture et chaque modèle. Le script `export_decalage.py` produit `donnees_decalage_2050.json` à partir de `Fact_Indicateur`. DEV B restitue les résultats sans recalculer les verdicts ni interroger Open-Meteo. Le fichier réel est placé dans `app/static/img/data/`. L’exemple fictif, réservé aux tests, est conservé dans `tests/fixtures/exemple_decalage_2050.json`.
++
++Les exports J4.2 et J4.3 utilisent les mêmes données et la même version du calcul (`j4.3-verdict-gel` à la date du contrat). Après un recalcul de la base, DATA régénère les deux exports. La version du contrat (1.10) est distincte de `version_calcul`.
++
++**Structure racine :**
++
++| Champ | Type | Description |
++|---|---|---|
++| `meta` | objet | Métadonnées de l’export (voir ci-dessous). |
++| `decalages` | liste | Une entrée par couple commune/culture, sans doublon. Le fichier réel attendu couvre 16 communes × 4 cultures = 64 entrées. |
++
++**Métadonnées :**
++
++| Champ | Type | Description |
++|---|---|---|
++| `exemple_fictif` | bool | `true` pour les tests, `false` pour les résultats réels. Ne jamais présenter l’exemple comme des résultats réels. |
++| `genere_le` | string | Date de génération (`YYYY-MM-DD HH:MM` pour l’export réel). |
++| `version_calcul` | string | Version des résultats exportés. |
++| `verdict_provisoire` | bool | Indique si la règle de verdict reste provisoire. |
++| `modele_repere` | string | `MRI_AGCM3_2_S`. |
++| `valeurs_verdict` | liste de strings | `viable`, `menacee`, `non_viable`. |
++| `valeurs_evolution_modele` | liste de strings | `se_degrade`, `stable`, `s_ameliore`. |
++| `valeurs_evolution_globale` | liste de strings | `amelioration`, `degradation`, `stable`, `divergence`, `donnees_insuffisantes`. |
++| `regle_evolution_globale`, `note` | strings | Explications de DATA. |
++| `nb_decalages` | int | Nombre d’entrées dans `decalages`. |
++
++**Une entrée de `decalages` :**
++
++| Champ | Type | Description |
++|---|---|---|
++| `commune`, `culture` | strings | Noms de la commune et de la culture. |
++| `lat`, `lon` | nombres | Coordonnées de la commune en degrés. |
++| `modeles` | liste | Comparaisons des modèles disposant de deux verdicts valides (MRI puis CMCC si présents). Peut être vide. |
++| `indicateurs` | objet | Deux objets `reference` et `2050`, contenant les quatre indicateurs décrits ci-dessous. |
++| `accord_modeles` | bool ou null | `true` si les deux modèles ont le même sens d’évolution ; `false` si divergence ; `null` si données insuffisantes. |
++| `evolution_globale` | string | Une des cinq catégories globales définies dans `meta`. |
++| `qualite` | objet optionnel | Présent si données insuffisantes ; `raison` (string) indique le ou les motifs. |
++
++Chaque élément de `modeles` contient `modele` (code API), `verdict_reference`, `verdict_2050` et `evolution` (valeurs de `meta`). Le rang de gravité des verdicts est `viable`, puis `menacee`, puis `non_viable`. DATA compare ces rangs pour déterminer le sens d’évolution. L’accord porte sur ce sens et non sur l’égalité des verdicts : deux modèles peuvent s’améliorer tout en donnant des verdicts finaux différents.
++
++Pour chaque horizon, les clés de `indicateurs` sont `jours_gel`, `gdd`, `jours_stress_thermique` et `bilan_hydrique_mm`. Chaque indicateur contient `min`, `max`, `repere` (nombres ou `null`) et `nb_modeles` (int). Les valeurs sont des moyennes annuelles sur la saison de culture, selon les règles de calcul DATA. Les fourchettes sont calculées indépendamment pour chaque horizon, à partir de toutes les valeurs disponibles, même si un modèle ne peut pas être comparé entre les deux horizons. `nb_modeles` peut donc être différent de la taille de `modeles`.
++
++**Cas particuliers et règles d’affichage :**
++
++| Cas | Comportement |
++|---|---|
++| Deux modèles, même sens d’évolution, séries complètes | Catégorie `amelioration`, `stable` ou `degradation` ; `accord_modeles: true`. |
++| Deux modèles, sens différents, séries complètes | `divergence` ; `accord_modeles: false`. |
++| Modèle absent, horizon manquant ou verdict invalide | Le modèle non comparable est absent de `modeles` ; `donnees_insuffisantes`, `accord_modeles: null`, motif dans `qualite.raison`. Les indicateurs disponibles restent utilisés dans leurs horizons respectifs. |
++| Série incomplète | `donnees_insuffisantes`, même si les deux modèles restent comparables ; `accord_modeles: null`. |
++| Couple commune/culture sans ligne | Entrée conservée, `modeles: []`, quatre indicateurs à `null` pour min/max/repère et `nb_modeles: 0` à chaque horizon ; `donnees_insuffisantes`. |
++| Indicateur sans valeur | `min`, `max`, `repere` à `null`, `nb_modeles: 0` ; afficher « Non disponible », jamais zéro par défaut. |
++| Indicateur avec un modèle | `min = max`, `nb_modeles: 1` ; afficher une valeur seule et indiquer le nombre de modèles. |
++| Indicateur avec deux modèles | Afficher min/max et le repère MRI s’il est disponible ; ne jamais remplacer un repère absent par CMCC. |
++
++DEV B affiche la période de référence, l’horizon 2050, les verdicts par modèle, le sens de l’évolution et les fourchettes disponibles. La restitution rappelle qu’il s’agit de projections, non de prédictions, et indique le caractère provisoire du verdict selon `meta.verdict_provisoire`. Les catégories sont distinguées par un libellé et un symbole, pas uniquement par la couleur. Un tableau accessible accompagne toute représentation graphique. Les communes étudiées sont des points d’observation : aucune interpolation territoriale ni généralisation à toute la France n’est effectuée.
++
++L’export réel doit être contrôlé avant intégration : 64 couples uniques, quatre cultures et seize communes, `meta.nb_decalages` cohérent, `exemple_fictif: false` et version de calcul cohérente avec l’export J4.2. Le script complète les couples à partir des communes et cultures présentes dans les lignes lues ; si une dimension est entièrement absente, le contrôle de couverture doit détecter cette anomalie.
++
+ ---
+ 
+ ## 4. Règles de calcul partagées
