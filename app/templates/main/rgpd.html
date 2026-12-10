@@ -169,6 +169,22 @@
             </p>
         </section>
 
+        <div class="mb-5" id="effacer-mes-donnees">
+            {% if current_user.is_authenticated %}
+            <p class="mb-2">
+                Vous êtes connecté : pour effacer vos données, supprimez votre compte
+                depuis la page <a href="{{ url_for('auth.mon_compte') }}">Mon compte</a>.
+            </p>
+            {% else %}
+            <form method="post" action="{{ url_for('main.effacer_mes_donnees') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                <button type="submit" class="btn btn-outline-danger">
+                    <i class="bi bi-trash" aria-hidden="true"></i> Effacer mes données
+                </button>
+            </form>
+            {% endif %}
+        </div>
+
         <a href="{{ url_for('main.home') }}" class="btn btn-outline-secondary">
             <i class="bi bi-arrow-left" aria-hidden="true"></i> Retour à l'accueil
         </a>
