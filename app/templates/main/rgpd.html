@@ -1,18 +1,179 @@
 {% extends 'base.html' %}
 
-{% block title %}RGPD | Climat &amp; Cultures{% endblock %}
+{% block title %}Politique de confidentialité | Climat &amp; Cultures{% endblock %}
 
 {% block content %}
 <div class="container py-5">
-    <h1>Protection des données (RGPD)</h1>
+    <div class="mx-auto" style="max-width: 860px">
 
-    <div class="alert alert-info mt-4" role="status">
-        <i class="bi bi-cone-striped" aria-hidden="true"></i>
-        Cette page est en cours de construction.
+        <h1>Politique de confidentialité</h1>
+        <p class="text-muted">Dernière mise à jour : 7 décembre 2026</p>
+
+        <p class="lead">
+            Climat &amp; Cultures est un projet pédagogique de l'IUT de Créteil-Vitry
+            (BUT Informatique). Nous collectons le moins de données possible : les
+            analyses de climat que vous lancez ne sont liées ni à votre identité ni à
+            votre compte.
+        </p>
+
+        <nav aria-labelledby="sommaire-rgpd" class="my-4">
+            <h2 class="h5" id="sommaire-rgpd">Sommaire</h2>
+            <ol>
+                <li><a href="#donnees">Données conservées</a></li>
+                <li><a href="#cookies">Cookies</a></li>
+                <li><a href="#analyses">Vos analyses</a></li>
+                <li><a href="#services-tiers">Services tiers</a></li>
+                <li><a href="#droits">Vos droits et comment les exercer</a></li>
+            </ol>
+        </nav>
+
+        <section aria-labelledby="donnees" class="mb-5">
+            <h2 class="h4" id="donnees">1. Données conservées</h2>
+            <p>
+                Un compte est facultatif : vous pouvez analyser une commune sans en
+                créer. Si vous créez un compte, nous conservons les données suivantes.
+            </p>
+
+            <div class="table-responsive">
+                <table class="table align-middle">
+                    <caption>Données personnelles conservées pour un compte</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col">Donnée</th>
+                            <th scope="col">Pourquoi</th>
+                            <th scope="col">Combien de temps</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <th scope="row">Adresse e-mail</th>
+                            <td>Vous identifier et vous permettre de vous connecter.</td>
+                            <td>Jusqu'à la suppression de votre compte.</td>
+                        </tr>
+                        <tr>
+                            <th scope="row">Mot de passe</th>
+                            <td>Protéger l'accès à votre compte. Il est stocké sous forme d'empreinte (hachage) : personne, y compris l'équipe, ne peut le lire.</td>
+                            <td>Jusqu'à la suppression de votre compte.</td>
+                        </tr>
+                        <tr>
+                            <th scope="row">Consentement et sa date</th>
+                            <td>Prouver que vous avez accepté cette politique à l'inscription.</td>
+                            <td>Jusqu'à la suppression de votre compte.</td>
+                        </tr>
+                        <tr>
+                            <th scope="row">Date de création du compte</th>
+                            <td>Gérer le compte.</td>
+                            <td>Jusqu'à la suppression de votre compte.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <p>
+                Votre adresse e-mail et votre mot de passe haché sont enregistrés dans la
+                table <em>Utilisateur</em> de notre base de données, et y restent tant
+                que votre compte existe. Ils sont effacés dès que vous le supprimez.
+            </p>
+
+            <p>
+                Nous n'utilisons pas ces données pour de la publicité, du suivi de
+                navigation ou des statistiques, et nous ne les transmettons à personne.
+            </p>
+        </section>
+
+        <section aria-labelledby="cookies" class="mb-5">
+            <h2 class="h4" id="cookies">2. Cookies</h2>
+            <p>
+                Le site n'utilise que des cookies strictement nécessaires à son
+                fonctionnement. Ils ne demandent donc pas de consentement. Il n'y a ni
+                cookie publicitaire ni cookie de mesure d'audience.
+            </p>
+            <ul>
+                <li>
+                    <strong>Cookie de session.</strong> Il contient un identifiant
+                    aléatoire qui ne permet pas de vous identifier, et, si vous êtes
+                    connecté, le numéro de votre compte. Il est signé, invisible pour le
+                    JavaScript de la page, et disparaît à la fermeture du navigateur.
+                </li>
+                <li>
+                    <strong>Cookie « se souvenir de moi ».</strong> Il n'est créé que si
+                    vous cochez cette case à la connexion. Il vous évite de saisir à
+                    nouveau votre mot de passe, et il est supprimé quand vous vous
+                    déconnectez.
+                </li>
+            </ul>
+        </section>
+
+        <section aria-labelledby="analyses" class="mb-5">
+            <h2 class="h4" id="analyses">3. Vos analyses</h2>
+            <p>
+                Quand vous analysez une commune, une culture et un horizon, le résultat
+                est enregistré une seule fois pour tous les visiteurs. Cet
+                enregistrement ne contient ni votre adresse e-mail, ni votre numéro de
+                compte, ni votre identifiant de session. Supprimer votre compte ou
+                effacer vos données ne supprime donc aucun résultat : il n'y a rien à
+                vous rattacher.
+            </p>
+            <p>
+                Les résultats sont des projections issues de modèles climatiques, pas des
+                prédictions.
+            </p>
+        </section>
+
+        <section aria-labelledby="services-tiers" class="mb-5">
+            <h2 class="h4" id="services-tiers">4. Services tiers</h2>
+            <ul>
+                <li>
+                    <strong>Hébergement :</strong> le site et sa base de données sont
+                    hébergés chez AlwaysData.
+                </li>
+                <li>
+                    <strong>Bibliothèques d'affichage :</strong> la mise en page
+                    (Bootstrap), les icônes et les graphiques (Chart.js) sont chargés
+                    depuis le service jsDelivr. Votre navigateur contacte ce service, qui
+                    reçoit ainsi votre adresse IP, comme pour tout fichier chargé depuis un
+                    autre serveur.
+                </li>
+                <li>
+                    <strong>Données climatiques :</strong> elles viennent d'Open-Meteo
+                    (licence CC BY 4.0). Notre serveur interroge ce service avec les
+                    coordonnées de la commune ; aucune donnée sur vous n'est transmise.
+                </li>
+            </ul>
+        </section>
+
+        <section aria-labelledby="droits" class="mb-5">
+            <h2 class="h4" id="droits">5. Vos droits et comment les exercer</h2>
+            <p>
+                Vous pouvez demander l'accès à vos données, leur rectification, leur
+                effacement, la limitation de leur traitement ou vous y opposer.
+            </p>
+            <ul>
+                <li>
+                    <strong>Supprimer votre compte :</strong> depuis la page
+                    <a href="{{ url_for('auth.mon_compte') }}">Mon compte</a>, en
+                    quelques clics. Votre adresse e-mail, votre mot de passe haché et
+                    votre consentement sont alors effacés, et vous êtes déconnecté.
+                </li>
+                <li>
+                    <strong>Effacer les données de votre navigateur :</strong> le bouton
+                    « Effacer mes données » ci-dessous supprime le cookie de session de
+                    ce navigateur.
+                </li>
+                <li>
+                    <strong>Toute autre demande :</strong> écrivez-nous depuis la page
+                    <a href="{{ url_for('main.contact') }}">Contact</a>.
+                </li>
+            </ul>
+            <p>
+                Si vous estimez que vos droits ne sont pas respectés, vous pouvez saisir
+                la CNIL (<a href="https://www.cnil.fr/" target="_blank" rel="noopener noreferrer">cnil.fr</a>).
+            </p>
+        </section>
+
+        <a href="{{ url_for('main.home') }}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left" aria-hidden="true"></i> Retour à l'accueil
+        </a>
     </div>
-
-    <a href="{{ url_for('main.home') }}" class="btn btn-outline-secondary">
-        <i class="bi bi-arrow-left" aria-hidden="true"></i> Retour à l'accueil
-    </a>
 </div>
 {% endblock %}
