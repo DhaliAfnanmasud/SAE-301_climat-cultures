@@ -1,6 +1,6 @@
-from flask import flash, redirect, render_template, request, session, url_for
+from flask import current_app, flash, redirect, render_template, request, session, url_for
 from flask_login import current_user, login_required, login_user, logout_user
-from sqlalchemy.exc import IntegrityError
+from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from werkzeug.security import check_password_hash, generate_password_hash
 
 from app.blueprints.auth import auth_bp
@@ -108,3 +108,46 @@ def deconnexion():
 @login_required
 def mon_compte():
     return render_template("auth/mon_compte.html")
+
+
+@auth_bp.route("/supprimer", methods=["GET", "POST"])
+@login_required
+def supprimer_compte():
+    """Droit à l'effacement : suppression définitive du compte de l'utilisateur connecté.
+
+    GET affiche la page de confirmation et POST supprime le compte seulement si le mot de passe est correct et si la case de confirmation est cochée.
+    """
+    if request.method == "POST":
+        mot_de_passe = request.form.get("mot_de_passe", "")
+        confirme = request.form.get("confirmation") == "on"
+
+        if not confirme:
+            flash("Cochez la case pour confirmer la suppression définitive de votre compte.", "danger")
+        elif not current_user.verifier_mot_de_passe(mot_de_passe):
+            flash("Mot de passe incorrect : votre compte n'a pas été supprimé.", "danger")
+        else:
+            utilisateur = current_user._get_current_object()
+            try:
+                db.session.delete(utilisateur)
+                db.session.commit()
+            except SQLAlchemyError:
+                db.session.rollback()
+                current_app.logger.exception("Suppression de compte impossible")
+                flash(
+                    "La suppression a échoué : votre compte n'a pas été supprimé. "
+                    "Réessayez plus tard ou contactez-nous.",
+                    "danger",
+                )
+            else:
+                # Même ordre que la déconnexion : on vide la session, puis logout_user()
+                # supprime aussi le cookie « se souvenir de moi ».
+                session.clear()
+                logout_user()
+                flash(
+                    "Votre compte a été supprimé. Votre adresse e-mail, votre mot de passe "
+                    "et votre consentement ont été effacés.",
+                    "success",
+                )
+                return redirect(url_for("main.home"))
+
+    return render_template("auth/supprimer_compte.html")
