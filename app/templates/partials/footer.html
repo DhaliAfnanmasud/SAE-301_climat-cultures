@@ -42,14 +42,21 @@
                         <li><a href="{{ url_for('main.assistance') }}">Assistance</a></li>
                         <li><a href="{{ url_for('main.faq') }}">FAQ</a></li>
                         <li><a href="{{ url_for('main.contact') }}">Contact</a></li>
-                        <li><a href="{{ url_for('main.rgpd') }}">RGPD</a></li>
+                        <li><a href="{{ url_for('main.rgpd') }}">Confidentialité et cookies</a></li>
                     </ul>
                 </nav>
             </div>
 
         </div>
 
-        <p class="footer-texte small mt-4 mb-0">
+        {# Information cookies (RGPD) : seuls des cookies strictement nécessaires sont utilisés #}
+        <p class="footer-texte small mt-4 mb-2" id="info-cookies">
+            Ce site utilise uniquement des cookies nécessaires à son fonctionnement
+            (session et connexion). Il n'y a ni cookie publicitaire ni mesure d'audience.
+            <a href="{{ url_for('main.rgpd') }}#cookies">En savoir plus</a>
+        </p>
+
+        <p class="footer-texte small mb-0">
             Climat&amp;Cultures · SAÉ 3.01 · 2026 ·
             Données climatiques : <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a>
         </p>
