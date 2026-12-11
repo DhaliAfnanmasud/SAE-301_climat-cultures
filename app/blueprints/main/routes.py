@@ -1,4 +1,5 @@
-from flask import jsonify, request, render_template
+from flask import flash, jsonify, redirect, render_template, request, session, url_for
+from flask_login import current_user, logout_user
 from app.blueprints.main import main_bp
 from app.services.openmeteo_client import recuperer_series_commune
 from app.services.references import valider_modele
@@ -11,6 +12,7 @@ from app.services.zones_2050 import (
     CATEGORIES_EVOLUTION
 )
 
+# Routes et blueprints ---------------------------------------------------------------------------------
 
 @main_bp.route('/')
 def home():
@@ -73,6 +75,29 @@ def assistance():
 @main_bp.route('/rgpd')
 def rgpd():
     return render_template('main/rgpd.html')
+
+@main_bp.route('/rgpd/effacer', methods=['POST'])
+def effacer_mes_donnees():
+    """Droit à l'effacement pour un visiteur : vide la session de ce navigateur.
+
+    Depuis le contrat v1.8, aucune identité n'est écrite dans Fact_Indicateur :
+    la seule donnée liée au visiteur est le cookie de session (id_session anonyme),
+    donc effacer cette session suffit. POST uniquement, avec jeton CSRF : un lien
+    piégé ne peut pas déclencher l'effacement.
+    """
+    etait_connecte = current_user.is_authenticated
+    session.clear() # on vide la session
+    logout_user()   #ordonne la suppression du cookie « se souvenir de moi ».
+    if etait_connecte:
+        flash(
+            "Les données de ce navigateur ont été effacées et vous êtes déconnecté. "
+            "Si vous souhaiter supprimer votre compte, utilisez la page Mon compte.",
+            "success",
+        )
+    else:
+        flash("Les données de ce navigateur ont été effacées : votre identifiant de session est supprimé.", "success")
+    return redirect(url_for('main.rgpd'))
+    
 
 
 @main_bp.route('/api/health')

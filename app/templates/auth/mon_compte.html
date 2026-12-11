@@ -32,13 +32,22 @@
         partagés entre les visiteurs et ne contiennent aucune donnée personnelle.
     </p>
 
-    <p class="text-muted">
-        L'historique de vos recherches et la suppression de votre compte
-        seront disponibles prochainement sur cette page.
-    </p>
-
     <a href="{{ url_for('analyse.tableau_de_bord') }}" class="btn btn-climat">
         Analyser une commune
     </a>
+
+    <hr class="my-5">
+    <section aria-labelledby="titre-suppression">
+        <h2 class="h4" id="titre-suppression">Supprimer mon compte</h2>
+        <p>
+            Vous pouvez supprimer votre compte à tout moment. Votre adresse e-mail,
+            votre mot de passe et votre consentement sont alors effacés
+            définitivement. Voir la <a href="{{ url_for('main.rgpd') }}">politique de confidentialité</a>.
+        </p>
+        <a href="{{ url_for('auth.supprimer_compte') }}" class="btn btn-outline-danger">
+            <i class="bi bi-trash" aria-hidden="true"></i> Supprimer mon compte
+        </a>
+    </section>
+
 </div>
 {% endblock %}
