@@ -1,5 +1,9 @@
 {% extends 'base.html' %} {% block title %}Zones 2050 | Climat &amp; Cultures{%
-endblock %} {% block content %}
+endblock %} {% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/zones-2050.css') }}">
+{% endblock %}
+
+{% block content %}
 <div class="container py-5">
   <h1>Évolution des zones de culture d'ici 2050</h1>
 
@@ -29,6 +33,7 @@ endblock %} {% block content %}
   {% if donnees.meta.verdict_provisoire %}
   <p class="text-muted">La règle de verdict est provisoire.</p>
   {% endif %} {% if cultures %}
+  <div id="interface-zones-2050" hidden>
   <section class="my-4" aria-labelledby="titre-selection-culture">
     <h2 id="titre-selection-culture">Choisir une culture</h2>
 
@@ -66,6 +71,16 @@ endblock %} {% block content %}
 
     <p id="annonce-zones-2050" role="status"></p>
   </section>
+
+  {% include 'main/_carte_zones_2050.html' %}
+  </div>
+
+  <noscript><p>JavaScript est indisponible. Toutes les valeurs restent consultables dans les tableaux ci-dessous.</p></noscript>
+  {% include 'main/_tableau_zones_2050.html' %}
+
+  <script id="categories-zones-2050" type="application/json">
+    {{ categories | tojson }}
+  </script>
 
   <script id="donnees-zones-2050" type="application/json">
     {{ cultures | tojson }}

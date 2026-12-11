@@ -1,0 +1,38 @@
+/* Carte locale du J4.3 : les formes complètent les couleurs. */
+.carte-zones {
+  position: relative;
+  max-width: 600px;
+  margin-inline: auto;
+}
+.carte-zones > img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.marqueur-zone {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid #52645b;
+  border-radius: 50%;
+  background: #fff;
+  padding: 0;
+  line-height: 1;
+  cursor: pointer;
+}
+.marqueur-zone:hover,
+.marqueur-zone:focus-visible,
+.marqueur-zone[aria-pressed="true"] {
+  outline: 3px solid #213d2d;
+  outline-offset: 2px;
+  z-index: 2;
+}
+.symbole-zone { font-size: 1.15rem; font-weight: bold; }
+.zone-amelioration { color: #2e7d32; }
+.zone-stable { color: #1565c0; }
+.zone-degradation { color: #c62828; }
+.zone-divergence { color: #805900; }
+.zone-donnees_insuffisantes { color: #495057; }

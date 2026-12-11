@@ -1,0 +1,50 @@
+<section class="my-4" aria-labelledby="titre-carte-zones">
+  <h2 id="titre-carte-zones">Carte du décalage des zones de culture</h2>
+  <p>
+    Sélectionnez une commune pour comparer les verdicts de référence et de 2050.
+    Les symboles indiquent le sens de l'évolution, pas la viabilité finale.
+  </p>
+
+  <div class="d-flex flex-wrap gap-3 mb-3" aria-label="Légende de la carte">
+    {% for cle, categorie in categories.items() %}
+    <span>
+      <span class="symbole-zone zone-{{ cle }}" aria-hidden="true">{{ categorie.symbole }}</span>
+      {{ categorie.libelle }}
+    </span>
+    {% endfor %}
+  </div>
+
+  <div class="row g-4 align-items-start">
+    <div class="col-lg-7">
+      <div id="carte-zones-2050" class="carte-zones" role="group"
+           aria-label="Carte interactive des communes étudiées">
+        <img src="{{ url_for('static', filename='img/data/france-zones-2050.svg') }}"
+             alt="" width="600" height="610">
+        <div id="marqueurs-zones-2050"></div>
+      </div>
+      <p class="small text-muted mt-2">
+        Contour simplifié de la France métropolitaine.
+        Seules les communes étudiées sont représentées : aucune interpolation
+        entre les points.
+        <a href="https://github.com/johan/world.geo.json">Source du fond de carte</a>.
+      </p>
+    </div>
+
+    <div class="col-lg-5">
+      <label for="selecteur-commune-zones" class="form-label">Commune à consulter</label>
+      <select id="selecteur-commune-zones" class="form-select mb-3"></select>
+      <div id="detail-zone-2050" class="card">
+        <div class="card-body">
+          <h3 id="nom-zone-2050" class="h5">Détail de la commune</h3>
+          <p id="evolution-zone-2050" class="fw-semibold"></p>
+          <p id="accord-zone-2050"></p>
+          <ul id="modeles-zone-2050" class="list-unstyled"></ul>
+          <p id="qualite-zone-2050" class="mb-0"></p>
+          <h4 class="h6 mt-3">Fourchettes agroclimatiques</h4>
+          <div id="fourchettes-zone-2050"></div>
+        </div>
+      </div>
+      <p id="annonce-commune-zones" class="visually-hidden" role="status"></p>
+    </div>
+  </div>
+</section>

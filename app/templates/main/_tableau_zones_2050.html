@@ -1,0 +1,76 @@
+{% set verdicts = {'viable': 'Viable', 'menacee': 'Menacée', 'non_viable': 'Non viable'} %}
+{% set indicateurs = {'jours_gel': 'Jours de gel (jours/an)', 'gdd': 'Degrés-jours (°C·jour/an)', 'jours_stress_thermique': 'Stress thermique (jours/an)', 'bilan_hydrique_mm': 'Bilan hydrique (mm/an)'} %}
+{% macro nombre(valeur) -%}
+  {{ ('%.1f' | format(valeur)) | replace('.', ',') }}
+{%- endmacro %}
+{% macro fourchette(f) %}
+  {% if not f or f.nb_modeles == 0 or f.min is none or f.max is none %}
+    Non disponible
+  {% else %}
+    {% if f.nb_modeles == 1 %}
+      {{ nombre(f.min) }} (1 modèle)
+    {% else %}
+      {{ nombre(f.min) }} à {{ nombre(f.max) }} ({{ f.nb_modeles }} modèles)
+    {% endif %}
+    <br><small>Repère MRI : {% if f.repere is none %}non disponible{% else %}{{ nombre(f.repere) }}{% endif %}</small>
+  {% endif %}
+{% endmacro %}
+<section class="my-4" aria-labelledby="titre-tableaux-zones">
+  <h2 id="titre-tableaux-zones">Données détaillées par commune</h2>
+  <p>Les fourchettes représentent les écarts entre les modèles, et non un intervalle de confiance statistique. Les nombres de modèles peuvent différer selon l'indicateur et l'horizon.</p>
+  {% for culture, groupe in cultures.items() %}
+  <section class="mb-4" data-tableau-culture="{{ culture }}">
+    <h3 class="h5">{{ culture }}</h3>
+    <div class="table-responsive" tabindex="0" role="region" aria-label="Verdicts pour {{ culture }}">
+      <table class="table table-bordered align-middle">
+        <caption>Comparaison des verdicts de {{ culture }} entre 2015–2025 et 2040–2050.</caption>
+        <thead>
+          <tr>
+            <th scope="col">Commune</th>
+            <th scope="col">MRI (repère) : référence → 2050</th>
+            <th scope="col">CMCC : référence → 2050</th>
+            <th scope="col">Évolution globale</th>
+            <th scope="col">Indicateurs</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for ligne in groupe.communes %}
+          {% set categorie = categories.get(ligne.evolution_globale, categories.donnees_insuffisantes) %}
+          <tr data-index-zone="{{ loop.index0 }}">
+            <th scope="row">{{ ligne.commune }}</th>
+            {% for code in ['MRI_AGCM3_2_S', 'CMCC_CM2_VHR4'] %}
+              {% set modele = ligne.modeles | selectattr('modele', 'equalto', code) | first | default(none) %}
+              <td>{% if modele %}{{ verdicts.get(modele.verdict_reference, 'Non disponible') }} → {{ verdicts.get(modele.verdict_2050, 'Non disponible') }}{% else %}Non disponible{% endif %}</td>
+            {% endfor %}
+            <td>
+              <span aria-hidden="true">{{ categorie.symbole }}</span> {{ categorie.libelle }}
+              {% if ligne.qualite %}<br><small>{{ ligne.qualite.raison }}</small>{% endif %}
+            </td>
+            <td>
+              <details>
+                <summary>Fourchettes de {{ ligne.commune }}</summary>
+                <div class="table-responsive mt-2 table-fourchettes-zone" tabindex="0" role="region" aria-label="Indicateurs de {{ ligne.commune }} pour {{ culture }}">
+                  <table class="table table-sm table-bordered mb-0">
+                    <caption>Indicateurs de {{ ligne.commune }} — {{ culture }}</caption>
+                    <thead><tr><th scope="col">Indicateur</th><th scope="col">2015–2025</th><th scope="col">2040–2050</th></tr></thead>
+                    <tbody>
+                      {% for cle, libelle in indicateurs.items() %}
+                      <tr>
+                        <th scope="row">{{ libelle }}</th>
+                        <td>{{ fourchette(ligne.indicateurs.reference.get(cle)) }}</td>
+                        <td>{{ fourchette(ligne.indicateurs['2050'].get(cle)) }}</td>
+                      </tr>
+                      {% endfor %}
+                    </tbody>
+                  </table>
+                </div>
+              </details>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+  {% endfor %}
+</section>

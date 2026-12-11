@@ -1,0 +1,290 @@
+diff --git a/app/services/zones_2050.py b/app/services/zones_2050.py
+--- a/app/services/zones_2050.py
++++ b/app/services/zones_2050.py
+@@ -3,26 +3,31 @@
+ 
+ CATEGORIES_EVOLUTION = {
+     "amelioration": {
++        "symbole": "▲",
+         "libelle": "Amélioration",
+         "icone": "bi-arrow-up-circle-fill",
+         "couleur": "success"
+     },
+     "stable": {
++        "symbole": "●",
+         "libelle": "Stable",
+         "icone": "bi-dash-circle-fill",
+         "couleur": "primary"
+     },
+     "degradation": {
++        "symbole": "▼",
+         "libelle": "Dégradation",
+         "icone": "bi-arrow-down-circle-fill",
+         "couleur": "danger"
+     },
+     "divergence": {
++        "symbole": "◆",
+         "libelle": "Divergence des modèles",
+         "icone": "bi-exclamation-triangle-fill",
+         "couleur": "warning"
+     },
+     "donnees_insuffisantes": {
++        "symbole": "■",
+         "libelle": "Données insuffisantes",
+         "icone": "bi-question-circle-fill",
+         "couleur": "secondary"
+diff --git a/app/templates/main/zones_2050.html b/app/templates/main/zones_2050.html
+--- a/app/templates/main/zones_2050.html
++++ b/app/templates/main/zones_2050.html
+@@ -1,5 +1,9 @@
+ {% extends 'base.html' %} {% block title %}Zones 2050 | Climat &amp; Cultures{%
+-endblock %} {% block content %}
++endblock %} {% block head %}
++<link rel="stylesheet" href="{{ url_for('static', filename='css/zones-2050.css') }}">
++{% endblock %}
++
++{% block content %}
+ <div class="container py-5">
+   <h1>Évolution des zones de culture d'ici 2050</h1>
+ 
+@@ -67,6 +71,12 @@
+     <p id="annonce-zones-2050" role="status"></p>
+   </section>
+ 
++  {% include 'main/_carte_zones_2050.html' %}
++
++  <script id="categories-zones-2050" type="application/json">
++    {{ categories | tojson }}
++  </script>
++
+   <script id="donnees-zones-2050" type="application/json">
+     {{ cultures | tojson }}
+   </script>
+diff --git a/app/templates/main/_carte_zones_2050.html b/app/templates/main/_carte_zones_2050.html
+new file mode 100644
+--- /dev/null
++++ b/app/templates/main/_carte_zones_2050.html
+@@ -0,0 +1,48 @@
++<section class="my-4" aria-labelledby="titre-carte-zones">
++  <h2 id="titre-carte-zones">Carte du décalage des zones de culture</h2>
++  <p>
++    Sélectionnez une commune pour comparer les verdicts de référence et de 2050.
++    Les symboles indiquent le sens de l'évolution, pas la viabilité finale.
++  </p>
++
++  <div class="d-flex flex-wrap gap-3 mb-3" aria-label="Légende de la carte">
++    {% for cle, categorie in categories.items() %}
++    <span>
++      <span class="symbole-zone zone-{{ cle }}" aria-hidden="true">{{ categorie.symbole }}</span>
++      {{ categorie.libelle }}
++    </span>
++    {% endfor %}
++  </div>
++
++  <div class="row g-4 align-items-start">
++    <div class="col-lg-7">
++      <div id="carte-zones-2050" class="carte-zones" role="group"
++           aria-label="Carte interactive des communes étudiées">
++        <img src="{{ url_for('static', filename='img/data/france-zones-2050.svg') }}"
++             alt="" width="600" height="610">
++        <div id="marqueurs-zones-2050"></div>
++      </div>
++      <p class="small text-muted mt-2">
++        Contour simplifié de la France métropolitaine.
++        Seules les communes étudiées sont représentées : aucune interpolation
++        entre les points.
++        <a href="https://github.com/johan/world.geo.json">Source du fond de carte</a>.
++      </p>
++    </div>
++
++    <div class="col-lg-5">
++      <label for="selecteur-commune-zones" class="form-label">Commune à consulter</label>
++      <select id="selecteur-commune-zones" class="form-select mb-3"></select>
++      <div id="detail-zone-2050" class="card">
++        <div class="card-body">
++          <h3 id="nom-zone-2050" class="h5">Détail de la commune</h3>
++          <p id="evolution-zone-2050" class="fw-semibold"></p>
++          <p id="accord-zone-2050"></p>
++          <ul id="modeles-zone-2050" class="list-unstyled"></ul>
++          <p id="qualite-zone-2050" class="mb-0"></p>
++        </div>
++      </div>
++      <p id="annonce-commune-zones" class="visually-hidden" role="status"></p>
++    </div>
++  </div>
++</section>
+diff --git a/app/static/css/zones-2050.css b/app/static/css/zones-2050.css
+new file mode 100644
+--- /dev/null
++++ b/app/static/css/zones-2050.css
+@@ -0,0 +1,38 @@
++/* Carte locale du J4.3 : les formes complètent les couleurs. */
++.carte-zones {
++  position: relative;
++  max-width: 600px;
++  margin-inline: auto;
++}
++.carte-zones > img {
++  display: block;
++  width: 100%;
++  height: auto;
++}
++.marqueur-zone {
++  position: absolute;
++  transform: translate(-50%, -50%);
++  display: grid;
++  place-items: center;
++  width: 28px;
++  height: 28px;
++  border: 1px solid #52645b;
++  border-radius: 50%;
++  background: #fff;
++  padding: 0;
++  line-height: 1;
++  cursor: pointer;
++}
++.marqueur-zone:hover,
++.marqueur-zone:focus-visible,
++.marqueur-zone[aria-pressed="true"] {
++  outline: 3px solid #213d2d;
++  outline-offset: 2px;
++  z-index: 2;
++}
++.symbole-zone { font-size: 1.15rem; font-weight: bold; }
++.zone-amelioration { color: #2e7d32; }
++.zone-stable { color: #1565c0; }
++.zone-degradation { color: #c62828; }
++.zone-divergence { color: #805900; }
++.zone-donnees_insuffisantes { color: #495057; }
+diff --git a/app/static/img/data/france-zones-2050.svg b/app/static/img/data/france-zones-2050.svg
+new file mode 100644
+--- /dev/null
++++ b/app/static/img/data/france-zones-2050.svg
+@@ -0,0 +1,8 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 610">
++  <!-- Contours simplifies, source : https://github.com/johan/world.geo.json/blob/master/countries/FRA.geo.json -->
++  <rect width="600" height="610" fill="#edf5f8"/>
++  <g fill="#e1eadc" stroke="#667b69" stroke-width="2" stroke-linejoin="round">
++    <path d="M349.15 78.16 L375.67 104.09 L395.17 99.80 L428.41 124.88 L436.91 129.65 L447.88 128.49 L465.81 142.89 L520.57 153.02 L501.36 190.68 L496.54 229.87 L486.10 239.26 L468.79 234.20 L470.01 248.18 L442.22 279.08 L441.66 303.99 L459.80 295.37 L472.86 319.49 L471.29 335.03 L482.47 355.68 L469.30 372.43 L479.09 414.99 L499.68 421.97 L495.34 445.84 L460.91 476.91 L385.96 462.02 L330.62 479.86 L326.27 512.98 L282.22 520.11 L239.46 495.23 L225.65 507.12 L155.69 482.13 L140.55 460.75 L160.20 427.76 L167.44 318.18 L128.22 260.46 L100.20 232.63 L42.12 211.48 L38.29 171.37 L87.56 159.41 L151.37 173.56 L139.33 111.30 L175.20 134.89 L263.67 92.01 L275.08 46.94 L308.32 35.83 L313.82 55.17 L331.48 56.08 L349.15 78.16 Z"/>
++    <path d="M576.08 530.61 L563.53 573.10 L546.28 561.90 L537.48 524.89 L545.15 504.45 L569.62 483.45 L576.08 530.61 Z"/>
++  </g>
++</svg>
+diff --git a/app/static/js/zones-2050.js b/app/static/js/zones-2050.js
+--- a/app/static/js/zones-2050.js
++++ b/app/static/js/zones-2050.js
+@@ -8,6 +8,107 @@
+   if (!source || !selecteur || !annonce) return;
+ 
+   const cultures = JSON.parse(source.textContent);
++
++  const sourceCategories = document.getElementById("categories-zones-2050");
++  const marqueurs = document.getElementById("marqueurs-zones-2050");
++  const selecteurCommune = document.getElementById("selecteur-commune-zones");
++  const categories = sourceCategories ? JSON.parse(sourceCategories.textContent) : {};
++  const verdicts = {
++    viable: "Viable",
++    menacee: "Menacée",
++    non_viable: "Non viable"
++  };
++  const nomsModeles = {
++    MRI_AGCM3_2_S: "MRI (repère)",
++    CMCC_CM2_VHR4: "CMCC"
++  };
++
++  function categorieDe(ligne) {
++    return Object.hasOwn(categories, ligne.evolution_globale)
++      ? ligne.evolution_globale : "donnees_insuffisantes";
++  }
++
++  function position(ligne) {
++    if (!Number.isFinite(ligne.lat) || !Number.isFinite(ligne.lon)) return null;
++    const x = (ligne.lon + 5.6) * 38;
++    const y = (51.8 - ligne.lat) * 55;
++    if (x < 0 || x > 600 || y < 0 || y > 610) return null;
++    return { x: x / 600 * 100, y: y / 610 * 100 };
++  }
++
++  function afficherCommune(lignes, index, annoncer = false) {
++    const ligne = lignes[index];
++    if (!ligne) return;
++    const cle = categorieDe(ligne);
++    const categorie = categories[cle];
++
++    selecteurCommune.value = String(index);
++    for (const bouton of marqueurs.querySelectorAll("button")) {
++      bouton.setAttribute("aria-pressed", String(bouton.dataset.index === String(index)));
++    }
++
++    document.getElementById("nom-zone-2050").textContent = ligne.commune;
++    document.getElementById("evolution-zone-2050").textContent =
++      `${categorie.symbole} ${categorie.libelle}`;
++    document.getElementById("accord-zone-2050").textContent =
++      ligne.accord_modeles === true ? "Accord sur le sens de l'évolution." :
++      ligne.accord_modeles === false ? "Les modèles divergent sur le sens de l'évolution." :
++      "Accord impossible à établir.";
++
++    const liste = document.getElementById("modeles-zone-2050");
++    liste.replaceChildren();
++    for (const modele of ligne.modeles || []) {
++      const item = document.createElement("li");
++      item.className = "mb-2";
++      const nom = nomsModeles[modele.modele] || modele.modele;
++      const ref = verdicts[modele.verdict_reference] || "Non disponible";
++      const futur = verdicts[modele.verdict_2050] || "Non disponible";
++      item.textContent = `${nom} : ${ref} (2015–2025) → ${futur} (2040–2050)`;
++      liste.append(item);
++    }
++    if (!liste.children.length) {
++      const item = document.createElement("li");
++      item.textContent = "Aucun modèle comparable.";
++      liste.append(item);
++    }
++    document.getElementById("qualite-zone-2050").textContent =
++      ligne.qualite?.raison || "";
++    if (annoncer) {
++      document.getElementById("annonce-commune-zones").textContent =
++        `${ligne.commune} : ${categorie.libelle}. Détail mis à jour.`;
++    }
++  }
++
++  function actualiserCarte(lignes) {
++    if (!marqueurs || !selecteurCommune || !sourceCategories) return;
++    marqueurs.replaceChildren();
++    selecteurCommune.replaceChildren();
++    lignes.forEach((ligne, index) => {
++      const option = document.createElement("option");
++      option.value = String(index);
++      option.textContent = ligne.commune;
++      selecteurCommune.append(option);
++
++      const p = position(ligne);
++      if (!p) return;
++      const cle = categorieDe(ligne);
++      const categorie = categories[cle];
++      const bouton = document.createElement("button");
++      bouton.type = "button";
++      bouton.className = `marqueur-zone symbole-zone zone-${cle}`;
++      bouton.style.left = `${p.x}%`;
++      bouton.style.top = `${p.y}%`;
++      bouton.dataset.index = String(index);
++      bouton.textContent = categorie.symbole;
++      bouton.title = `${ligne.commune} : ${categorie.libelle}`;
++      bouton.setAttribute("aria-label", bouton.title);
++      bouton.setAttribute("aria-pressed", "false");
++      bouton.addEventListener("click", () => afficherCommune(lignes, index, true));
++      marqueurs.append(bouton);
++    });
++    selecteurCommune.onchange = () => afficherCommune(lignes, Number(selecteurCommune.value), true);
++    if (lignes.length) afficherCommune(lignes, 0);
++  }
+ 
+   function actualiser() {
+     const culture = selecteur.value;
+@@ -24,6 +125,7 @@
+     }
+ 
+     annonce.textContent = `${culture} : ${donnees.communes.length} communes étudiées.`;
++    actualiserCarte(donnees.communes);
+   }
+ 
+   selecteur.addEventListener("change", actualiser);
