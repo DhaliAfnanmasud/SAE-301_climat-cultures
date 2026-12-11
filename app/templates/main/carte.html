@@ -25,9 +25,9 @@ octobre'), ('Tournesol', 'tournesol', 'mars à octobre'), ('Colza', 'colza',
     projection (2040–2050), selon deux modèles climatiques.
   </p>
   <p class="text-muted small">
-    Visuels statiques du pôle DATA, associés à l'export du 3 décembre 2026
-    (j4.3-verdict-gel). Projections Open-Meteo, pas des prédictions. Ces visuels
-    ne sont pas recalculés à chaque visite.
+    Ces cartes s'appuient sur les données climatiques d'Open-Meteo, traitées le
+    3 décembre 2026. Elles présentent des projections climatiques et non des
+    prédictions.
   </p>
   <nav aria-label="Cultures" class="mb-4">
     {% for nom, slug, saison in cultures %}
@@ -37,16 +37,23 @@ octobre'), ('Tournesol', 'tournesol', 'mars à octobre'), ('Colza', 'colza',
     {% endfor %}
   </nav>
   <p>
-    Verdict provisoire V2 : le critère le plus défavorable entre chaleur (GDD
-    avec marge de 10 %), stress thermique et gel détermine le verdict. Le gel
-    seul peut rendre une culture menacée, mais pas non viable. Le bilan hydrique
-    n'entre pas dans le verdict.
+    Règle provisoire de viabilité : le critère le plus défavorable entre chaleur
+    (GDD avec marge de 10 %), stress thermique et gel détermine le verdict. Le
+    gel seul peut rendre une culture menacée, mais pas non viable. Le bilan
+    hydrique n'entre pas dans le verdict.
   </p>
   <p>
     Les zones colorées des courbes concernent uniquement le stress thermique.
     Les annotations des jours ignorés signalent certains cas ; le détail complet
     figure dans les tableaux.
   </p>
+
+  <p class="small text-muted">
+    Sur téléphone, sélectionnez une image pour l'afficher en taille originale ou
+    ouvrez le tableau « Voir les données » pour consulter les valeurs
+    détaillées.
+  </p>
+
   {% for nom, slug, saison in cultures %}
   <section
     id="culture-{{ slug }}"
@@ -110,15 +117,15 @@ octobre'), ('Tournesol', 'tournesol', 'mars à octobre'), ('Colza', 'colza',
     <a
       href="{{ url_for('static', filename='img/data/donnees_j42.json') }}"
       download
-      >Télécharger les données DATA (JSON)</a
-    >
+      >Télécharger les données climatiques (JSON)
+    </a>
   </p>
   <p class="small text-muted">
     Source :
     <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer"
       >Open-Meteo</a
     >
-    (CC BY 4.0). Calculs et visuels : pôle DATA, Climat &amp; Cultures.
+    (CC BY 4.0). Calculs et visualisations : équipe Climat & Cultures.
   </p>
   <a href="{{ url_for('main.home') }}" class="btn btn-outline-secondary"
     ><i class="bi bi-arrow-left" aria-hidden="true"></i> Retour à l'accueil</a
