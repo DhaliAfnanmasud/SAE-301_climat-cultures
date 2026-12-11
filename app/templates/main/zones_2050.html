@@ -1,0 +1,89 @@
+{% extends 'base.html' %} {% block title %}Zones 2050 | Climat &amp; Cultures{%
+endblock %} {% block content %}
+<div class="container py-5">
+  <h1>Évolution des zones de culture d'ici 2050</h1>
+
+  <p>
+    Découvrez comment la viabilité des cultures pourrait évoluer dans les 16
+    communes étudiées entre la période de référence (2015–2025) et l'horizon
+    2050 (2040–2050).
+  </p>
+
+  <div class="alert alert-info">
+    <i class="bi bi-info-circle-fill" aria-hidden="true"></i>
+    Ces résultats sont des projections climatiques et non des prédictions. Ils
+    tiennent compte des écarts entre les modèles climatiques.
+  </div>
+
+  {% if donnees %} {% if donnees.meta.exemple_fictif %}
+  <div class="alert alert-warning">
+    <i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>
+    Données fictives utilisées uniquement pour les tests.
+  </div>
+  {% endif %}
+
+  <p>
+    {{ donnees.decalages | length }} comparaisons commune/culture disponibles.
+  </p>
+
+  {% if donnees.meta.verdict_provisoire %}
+  <p class="text-muted">La règle de verdict est provisoire.</p>
+  {% endif %} {% if cultures %}
+  <section class="my-4" aria-labelledby="titre-selection-culture">
+    <h2 id="titre-selection-culture">Choisir une culture</h2>
+
+    <label for="selecteur-culture" class="form-label"> Culture étudiée </label>
+
+    <select id="selecteur-culture" class="form-select mb-4">
+      {% for culture in cultures %}
+      <option value="{{ culture }}">{{ culture }}</option>
+      {% endfor %}
+    </select>
+
+    <h2 class="h4">Évolution de la viabilité</h2>
+
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-5 g-3 mb-4">
+      {% for cle, categorie in categories.items() %}
+      <div class="col">
+        <div class="card h-100">
+          <div class="card-body">
+            <i
+              class="bi {{ categorie.icone }}
+                        text-{{ categorie.couleur }} fs-3"
+              aria-hidden="true"
+            ></i>
+
+            <h3 class="h6 mt-2">{{ categorie.libelle }}</h3>
+
+            <p class="fs-2 fw-bold mb-0" id="compteur-{{ cle }}">—</p>
+
+            <p class="text-muted mb-0">Communes</p>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <p id="annonce-zones-2050" role="status"></p>
+  </section>
+
+  <script id="donnees-zones-2050" type="application/json">
+    {{ cultures | tojson }}
+  </script>
+
+  <script
+    src="{{ url_for('static', filename='js/zones-2050.js') }}"
+    defer
+  ></script>
+  {% endif %} {% else %}
+
+  <p>Les données de comparaison ne sont pas encore disponibles.</p>
+
+  {% endif %}
+
+  <a href="{{ url_for('main.carte') }}" class="btn btn-outline-secondary">
+    <i class="bi bi-arrow-left" aria-hidden="true"></i>
+    Retour à la carte des cultures
+  </a>
+</div>
+{% endblock %}
