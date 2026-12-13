@@ -142,7 +142,7 @@ class TestVersionEtEcriture(unittest.TestCase):
 
     def test_le_resultat_contient_la_version_et_la_completude(self):
         r = calculer_indicateurs(payload(TROIS_JOURS + [jour("2030-05-04", None, None, None)]))
-        self.assertEqual(r["version_calcul"], "j4.3-verdict-gel")
+        self.assertEqual(r["version_calcul"], "j4.5-seuils-calibres")
         self.assertEqual(r["nb_annees"], 1)
         self.assertEqual(r["nb_jours_ignores"], 1)
         self.assertTrue(r["serie_incomplete"])        # 3 jours seulement : aucune annee complete
@@ -179,7 +179,7 @@ class TestVersionEtEcriture(unittest.TestCase):
         sql, params = conn.curseur.appels[0]
         self.assertIn("version_calcul", sql)
         self.assertEqual(sql.count("%s"), len(params))      # autant de valeurs que de colonnes
-        self.assertEqual(params[11], "j4.3-verdict-gel")
+        self.assertEqual(params[11], "j4.5-seuils-calibres")
         self.assertEqual(params[12], 1)                      # serie_incomplete (0/1)
         self.assertTrue(conn.valide)
 

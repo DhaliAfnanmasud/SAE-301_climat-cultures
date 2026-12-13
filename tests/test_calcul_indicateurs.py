@@ -111,7 +111,7 @@ def test_canicule_document():
     for j in p["series"][:40]:
         j["t_max"] = 38.0
     r = calculer_indicateurs(p, cultures=CULTURES_ANNEE)
-    assert (r["jours_gel"], r["gdd"], r["jours_stress_thermique"], r["verdict"]) == (20, 3561.6, 51, "non_viable"), r
+    assert (r["jours_gel"], r["gdd"], r["jours_stress_thermique"], r["verdict"]) == (20, 3561.6, 51, "menacee"), r
 
 
 def test_canicule_estivale():
@@ -266,8 +266,8 @@ def _serie_verdict(n_stress, n_jours=100, t_min=20, t_max_normal=30):
 
 
 def test_seuils_du_verdict_stress():
-    """Maïs, GDD annuel 1900 (> 1600) : viable <= 15 j, menacée <= 30 j, non viable au-delà."""
-    for n, attendu in ((15, "viable"), (16, "menacee"), (30, "menacee"), (31, "non_viable")):
+    """Maïs, GDD annuel 1900 (> 1600) : viable <= 18 j, menacée au-delà, jamais non viable par le stress."""
+    for n, attendu in ((18, "viable"), (19, "menacee"), (30, "menacee"), (31, "menacee")):
         r = calculer_indicateurs(_payload(_serie_verdict(n)))
         assert r["jours_stress_thermique"] == n and r["verdict"] == attendu, (n, r)
 

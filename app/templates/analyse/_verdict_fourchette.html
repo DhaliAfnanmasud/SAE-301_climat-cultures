@@ -12,10 +12,6 @@ classes = { "viable": "success", "menacee": "warning", "non_viable": "danger" }
     Verdict établi à partir d'un seul modèle climatique. La comparaison entre
     modèles est impossible.
   </p>
-
-  <div class="small">
-    Règle de verdict provisoire, en cours de validation par l'équipe.
-  </div>
 </div>
 
 {% elif verdict.modeles_concordants %}
@@ -28,10 +24,6 @@ classes = { "viable": "success", "menacee": "warning", "non_viable": "danger" }
     Les {{ fourchette.nb_modeles }} modèles disponibles concordent sur ce
     verdict.
   </p>
-
-  <div class="small">
-    Règle de verdict provisoire, en cours de validation par l'équipe.
-  </div>
 </div>
 
 {% else %}
@@ -56,10 +48,6 @@ classes = { "viable": "success", "menacee": "warning", "non_viable": "danger" }
     La viabilité de la culture dépend du modèle climatique utilisé. Les
     résultats doivent donc être interprétés avec prudence.
   </p>
-
-  <div class="small">
-    Règle de verdict provisoire, en cours de validation par l'équipe.
-  </div>
 </div>
 
 {% endif %}
