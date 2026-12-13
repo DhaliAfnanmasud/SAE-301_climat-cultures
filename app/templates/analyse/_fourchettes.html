@@ -43,8 +43,7 @@ utilisés pour l'accessibilité des cartes #} {% set identifiants = { "jours_gel
         {% if valeur.nb_modeles >= 2 %} {# Fourchette disponible sur au moins
         deux modèles #}
         <div class="fs-4 fw-bold">
-          {{ ('%.1f' % valeur.min)|replace('.', ',') }} à {{ ('%.1f' %
-          valeur.max)|replace('.', ',') }}
+          {{ valeur.min|nombre_fr }} à {{ valeur.max|nombre_fr }}
         </div>
 
         <div class="text-muted small">{{ unite }}</div>
@@ -54,7 +53,7 @@ utilisés pour l'accessibilité des cartes #} {% set identifiants = { "jours_gel
           <canvas
             class="graphique-fourchette"
             role="img"
-            aria-label="{{ titre }} : entre {{ ('%.1f' % valeur.min)|replace('.', ',') }} et {{ ('%.1f' % valeur.max)|replace('.', ',') }} {{ unite }}, selon {{ valeur.nb_modeles }} modèles. {% if valeur.repere is not none %}Repère MRI : {{ ('%.1f' % valeur.repere)|replace('.', ',') }} {{ unite }}.{% else %}Repère MRI indisponible.{% endif %}"
+            aria-label="{{ titre }} : entre {{ valeur.min|nombre_fr }} et {{ valeur.max|nombre_fr }} {{ unite }}, selon {{ valeur.nb_modeles }} modèles. {% if valeur.repere is not none %}Repère MRI : {{ valeur.repere|nombre_fr }} {{ unite }}.{% else %}Repère MRI indisponible.{% endif %}"
             data-min="{{ valeur.min|float }}"
             data-max="{{ valeur.max|float }}"
             data-repere="{{ valeur.repere|float if valeur.repere is not none else '' }}"
@@ -66,7 +65,7 @@ utilisés pour l'accessibilité des cartes #} {% set identifiants = { "jours_gel
         {% if valeur.repere is not none %}
         <p class="small mt-3 mb-1">
           Repère MRI :
-          <strong> {{ ('%.1f' % valeur.repere)|replace('.', ',') }} </strong>
+          <strong> {{ valeur.repere|nombre_fr }} </strong>
         </p>
         {% else %}
         <p class="text-muted small mt-3 mb-1">Valeur repère indisponible.</p>
@@ -92,7 +91,7 @@ utilisés pour l'accessibilité des cartes #} {% set identifiants = { "jours_gel
         {% elif valeur.nb_modeles == 1 %} {# Une seule valeur : impossible de
         comparer #}
         <div class="fs-4 fw-bold">
-          {{ ('%.1f' % valeur.min)|replace('.', ',') }}
+          {{ valeur.min|nombre_fr }}
         </div>
 
         <div class="text-muted small">{{ unite }}</div>

@@ -12,6 +12,10 @@ def create_app(config_class=DevConfig):
     csrf.init_app(app)
     login_manager.init_app(app)
 
+    @app.template_filter("nombre_fr")
+    def nombre_fr(valeur):
+        return f"{float(valeur):,.1f}".replace(",", "\u202f").replace(".", ",")
+
     # Enregistrements des blueprints
     from app.blueprints.main import main_bp
     app.register_blueprint(main_bp)

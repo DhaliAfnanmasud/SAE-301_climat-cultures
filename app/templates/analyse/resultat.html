@@ -126,7 +126,7 @@
           {% endif %} {% else %}
 
           <div class="fs-3 fw-bold">
-            {{ ('%.1f' % indicateurs[cle])|replace('.', ',') }}
+            {{ indicateurs[cle]|nombre_fr }}
           </div>
 
           <div class="text-muted small">{{ unite }}</div>
