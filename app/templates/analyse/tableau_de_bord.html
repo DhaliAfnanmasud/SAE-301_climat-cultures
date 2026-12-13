@@ -43,7 +43,7 @@ Cultures{% endblock %} {% block content %}
 
         {% for temps in horizons %}
         <option value="{{ temps.id_temps }}">
-          {{ temps.horizon }} ({{ temps.annee_debut }}–{{ temps.annee_fin }})
+          {{ temps.libelle }}
         </option>
         {% endfor %}
       </select>

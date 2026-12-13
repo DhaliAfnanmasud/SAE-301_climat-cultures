@@ -12,3 +12,8 @@ class DimTemps(db.Model):
 
     def __repr__(self):
         return f"<DimTemps {self.horizon}>"
+
+    @property
+    def libelle(self):
+        nom = "Référence" if self.horizon == "reference" else self.horizon
+        return f"{nom} ({self.annee_debut}–{self.annee_fin})"

@@ -90,3 +90,7 @@ def test_lire_culture_sans_saison(base_de_test):
 
     assert culture["mois_debut"] is None
     assert culture["mois_fin"] is None
+
+def test_libelle_horizon_reference_lisible():
+    temps = DimTemps(horizon="reference", annee_debut=2015, annee_fin=2025)
+    assert temps.libelle == "Référence (2015–2025)"

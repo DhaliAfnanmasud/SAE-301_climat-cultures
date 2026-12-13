@@ -65,7 +65,7 @@ def lire_horizon(id_temps):
         return None
     return {
         "id_temps": temps.id_temps,
-        "libelle": f"{temps.horizon} ({temps.annee_debut}–{temps.annee_fin})",
+        "libelle": temps.libelle,
         "date_debut": f"{temps.annee_debut}-01-01",
         "date_fin": f"{temps.annee_fin}-12-31",
     }
