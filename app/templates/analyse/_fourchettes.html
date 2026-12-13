@@ -11,6 +11,13 @@ utilisés pour l'accessibilité des cartes #} {% set identifiants = { "jours_gel
   Comparaison de {{ fourchette.nb_modeles }} modèle{{ 's' if
   fourchette.nb_modeles > 1 }} climatique{{ 's' if fourchette.nb_modeles > 1 }}.
 </p>
+{% if fourchette.repere_present %}
+<p class="text-muted small">
+  Repère MRI : modèle climatique japonais, utilisé comme référence car c'est le
+  plus complet. Les autres modèles servent à montrer l'écart possible autour de
+  cette valeur.
+</p>
+{% endif %}
 
 {% if modeles_en_echec|default([]) %}
 <div class="alert alert-warning" role="status">
