@@ -112,6 +112,7 @@ def test_resultat_affiche_le_choix_le_graphique_et_les_indicateurs():
     assert "2,5" in page and "3\u202f300,0" in page and "-150,3" in page
     assert "Verdict : Viable" in page and "alert-success" in page
     assert "bientôt disponible" not in page
+    assert "Nouvelle analyse" in page and 'href="/analyse/"' in page
 
 
 def test_bilan_hydrique_absent_affiche_non_disponible():

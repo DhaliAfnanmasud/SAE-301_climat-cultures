@@ -229,10 +229,17 @@
 
   {% endif %}
 
-  <a href="{{ url_for('main.home') }}" class="btn btn-outline-secondary">
-    <i class="bi bi-arrow-left" aria-hidden="true"></i>
-    Retour à l'accueil
-  </a>
+  <div class="d-flex flex-wrap gap-2 mt-4">
+    <a href="{{ url_for('analyse.tableau_de_bord') }}" class="btn btn-climat">
+      <i class="bi bi-search" aria-hidden="true"></i>
+      Nouvelle analyse
+    </a>
+
+    <a href="{{ url_for('main.home') }}" class="btn btn-outline-secondary">
+      <i class="bi bi-arrow-left" aria-hidden="true"></i>
+      Retour à l'accueil
+    </a>
+  </div>
 
   {% endif %}
 </div>
