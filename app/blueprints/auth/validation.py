@@ -38,8 +38,7 @@ def valider_inscription(email, mot_de_passe, consentement):
 
     if not consentement:
         erreurs.append(
-            "Vous devez accepter les conditions d'utilisation et la politique "
-            "de confidentialité pour créer un compte."
+            "Vous devez accepter la politique de confidentialité pour créer un compte."
         )
 
     return erreurs

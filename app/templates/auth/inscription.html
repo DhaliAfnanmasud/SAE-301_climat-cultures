@@ -10,7 +10,7 @@ endblock %} {% block content %}
       <p class="text-uppercase small mb-2">Une communauté engagée</p>
       <p class="display-6 mb-3">Cultivons ensemble un avenir plus vivant.</p>
       <p class="mb-0">
-        Créez votre compte pour retrouver vos analyses et agir à votre échelle.
+        Créez votre compte gratuit. Vos analyses restent anonymes : elles ne sont pas liées à votre compte.
       </p>
     </div>
 
@@ -75,9 +75,8 @@ endblock %} {% block content %}
             required
           />
           <label class="form-check-label" for="consentement">
-            J'accepte les conditions d'utilisation et la
-            <a href="{{ url_for('main.rgpd') }}">politique de confidentialité</a
-            >.
+            J'ai lu la <a href="{{ url_for('main.rgpd') }}">politique de confidentialité</a>
+            et j'accepte que mes données soient traitées comme elle le décrit.
           </label>
         </div>
 

@@ -70,7 +70,7 @@ def test_inscription_valide_cree_un_compte_au_mot_de_passe_hache(client):
     [
         ({"email": "pas-un-email", "mot_de_passe": MOT_DE_PASSE, "consentement": "on"}, "pas valide"),
         ({"email": EMAIL, "mot_de_passe": "court", "consentement": "on"}, "au moins 8 caractères"),
-        ({"email": EMAIL, "mot_de_passe": MOT_DE_PASSE}, "accepter les conditions"),
+        ({"email": EMAIL, "mot_de_passe": MOT_DE_PASSE}, "accepter la politique de confidentialité"),
     ],
 )
 def test_inscription_invalide_refusee_avec_message(client, donnees, message):
