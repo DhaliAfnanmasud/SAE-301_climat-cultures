@@ -36,6 +36,15 @@
         Analyser une commune
     </a>
 
+    <h2 class="h4 mt-5">Mes données</h2>
+        <p>
+            Vous pouvez télécharger, dans un fichier JSON, toutes les données que
+            l'application garde sur votre compte.
+        </p>
+        <a href="{{ url_for('auth.exporter_mes_donnees') }}" class="btn btn-outline-secondary" download>
+            Télécharger mes données
+        </a>
+
     <hr class="my-5">
     <section aria-labelledby="titre-suppression">
         <h2 class="h4" id="titre-suppression">Supprimer mon compte</h2>

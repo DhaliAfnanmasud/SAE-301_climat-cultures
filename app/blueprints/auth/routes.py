@@ -1,12 +1,16 @@
-from flask import current_app, flash, redirect, render_template, request, session, url_for
+# Import des modules nécessaires -----------------------------------------------------------------------------
+import json
+from flask import current_app, flash, redirect, render_template, request, session, url_for, Response
 from flask_login import current_user, login_required, login_user, logout_user
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from werkzeug.security import check_password_hash, generate_password_hash
 
+# Import des routes et des blueprints -----------------------------------------------------------------------------
 from app.blueprints.auth import auth_bp
 from app.blueprints.auth.validation import est_destination_sure, valider_inscription
 from app.extensions import db
 from app.models import Utilisateur
+from app.services.export_donnees import exporter_donnees
 
 # Même message d'ereur pour un e-mail inconnu ou un mauvais mot de passe. On ne révèle pas quelles adresses ont un compte.
 MESSAGE_CONNEXION_ECHEC = "E-mail ou mot de passe incorrect."
@@ -151,3 +155,21 @@ def supprimer_compte():
                 return redirect(url_for("main.home"))
 
     return render_template("auth/supprimer_compte.html")
+
+
+@auth_bp.route("/exporter-mes-donnees")
+@login_required
+def exporter_mes_donnees():
+    """Droit d'accès : télécharge au format JSON les données gardées sur le compte connecté."""
+    utilisateur = db.session.get(Utilisateur, current_user.id_utilisateur)
+    if utilisateur is None:
+        logout_user()
+        session.clear()
+        return redirect(url_for("main.home"))
+
+    contenu = json.dumps(exporter_donnees(utilisateur), ensure_ascii=False, indent=2)
+    reponse = Response(contenu, mimetype="application/json")
+    reponse.headers["Content-Disposition"] = 'attachment; filename="mes-donnees-climat-cultures.json"'
+    reponse.headers["Cache-Control"] = "no-store"  # les données personnelles ne sont jamais gardées dans un cache
+    reponse.headers["X-Content-Type-Options"] = "nosniff"
+    return reponse
