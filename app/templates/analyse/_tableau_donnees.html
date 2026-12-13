@@ -22,11 +22,10 @@
   <summary class="btn btn-outline-secondary">Voir les données des graphiques sous forme de tableaux</summary>
 
   {% if par_modele %}
-  <div class="table-responsive mt-3" role="region" tabindex="0" aria-labelledby="{{ identifiant }}-leg-modeles">
+  <p id="{{ identifiant }}-leg-modeles" class="text-muted mt-3 mb-1">Valeurs par modèle climatique{% if libelle_horizon %}, horizon {{ libelle_horizon }}{% endif %}</p>
+  <div class="table-responsive" role="region" tabindex="0" aria-labelledby="{{ identifiant }}-leg-modeles">
     <table class="table table-sm align-middle">
-      <caption id="{{ identifiant }}-leg-modeles" class="text-muted caption-top">
-        Valeurs par modèle climatique{% if libelle_horizon %}, horizon {{ libelle_horizon }}{% endif %}
-      </caption>
+      <caption class="visually-hidden">Valeurs par modèle climatique{% if libelle_horizon %}, horizon {{ libelle_horizon }}{% endif %}</caption>
       <thead>
         <tr>
           <th scope="col">Modèle</th>
@@ -52,11 +51,10 @@
   {% endif %}
 
   {% if par_horizon %}
-  <div class="table-responsive mt-3" role="region" tabindex="0" aria-labelledby="{{ identifiant }}-leg-horizons">
+  <p id="{{ identifiant }}-leg-horizons" class="text-muted mt-3 mb-1">Évolution selon l'horizon : minimum, repère MRI et maximum entre les modèles</p>
+  <div class="table-responsive" role="region" tabindex="0" aria-labelledby="{{ identifiant }}-leg-horizons">
     <table class="table table-sm align-middle">
-      <caption id="{{ identifiant }}-leg-horizons" class="text-muted caption-top">
-        Évolution selon l'horizon : minimum, repère MRI et maximum entre les modèles
-      </caption>
+      <caption class="visually-hidden">Évolution selon l'horizon : minimum, repère MRI et maximum entre les modèles</caption>
       <thead>
         <tr>
           <th scope="col">Horizon et valeur</th>
