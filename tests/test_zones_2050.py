@@ -63,6 +63,8 @@ def test_route_et_donnees_accessibles(app):
     assert "La règle de verdict est provisoire" in page
     assert 'id="interface-zones-2050" hidden' in page
     assert 'id="marqueurs-zones-2050"' in page
+    assert 'class="defilement-carte-zones" tabindex="0" role="region"' in page
+    assert 'aria-describedby="aide-carte-zones"' in page
     assert 'id="selecteur-commune-zones"' in page
     assert 'id="selecteur-culture"' in page
     assert 'role="status"' in page

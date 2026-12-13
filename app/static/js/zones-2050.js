@@ -23,6 +23,19 @@
     CMCC_CM2_VHR4: "CMCC"
   };
 
+  // Placement des noms pour les 16 communes étudiées.
+  const positionsEtiquettes = {
+    "Clermont-Ferrand": "gauche",
+    Lille: "haut",
+    Montpellier: "bas",
+    Nancy: "haut",
+    "Orléans": "bas",
+    Paris: "gauche",
+    Reims: "haut",
+    Strasbourg: "bas",
+    Toulouse: "gauche"
+  };
+
   function categorieDe(ligne) {
     return Object.hasOwn(categories, ligne.evolution_globale)
       ? ligne.evolution_globale : "donnees_insuffisantes";
@@ -108,6 +121,11 @@
       bouton.style.top = `${p.y}%`;
       bouton.dataset.index = String(index);
       bouton.textContent = categorie.symbole;
+      const etiquette = document.createElement("span");
+      etiquette.className = `etiquette-zone ${positionsEtiquettes[ligne.commune] || "droite"}`;
+      etiquette.textContent = ligne.commune;
+      etiquette.setAttribute("aria-hidden", "true");
+      bouton.append(etiquette);
       bouton.title = `${ligne.commune} : ${categorie.libelle}`;
       bouton.setAttribute("aria-label", bouton.title);
       bouton.setAttribute("aria-pressed", "false");

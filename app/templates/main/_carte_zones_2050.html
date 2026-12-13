@@ -16,11 +16,19 @@
 
   <div class="row g-4 align-items-start">
     <div class="col-lg-7">
-      <div id="carte-zones-2050" class="carte-zones" role="group"
-           aria-label="Carte interactive des communes étudiées">
-        <img src="{{ url_for('static', filename='img/data/france-zones-2050.svg') }}"
-             alt="" width="600" height="610">
-        <div id="marqueurs-zones-2050"></div>
+      <p id="aide-carte-zones" class="small text-muted mb-2">
+        Sur petit écran, faites défiler la carte horizontalement pour voir
+        toutes les communes. Vous pouvez aussi utiliser le sélecteur de commune.
+      </p>
+      <div class="defilement-carte-zones" tabindex="0" role="region"
+           aria-label="Zone de défilement de la carte"
+           aria-describedby="aide-carte-zones">
+        <div id="carte-zones-2050" class="carte-zones" role="group"
+             aria-label="Carte interactive des communes étudiées">
+          <img src="{{ url_for('static', filename='img/data/france-zones-2050.svg') }}"
+               alt="" width="600" height="610">
+          <div id="marqueurs-zones-2050"></div>
+        </div>
       </div>
       <p class="small text-muted mt-2">
         Contour simplifié de la France métropolitaine.

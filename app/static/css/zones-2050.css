@@ -1,8 +1,18 @@
 /* Carte locale du J4.3 : les formes complètent les couleurs. */
+/* Le fond et les marqueurs gardent la même échelle, même sur téléphone. */
+.defilement-carte-zones {
+  width: 100%;
+  max-width: 600px;
+  overflow-x: auto;
+  margin-inline: auto;
+}
+.defilement-carte-zones:focus-visible {
+  outline: 2px solid #213d2d;
+  outline-offset: 2px;
+}
 .carte-zones {
   position: relative;
-  max-width: 600px;
-  margin-inline: auto;
+  width: 600px;
 }
 .carte-zones > img {
   display: block;
@@ -14,8 +24,8 @@
   transform: translate(-50%, -50%);
   display: grid;
   place-items: center;
-  width: 28px;
-  height: 28px;
+  width: 32px;
+  height: 32px;
   border: 1px solid #52645b;
   border-radius: 50%;
   background: #fff;
@@ -36,3 +46,37 @@
 .zone-degradation { color: #c62828; }
 .zone-divergence { color: #805900; }
 .zone-donnees_insuffisantes { color: #495057; }
+
+/* Noms décalés autour des points, sans déplacer les positions géographiques. */
+.etiquette-zone {
+  position: absolute;
+  left: calc(100% + 4px);
+  top: 50%;
+  transform: translateY(-50%);
+  white-space: nowrap;
+  color: #213d2d;
+  background: #fff;
+  padding: 2px 4px;
+  border-radius: 3px;
+  font-size: 12px;
+  line-height: 1.2;
+  font-weight: 600;
+  pointer-events: none;
+}
+.etiquette-zone.gauche {
+  left: auto;
+  right: calc(100% + 4px);
+}
+.etiquette-zone.haut,
+.etiquette-zone.bas {
+  left: 50%;
+  right: auto;
+  transform: translateX(-50%);
+}
+.etiquette-zone.haut {
+  top: auto;
+  bottom: calc(100% + 4px);
+}
+.etiquette-zone.bas {
+  top: calc(100% + 4px);
+}
