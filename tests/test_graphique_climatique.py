@@ -6,6 +6,7 @@ from pathlib import Path
 from flask import render_template
 from jinja2 import Environment, FileSystemLoader, StrictUndefined
 from app import create_app
+from app.filtres import nombre_fr
 
 RACINE = Path(__file__).resolve().parents[1]
 
@@ -21,6 +22,7 @@ DONNEES = {"labels": ["2040-01", "2040-02", "2040-03"], "t_min": [1.0, None, 3.2
 
 def _tableau(donnees):
     env = Environment(loader=FileSystemLoader(RACINE / "app" / "templates"), undefined=StrictUndefined, autoescape=True)
+    env.filters["nombre_fr"] = nombre_fr
     return env.from_string("{% from 'analyse/_tableau_climat.html' import tableau_climat %}{{ tableau_climat(d) }}").render(d=donnees)
 
 

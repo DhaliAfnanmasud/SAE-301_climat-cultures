@@ -5,6 +5,7 @@ import pytest
 from jinja2 import Environment, FileSystemLoader, StrictUndefined
 
 from app.services.calcul_indicateurs import calculer_fourchette
+from app.filtres import nombre_fr
 
 
 # Valeurs de reference DATA : Toulouse, mais grain, 2050.
@@ -44,6 +45,7 @@ def afficher_fourchettes(resultats, modeles_en_echec=None):
         undefined=StrictUndefined,
         autoescape=True
     )
+    environnement.filters["nombre_fr"] = nombre_fr
 
     template = environnement.get_template(
         "analyse/_fourchettes.html"
@@ -59,8 +61,8 @@ def test_affichage_deux_modeles():
     html = afficher_fourchettes([MRI, CMCC])
 
     assert "Comparaison de 2" in html
-    assert "2854,7" in html
-    assert "2958,8" in html
+    assert "2\u202f854,7" in html
+    assert "2\u202f958,8" in html
     assert "14,7" in html
     assert "20,7" in html
     assert "-419,2" in html
@@ -128,6 +130,7 @@ def afficher_verdict(resultats):
         undefined=StrictUndefined,
         autoescape=True
     )
+    environnement.filters["nombre_fr"] = nombre_fr
 
     template = environnement.get_template(
         "analyse/_verdict_fourchette.html"

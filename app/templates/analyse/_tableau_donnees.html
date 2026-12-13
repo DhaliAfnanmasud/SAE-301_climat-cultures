@@ -7,7 +7,7 @@
 #}
 
 {% macro nombre(valeur) -%}
-{%- if valeur is none -%}n.d.{%- else -%}{{ ('%.1f' % valeur|float)|replace('.', ',') }}{%- endif -%}
+{%- if valeur is none -%}n.d.{%- else -%}{{ valeur|nombre_fr }}{%- endif -%}
 {%- endmacro %}
 
 {% macro tableau_donnees(par_modele, par_horizon, libelle_horizon="", identifiant="donnees") %}

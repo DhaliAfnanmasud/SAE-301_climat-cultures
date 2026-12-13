@@ -118,5 +118,5 @@ def test_fourchettes_independantes_des_modeles_comparables(app, tmp_path):
     ligne["indicateurs"]["reference"]["gdd"]["nb_modeles"] = 2
     app.config["ZONES_2050_FICHIER"] = ecrire(tmp_path, donnees)
     page = app.test_client().get("/zones-2050").get_data(as_text=True)
-    assert "2300,0 à 2400,0 (2 modèles)" in page
-    assert "2600,0 (1 modèle)" in page
+    assert "2\u202f300,0 à 2\u202f400,0 (2 modèles)" in page
+    assert "2\u202f600,0 (1 modèle)" in page

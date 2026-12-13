@@ -10,14 +10,15 @@ from pathlib import Path
 
 import pytest
 from jinja2 import Environment, FileSystemLoader, StrictUndefined
+from app.filtres import nombre_fr
 
 RACINE = Path(__file__).resolve().parents[1]
 CLES = ["jours_gel", "gdd", "jours_stress_thermique", "bilan_hydrique_mm"]
 
-
 def _env():
-    return Environment(loader=FileSystemLoader(RACINE / "app" / "templates"), undefined=StrictUndefined, autoescape=True)
-
+    env = Environment(loader=FileSystemLoader(RACINE / "app" / "templates"), undefined=StrictUndefined, autoescape=True)
+    env.filters["nombre_fr"] = nombre_fr
+    return env
 
 def _fourchette(valeurs=(1.0, 2.5, 4.0), nb=2):
     return {

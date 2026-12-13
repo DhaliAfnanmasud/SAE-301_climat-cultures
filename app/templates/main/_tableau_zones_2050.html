@@ -1,7 +1,7 @@
 {% set verdicts = {'viable': 'Viable', 'menacee': 'Menacée', 'non_viable': 'Non viable'} %}
 {% set indicateurs = {'jours_gel': 'Jours de gel (jours/an)', 'gdd': 'Degrés-jours (°C·jour/an)', 'jours_stress_thermique': 'Stress thermique (jours/an)', 'bilan_hydrique_mm': 'Bilan hydrique (mm/an)'} %}
 {% macro nombre(valeur) -%}
-  {{ ('%.1f' | format(valeur)) | replace('.', ',') }}
+  {{ valeur|nombre_fr }}
 {%- endmacro %}
 {% macro fourchette(f) %}
   {% if not f or f.nb_modeles == 0 or f.min is none or f.max is none %}

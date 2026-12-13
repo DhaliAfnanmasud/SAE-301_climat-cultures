@@ -109,7 +109,7 @@ def test_resultat_affiche_le_choix_le_graphique_et_les_indicateurs():
     assert "2050 (2040–2050)" in page
     assert "graphique-climat" in page
     # Indicateurs avec virgule décimale française, et verdict
-    assert "2,5" in page and "3300,0" in page and "-150,3" in page
+    assert "2,5" in page and "3\u202f300,0" in page and "-150,3" in page
     assert "Verdict : Viable" in page and "alert-success" in page
     assert "bientôt disponible" not in page
 
@@ -491,7 +491,7 @@ def test_resultat_existant_evite_api_et_calcul():
 
     assert "Résultats récupérés depuis la base de données" in page
     assert "Verdict : Viable" in page
-    assert "1800,0" in page
+    assert "1\u202f800,0" in page
 
     mock_lecture.assert_called_once()
     mock_payload.assert_not_called()

@@ -11,6 +11,7 @@ import pytest
 from jinja2 import Environment, FileSystemLoader, StrictUndefined
 
 from app.services.calcul_indicateurs import calculer_fourchette
+from app.filtres import nombre_fr
 
 RACINE = Path(__file__).resolve().parents[1]
 CLES = ["jours_gel", "gdd", "jours_stress_thermique", "bilan_hydrique_mm"]
@@ -45,8 +46,8 @@ def _rendre(par_horizon, defaut=None):
                "<canvas id=\"graphique-evolution-incertitude\" role=\"img\" aria-label=\"{{ aria_label }}\"></canvas>"
                "{% endcall %}")
     env = Environment(loader=FileSystemLoader(RACINE / "app" / "templates"), undefined=StrictUndefined, autoescape=True)
-    return env.from_string(gabarit).render(pm=_par_modele(), ph=par_horizon)
-
+    env.filters["nombre_fr"] = nombre_fr
+    return env.from_string(gabarit).render(pm=_par_modele(), ph=par_horizon) 
 
 def _texte(html):
     return " ".join(re.sub(r"<[^>]+>", " ", html).replace("&#39;", "'").replace("&amp;", "&").split())
@@ -117,8 +118,7 @@ def test_phrase_de_fourchette_avec_repere_et_unite():
 
 def test_phrase_pour_chaque_indicateur_avec_son_unite():
     t = _texte(_rendre(_deux()))
-    assert "entre 2 854,7 et 2 958,8" not in t  # pas de séparateur de milliers : même format que les cartes
-    assert "entre 2854,7 et 2958,8 °C·jour par an" in t
+    assert "entre 2 854,7 et 2 958,8 °C·jour par an" in t
     assert "entre -419,2 et -351,0 mm par an" in t
 
 

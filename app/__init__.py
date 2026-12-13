@@ -2,6 +2,7 @@ from flask import Flask, render_template
 from app.config import DevConfig
 from app.extensions import db, csrf, login_manager
 from flask_wtf.csrf import CSRFError
+from app.filtres import nombre_fr
 
 def create_app(config_class=DevConfig):
     app = Flask(__name__)
@@ -12,10 +13,8 @@ def create_app(config_class=DevConfig):
     csrf.init_app(app)
     login_manager.init_app(app)
 
-    @app.template_filter("nombre_fr")
-    def nombre_fr(valeur):
-        return f"{float(valeur):,.1f}".replace(",", "\u202f").replace(".", ",")
-
+    app.add_template_filter(nombre_fr)
+    
     # Enregistrements des blueprints
     from app.blueprints.main import main_bp
     app.register_blueprint(main_bp)
