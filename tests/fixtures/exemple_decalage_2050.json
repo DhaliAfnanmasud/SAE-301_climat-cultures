@@ -2,8 +2,8 @@
   "meta": {
     "exemple_fictif": true,
     "genere_le": "exemple",
-    "version_calcul": "j4.3-verdict-gel",
-    "verdict_provisoire": true,
+    "version_calcul": "j4.5-seuils-calibres",
+    "verdict_provisoire": false,
     "modele_repere": "MRI_AGCM3_2_S",
     "valeurs_verdict": [
       "viable",

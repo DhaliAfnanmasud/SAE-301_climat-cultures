@@ -32,6 +32,8 @@ endblock %} {% block head %}
 
   {% if donnees.meta.verdict_provisoire %}
   <p class="text-muted">La règle de verdict est provisoire.</p>
+  {% else %}
+  <p class="text-muted">Les verdicts utilisent les seuils de viabilité propres à chaque culture.</p>
   {% endif %} {% if cultures %}
   <div id="interface-zones-2050" hidden>
   <section class="my-4" aria-labelledby="titre-selection-culture">

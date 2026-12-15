@@ -1,9 +1,9 @@
 {
   "meta": {
     "exemple_fictif": false,
-    "genere_le": "2026-12-11 15:35",
-    "version_calcul": "j4.3-verdict-gel",
-    "verdict_provisoire": true,
+    "genere_le": "2026-12-13 19:19",
+    "version_calcul": "j4.5-seuils-calibres",
+    "verdict_provisoire": false,
     "modele_repere": "MRI_AGCM3_2_S",
     "valeurs_verdict": [
       "viable",
@@ -23,7 +23,7 @@
       "donnees_insuffisantes"
     ],
     "regle_evolution_globale": "2 modeles avec la meme evolution = cette evolution ; evolutions differentes = divergence ; ligne manquante ou serie incomplete = donnees_insuffisantes",
-    "note": "Projections climatiques Open-Meteo (pas des previsions). Regle de verdict v2 (chaleur, stress thermique, gel), pas encore validee par l'equipe.",
+    "note": "Projections climatiques Open-Meteo (pas des previsions). Regle de verdict finale validee par l'equipe (chaleur, stress thermique, gel ; seuils calibres par culture).",
     "nb_decalages": 64
   },
   "decalages": [
@@ -35,14 +35,14 @@
       "modeles": [
         {
           "modele": "MRI_AGCM3_2_S",
-          "verdict_reference": "non_viable",
-          "verdict_2050": "non_viable",
+          "verdict_reference": "menacee",
+          "verdict_2050": "menacee",
           "evolution": "stable"
         },
         {
           "modele": "CMCC_CM2_VHR4",
-          "verdict_reference": "non_viable",
-          "verdict_2050": "non_viable",
+          "verdict_reference": "menacee",
+          "verdict_2050": "menacee",
           "evolution": "stable"
         }
       ],
@@ -118,8 +118,8 @@
         {
           "modele": "CMCC_CM2_VHR4",
           "verdict_reference": "menacee",
-          "verdict_2050": "non_viable",
-          "evolution": "se_degrade"
+          "verdict_2050": "menacee",
+          "evolution": "stable"
         }
       ],
       "indicateurs": {
@@ -176,8 +176,8 @@
           }
         }
       },
-      "accord_modeles": true,
-      "evolution_globale": "degradation"
+      "accord_modeles": false,
+      "evolution_globale": "divergence"
     },
     {
       "commune": "Avignon",
@@ -187,14 +187,14 @@
       "modeles": [
         {
           "modele": "MRI_AGCM3_2_S",
-          "verdict_reference": "non_viable",
-          "verdict_2050": "non_viable",
+          "verdict_reference": "menacee",
+          "verdict_2050": "menacee",
           "evolution": "stable"
         },
         {
           "modele": "CMCC_CM2_VHR4",
-          "verdict_reference": "non_viable",
-          "verdict_2050": "non_viable",
+          "verdict_reference": "menacee",
+          "verdict_2050": "menacee",
           "evolution": "stable"
         }
       ],
@@ -263,14 +263,14 @@
       "modeles": [
         {
           "modele": "MRI_AGCM3_2_S",
-          "verdict_reference": "menacee",
-          "verdict_2050": "non_viable",
+          "verdict_reference": "viable",
+          "verdict_2050": "menacee",
           "evolution": "se_degrade"
         },
         {
           "modele": "CMCC_CM2_VHR4",
-          "verdict_reference": "non_viable",
-          "verdict_2050": "non_viable",
+          "verdict_reference": "menacee",
+          "verdict_2050": "menacee",
           "evolution": "stable"
         }
       ],
@@ -340,14 +340,14 @@
         {
           "modele": "MRI_AGCM3_2_S",
           "verdict_reference": "menacee",
-          "verdict_2050": "non_viable",
-          "evolution": "se_degrade"
+          "verdict_2050": "menacee",
+          "evolution": "stable"
         },
         {
           "modele": "CMCC_CM2_VHR4",
           "verdict_reference": "menacee",
-          "verdict_2050": "non_viable",
-          "evolution": "se_degrade"
+          "verdict_2050": "menacee",
+          "evolution": "stable"
         }
       ],
       "indicateurs": {
@@ -405,7 +405,7 @@
         }
       },
       "accord_modeles": true,
-      "evolution_globale": "degradation"
+      "evolution_globale": "stable"
     },
     {
       "commune": "Bordeaux",
@@ -491,14 +491,14 @@
       "modeles": [
         {
           "modele": "MRI_AGCM3_2_S",
-          "verdict_reference": "non_viable",
-          "verdict_2050": "non_viable",
+          "verdict_reference": "menacee",
+          "verdict_2050": "menacee",
           "evolution": "stable"
         },
         {
           "modele": "CMCC_CM2_VHR4",
-          "verdict_reference": "non_viable",
-          "verdict_2050": "non_viable",
+          "verdict_reference": "menacee",
+          "verdict_2050": "menacee",
           "evolution": "stable"
         }
       ],
@@ -573,9 +573,9 @@
         },
         {
           "modele": "CMCC_CM2_VHR4",
-          "verdict_reference": "viable",
-          "verdict_2050": "menacee",
-          "evolution": "se_degrade"
+          "verdict_reference": "menacee",
+          "verdict_2050": "viable",
+          "evolution": "s_ameliore"
         }
       ],
       "indicateurs": {
@@ -948,8 +948,8 @@
         {
           "modele": "MRI_AGCM3_2_S",
           "verdict_reference": "menacee",
-          "verdict_2050": "viable",
-          "evolution": "s_ameliore"
+          "verdict_2050": "menacee",
+          "evolution": "stable"
         },
         {
           "modele": "CMCC_CM2_VHR4",
@@ -1012,8 +1012,8 @@
           }
         }
       },
-      "accord_modeles": false,
-      "evolution_globale": "divergence"
+      "accord_modeles": true,
+      "evolution_globale": "stable"
     },
     {
       "commune": "Briançon",
@@ -1252,8 +1252,8 @@
         {
           "modele": "MRI_AGCM3_2_S",
           "verdict_reference": "viable",
-          "verdict_2050": "menacee",
-          "evolution": "se_degrade"
+          "verdict_2050": "viable",
+          "evolution": "stable"
         },
         {
           "modele": "CMCC_CM2_VHR4",
@@ -1316,8 +1316,8 @@
           }
         }
       },
-      "accord_modeles": true,
-      "evolution_globale": "degradation"
+      "accord_modeles": false,
+      "evolution_globale": "divergence"
     },
     {
       "commune": "Clermont-Ferrand",
@@ -1327,15 +1327,15 @@
       "modeles": [
         {
           "modele": "MRI_AGCM3_2_S",
-          "verdict_reference": "menacee",
+          "verdict_reference": "viable",
           "verdict_2050": "viable",
-          "evolution": "s_ameliore"
+          "evolution": "stable"
         },
         {
           "modele": "CMCC_CM2_VHR4",
-          "verdict_reference": "menacee",
+          "verdict_reference": "viable",
           "verdict_2050": "viable",
-          "evolution": "s_ameliore"
+          "evolution": "stable"
         }
       ],
       "indicateurs": {
@@ -1393,7 +1393,7 @@
         }
       },
       "accord_modeles": true,
-      "evolution_globale": "amelioration"
+      "evolution_globale": "stable"
     },
     {
       "commune": "Clermont-Ferrand",
@@ -1403,14 +1403,14 @@
       "modeles": [
         {
           "modele": "MRI_AGCM3_2_S",
-          "verdict_reference": "menacee",
-          "verdict_2050": "non_viable",
+          "verdict_reference": "viable",
+          "verdict_2050": "menacee",
           "evolution": "se_degrade"
         },
         {
           "modele": "CMCC_CM2_VHR4",
-          "verdict_reference": "non_viable",
-          "verdict_2050": "non_viable",
+          "verdict_reference": "menacee",
+          "verdict_2050": "menacee",
           "evolution": "stable"
         }
       ],
@@ -1479,14 +1479,14 @@
       "modeles": [
         {
           "modele": "MRI_AGCM3_2_S",
-          "verdict_reference": "viable",
-          "verdict_2050": "viable",
+          "verdict_reference": "menacee",
+          "verdict_2050": "menacee",
           "evolution": "stable"
         },
         {
           "modele": "CMCC_CM2_VHR4",
-          "verdict_reference": "viable",
-          "verdict_2050": "viable",
+          "verdict_reference": "menacee",
+          "verdict_2050": "menacee",
           "evolution": "stable"
         }
       ],
@@ -1555,9 +1555,9 @@
       "modeles": [
         {
           "modele": "MRI_AGCM3_2_S",
-          "verdict_reference": "viable",
-          "verdict_2050": "menacee",
-          "evolution": "se_degrade"
+          "verdict_reference": "menacee",
+          "verdict_2050": "viable",
+          "evolution": "s_ameliore"
         },
         {
           "modele": "CMCC_CM2_VHR4",
@@ -1620,8 +1620,8 @@
           }
         }
       },
-      "accord_modeles": true,
-      "evolution_globale": "degradation"
+      "accord_modeles": false,
+      "evolution_globale": "divergence"
     },
     {
       "commune": "Dijon",
@@ -1707,14 +1707,14 @@
       "modeles": [
         {
           "modele": "MRI_AGCM3_2_S",
-          "verdict_reference": "menacee",
-          "verdict_2050": "non_viable",
+          "verdict_reference": "viable",
+          "verdict_2050": "menacee",
           "evolution": "se_degrade"
         },
         {
           "modele": "CMCC_CM2_VHR4",
-          "verdict_reference": "non_viable",
-          "verdict_2050": "non_viable",
+          "verdict_reference": "menacee",
+          "verdict_2050": "menacee",
           "evolution": "stable"
         }
       ],
@@ -1783,15 +1783,15 @@
       "modeles": [
         {
           "modele": "MRI_AGCM3_2_S",
-          "verdict_reference": "viable",
-          "verdict_2050": "viable",
+          "verdict_reference": "menacee",
+          "verdict_2050": "menacee",
           "evolution": "stable"
         },
         {
           "modele": "CMCC_CM2_VHR4",
-          "verdict_reference": "viable",
+          "verdict_reference": "menacee",
           "verdict_2050": "viable",
-          "evolution": "stable"
+          "evolution": "s_ameliore"
         }
       ],
       "indicateurs": {
@@ -1848,8 +1848,8 @@
           }
         }
       },
-      "accord_modeles": true,
-      "evolution_globale": "stable"
+      "accord_modeles": false,
+      "evolution_globale": "divergence"
     },
     {
       "commune": "Lille",
@@ -2011,14 +2011,14 @@
       "modeles": [
         {
           "modele": "MRI_AGCM3_2_S",
-          "verdict_reference": "menacee",
-          "verdict_2050": "menacee",
+          "verdict_reference": "viable",
+          "verdict_2050": "viable",
           "evolution": "stable"
         },
         {
           "modele": "CMCC_CM2_VHR4",
-          "verdict_reference": "menacee",
-          "verdict_2050": "menacee",
+          "verdict_reference": "viable",
+          "verdict_2050": "viable",
           "evolution": "stable"
         }
       ],
@@ -2087,15 +2087,15 @@
       "modeles": [
         {
           "modele": "MRI_AGCM3_2_S",
-          "verdict_reference": "viable",
+          "verdict_reference": "menacee",
           "verdict_2050": "viable",
-          "evolution": "stable"
+          "evolution": "s_ameliore"
         },
         {
           "modele": "CMCC_CM2_VHR4",
-          "verdict_reference": "viable",
+          "verdict_reference": "menacee",
           "verdict_2050": "viable",
-          "evolution": "stable"
+          "evolution": "s_ameliore"
         }
       ],
       "indicateurs": {
@@ -2153,7 +2153,7 @@
         }
       },
       "accord_modeles": true,
-      "evolution_globale": "stable"
+      "evolution_globale": "amelioration"
     },
     {
       "commune": "Lyon",
@@ -2163,15 +2163,15 @@
       "modeles": [
         {
           "modele": "MRI_AGCM3_2_S",
-          "verdict_reference": "menacee",
-          "verdict_2050": "non_viable",
+          "verdict_reference": "viable",
+          "verdict_2050": "menacee",
           "evolution": "se_degrade"
         },
         {
           "modele": "CMCC_CM2_VHR4",
           "verdict_reference": "menacee",
-          "verdict_2050": "non_viable",
-          "evolution": "se_degrade"
+          "verdict_2050": "menacee",
+          "evolution": "stable"
         }
       ],
       "indicateurs": {
@@ -2228,8 +2228,8 @@
           }
         }
       },
-      "accord_modeles": true,
-      "evolution_globale": "degradation"
+      "accord_modeles": false,
+      "evolution_globale": "divergence"
     },
     {
       "commune": "Lyon",
@@ -2315,14 +2315,14 @@
       "modeles": [
         {
           "modele": "MRI_AGCM3_2_S",
-          "verdict_reference": "non_viable",
-          "verdict_2050": "non_viable",
+          "verdict_reference": "menacee",
+          "verdict_2050": "menacee",
           "evolution": "stable"
         },
         {
           "modele": "CMCC_CM2_VHR4",
-          "verdict_reference": "non_viable",
-          "verdict_2050": "non_viable",
+          "verdict_reference": "menacee",
+          "verdict_2050": "menacee",
           "evolution": "stable"
         }
       ],
@@ -2397,9 +2397,9 @@
         },
         {
           "modele": "CMCC_CM2_VHR4",
-          "verdict_reference": "viable",
-          "verdict_2050": "menacee",
-          "evolution": "se_degrade"
+          "verdict_reference": "menacee",
+          "verdict_2050": "viable",
+          "evolution": "s_ameliore"
         }
       ],
       "indicateurs": {
@@ -2456,8 +2456,8 @@
           }
         }
       },
-      "accord_modeles": true,
-      "evolution_globale": "degradation"
+      "accord_modeles": false,
+      "evolution_globale": "divergence"
     },
     {
       "commune": "Montpellier",
@@ -2468,13 +2468,13 @@
         {
           "modele": "MRI_AGCM3_2_S",
           "verdict_reference": "menacee",
-          "verdict_2050": "non_viable",
-          "evolution": "se_degrade"
+          "verdict_2050": "menacee",
+          "evolution": "stable"
         },
         {
           "modele": "CMCC_CM2_VHR4",
-          "verdict_reference": "non_viable",
-          "verdict_2050": "non_viable",
+          "verdict_reference": "menacee",
+          "verdict_2050": "menacee",
           "evolution": "stable"
         }
       ],
@@ -2532,8 +2532,8 @@
           }
         }
       },
-      "accord_modeles": false,
-      "evolution_globale": "divergence"
+      "accord_modeles": true,
+      "evolution_globale": "stable"
     },
     {
       "commune": "Montpellier",
@@ -2619,14 +2619,14 @@
       "modeles": [
         {
           "modele": "MRI_AGCM3_2_S",
-          "verdict_reference": "non_viable",
-          "verdict_2050": "non_viable",
+          "verdict_reference": "menacee",
+          "verdict_2050": "menacee",
           "evolution": "stable"
         },
         {
           "modele": "CMCC_CM2_VHR4",
-          "verdict_reference": "non_viable",
-          "verdict_2050": "non_viable",
+          "verdict_reference": "menacee",
+          "verdict_2050": "menacee",
           "evolution": "stable"
         }
       ],
@@ -2771,9 +2771,9 @@
       "modeles": [
         {
           "modele": "MRI_AGCM3_2_S",
-          "verdict_reference": "viable",
+          "verdict_reference": "menacee",
           "verdict_2050": "viable",
-          "evolution": "stable"
+          "evolution": "s_ameliore"
         },
         {
           "modele": "CMCC_CM2_VHR4",
@@ -2853,9 +2853,9 @@
         },
         {
           "modele": "CMCC_CM2_VHR4",
-          "verdict_reference": "menacee",
+          "verdict_reference": "viable",
           "verdict_2050": "viable",
-          "evolution": "s_ameliore"
+          "evolution": "stable"
         }
       ],
       "indicateurs": {
@@ -2912,8 +2912,8 @@
           }
         }
       },
-      "accord_modeles": false,
-      "evolution_globale": "divergence"
+      "accord_modeles": true,
+      "evolution_globale": "stable"
     },
     {
       "commune": "Nancy",
@@ -2923,14 +2923,14 @@
       "modeles": [
         {
           "modele": "MRI_AGCM3_2_S",
-          "verdict_reference": "menacee",
-          "verdict_2050": "non_viable",
+          "verdict_reference": "viable",
+          "verdict_2050": "menacee",
           "evolution": "se_degrade"
         },
         {
           "modele": "CMCC_CM2_VHR4",
-          "verdict_reference": "non_viable",
-          "verdict_2050": "non_viable",
+          "verdict_reference": "menacee",
+          "verdict_2050": "menacee",
           "evolution": "stable"
         }
       ],
@@ -2999,15 +2999,15 @@
       "modeles": [
         {
           "modele": "MRI_AGCM3_2_S",
-          "verdict_reference": "viable",
-          "verdict_2050": "viable",
+          "verdict_reference": "menacee",
+          "verdict_2050": "menacee",
           "evolution": "stable"
         },
         {
           "modele": "CMCC_CM2_VHR4",
-          "verdict_reference": "viable",
+          "verdict_reference": "menacee",
           "verdict_2050": "viable",
-          "evolution": "stable"
+          "evolution": "s_ameliore"
         }
       ],
       "indicateurs": {
@@ -3064,8 +3064,8 @@
           }
         }
       },
-      "accord_modeles": true,
-      "evolution_globale": "stable"
+      "accord_modeles": false,
+      "evolution_globale": "divergence"
     },
     {
       "commune": "Orléans",
@@ -3081,9 +3081,9 @@
         },
         {
           "modele": "CMCC_CM2_VHR4",
-          "verdict_reference": "menacee",
+          "verdict_reference": "viable",
           "verdict_2050": "menacee",
-          "evolution": "stable"
+          "evolution": "se_degrade"
         }
       ],
       "indicateurs": {
@@ -3140,8 +3140,8 @@
           }
         }
       },
-      "accord_modeles": false,
-      "evolution_globale": "divergence"
+      "accord_modeles": true,
+      "evolution_globale": "degradation"
     },
     {
       "commune": "Orléans",
@@ -3227,14 +3227,14 @@
       "modeles": [
         {
           "modele": "MRI_AGCM3_2_S",
-          "verdict_reference": "menacee",
-          "verdict_2050": "non_viable",
+          "verdict_reference": "viable",
+          "verdict_2050": "menacee",
           "evolution": "se_degrade"
         },
         {
           "modele": "CMCC_CM2_VHR4",
-          "verdict_reference": "non_viable",
-          "verdict_2050": "non_viable",
+          "verdict_reference": "menacee",
+          "verdict_2050": "menacee",
           "evolution": "stable"
         }
       ],
@@ -3303,15 +3303,15 @@
       "modeles": [
         {
           "modele": "MRI_AGCM3_2_S",
-          "verdict_reference": "viable",
+          "verdict_reference": "menacee",
           "verdict_2050": "viable",
-          "evolution": "stable"
+          "evolution": "s_ameliore"
         },
         {
           "modele": "CMCC_CM2_VHR4",
-          "verdict_reference": "viable",
+          "verdict_reference": "menacee",
           "verdict_2050": "viable",
-          "evolution": "stable"
+          "evolution": "s_ameliore"
         }
       ],
       "indicateurs": {
@@ -3369,7 +3369,7 @@
         }
       },
       "accord_modeles": true,
-      "evolution_globale": "stable"
+      "evolution_globale": "amelioration"
     },
     {
       "commune": "Paris",
@@ -3380,14 +3380,14 @@
         {
           "modele": "MRI_AGCM3_2_S",
           "verdict_reference": "viable",
-          "verdict_2050": "menacee",
-          "evolution": "se_degrade"
+          "verdict_2050": "viable",
+          "evolution": "stable"
         },
         {
           "modele": "CMCC_CM2_VHR4",
           "verdict_reference": "viable",
-          "verdict_2050": "menacee",
-          "evolution": "se_degrade"
+          "verdict_2050": "viable",
+          "evolution": "stable"
         }
       ],
       "indicateurs": {
@@ -3445,7 +3445,7 @@
         }
       },
       "accord_modeles": true,
-      "evolution_globale": "degradation"
+      "evolution_globale": "stable"
     },
     {
       "commune": "Paris",
@@ -3531,14 +3531,14 @@
       "modeles": [
         {
           "modele": "MRI_AGCM3_2_S",
-          "verdict_reference": "menacee",
-          "verdict_2050": "non_viable",
+          "verdict_reference": "viable",
+          "verdict_2050": "menacee",
           "evolution": "se_degrade"
         },
         {
           "modele": "CMCC_CM2_VHR4",
-          "verdict_reference": "non_viable",
-          "verdict_2050": "non_viable",
+          "verdict_reference": "menacee",
+          "verdict_2050": "menacee",
           "evolution": "stable"
         }
       ],
@@ -3607,15 +3607,15 @@
       "modeles": [
         {
           "modele": "MRI_AGCM3_2_S",
-          "verdict_reference": "viable",
+          "verdict_reference": "menacee",
           "verdict_2050": "viable",
-          "evolution": "stable"
+          "evolution": "s_ameliore"
         },
         {
           "modele": "CMCC_CM2_VHR4",
-          "verdict_reference": "viable",
+          "verdict_reference": "menacee",
           "verdict_2050": "viable",
-          "evolution": "stable"
+          "evolution": "s_ameliore"
         }
       ],
       "indicateurs": {
@@ -3673,7 +3673,7 @@
         }
       },
       "accord_modeles": true,
-      "evolution_globale": "stable"
+      "evolution_globale": "amelioration"
     },
     {
       "commune": "Reims",
@@ -3684,14 +3684,14 @@
         {
           "modele": "MRI_AGCM3_2_S",
           "verdict_reference": "viable",
-          "verdict_2050": "menacee",
-          "evolution": "se_degrade"
+          "verdict_2050": "viable",
+          "evolution": "stable"
         },
         {
           "modele": "CMCC_CM2_VHR4",
           "verdict_reference": "viable",
-          "verdict_2050": "menacee",
-          "evolution": "se_degrade"
+          "verdict_2050": "viable",
+          "evolution": "stable"
         }
       ],
       "indicateurs": {
@@ -3749,7 +3749,7 @@
         }
       },
       "accord_modeles": true,
-      "evolution_globale": "degradation"
+      "evolution_globale": "stable"
     },
     {
       "commune": "Reims",
@@ -3835,14 +3835,14 @@
       "modeles": [
         {
           "modele": "MRI_AGCM3_2_S",
-          "verdict_reference": "menacee",
-          "verdict_2050": "menacee",
+          "verdict_reference": "viable",
+          "verdict_2050": "viable",
           "evolution": "stable"
         },
         {
           "modele": "CMCC_CM2_VHR4",
-          "verdict_reference": "menacee",
-          "verdict_2050": "non_viable",
+          "verdict_reference": "viable",
+          "verdict_2050": "menacee",
           "evolution": "se_degrade"
         }
       ],
@@ -3911,15 +3911,15 @@
       "modeles": [
         {
           "modele": "MRI_AGCM3_2_S",
-          "verdict_reference": "viable",
+          "verdict_reference": "menacee",
           "verdict_2050": "viable",
-          "evolution": "stable"
+          "evolution": "s_ameliore"
         },
         {
           "modele": "CMCC_CM2_VHR4",
-          "verdict_reference": "viable",
+          "verdict_reference": "menacee",
           "verdict_2050": "viable",
-          "evolution": "stable"
+          "evolution": "s_ameliore"
         }
       ],
       "indicateurs": {
@@ -3977,7 +3977,7 @@
         }
       },
       "accord_modeles": true,
-      "evolution_globale": "stable"
+      "evolution_globale": "amelioration"
     },
     {
       "commune": "Rennes",
@@ -4139,14 +4139,14 @@
       "modeles": [
         {
           "modele": "MRI_AGCM3_2_S",
-          "verdict_reference": "menacee",
-          "verdict_2050": "menacee",
+          "verdict_reference": "viable",
+          "verdict_2050": "viable",
           "evolution": "stable"
         },
         {
           "modele": "CMCC_CM2_VHR4",
-          "verdict_reference": "menacee",
-          "verdict_2050": "menacee",
+          "verdict_reference": "viable",
+          "verdict_2050": "viable",
           "evolution": "stable"
         }
       ],
@@ -4221,9 +4221,9 @@
         },
         {
           "modele": "CMCC_CM2_VHR4",
-          "verdict_reference": "viable",
+          "verdict_reference": "menacee",
           "verdict_2050": "viable",
-          "evolution": "stable"
+          "evolution": "s_ameliore"
         }
       ],
       "indicateurs": {
@@ -4280,8 +4280,8 @@
           }
         }
       },
-      "accord_modeles": true,
-      "evolution_globale": "stable"
+      "accord_modeles": false,
+      "evolution_globale": "divergence"
     },
     {
       "commune": "Strasbourg",
@@ -4291,9 +4291,9 @@
       "modeles": [
         {
           "modele": "MRI_AGCM3_2_S",
-          "verdict_reference": "viable",
+          "verdict_reference": "menacee",
           "verdict_2050": "menacee",
-          "evolution": "se_degrade"
+          "evolution": "stable"
         },
         {
           "modele": "CMCC_CM2_VHR4",
@@ -4356,8 +4356,8 @@
           }
         }
       },
-      "accord_modeles": true,
-      "evolution_globale": "degradation"
+      "accord_modeles": false,
+      "evolution_globale": "divergence"
     },
     {
       "commune": "Strasbourg",
@@ -4367,9 +4367,9 @@
       "modeles": [
         {
           "modele": "MRI_AGCM3_2_S",
-          "verdict_reference": "menacee",
+          "verdict_reference": "viable",
           "verdict_2050": "viable",
-          "evolution": "s_ameliore"
+          "evolution": "stable"
         },
         {
           "modele": "CMCC_CM2_VHR4",
@@ -4432,8 +4432,8 @@
           }
         }
       },
-      "accord_modeles": false,
-      "evolution_globale": "divergence"
+      "accord_modeles": true,
+      "evolution_globale": "stable"
     },
     {
       "commune": "Strasbourg",
@@ -4443,14 +4443,14 @@
       "modeles": [
         {
           "modele": "MRI_AGCM3_2_S",
-          "verdict_reference": "menacee",
-          "verdict_2050": "non_viable",
+          "verdict_reference": "viable",
+          "verdict_2050": "menacee",
           "evolution": "se_degrade"
         },
         {
           "modele": "CMCC_CM2_VHR4",
-          "verdict_reference": "non_viable",
-          "verdict_2050": "non_viable",
+          "verdict_reference": "menacee",
+          "verdict_2050": "menacee",
           "evolution": "stable"
         }
       ],
@@ -4519,15 +4519,15 @@
       "modeles": [
         {
           "modele": "MRI_AGCM3_2_S",
-          "verdict_reference": "viable",
-          "verdict_2050": "viable",
+          "verdict_reference": "menacee",
+          "verdict_2050": "menacee",
           "evolution": "stable"
         },
         {
           "modele": "CMCC_CM2_VHR4",
-          "verdict_reference": "viable",
+          "verdict_reference": "menacee",
           "verdict_2050": "viable",
-          "evolution": "stable"
+          "evolution": "s_ameliore"
         }
       ],
       "indicateurs": {
@@ -4584,8 +4584,8 @@
           }
         }
       },
-      "accord_modeles": true,
-      "evolution_globale": "stable"
+      "accord_modeles": false,
+      "evolution_globale": "divergence"
     },
     {
       "commune": "Toulouse",
@@ -4596,13 +4596,13 @@
         {
           "modele": "MRI_AGCM3_2_S",
           "verdict_reference": "menacee",
-          "verdict_2050": "non_viable",
-          "evolution": "se_degrade"
+          "verdict_2050": "menacee",
+          "evolution": "stable"
         },
         {
           "modele": "CMCC_CM2_VHR4",
-          "verdict_reference": "non_viable",
-          "verdict_2050": "non_viable",
+          "verdict_reference": "menacee",
+          "verdict_2050": "menacee",
           "evolution": "stable"
         }
       ],
@@ -4660,8 +4660,8 @@
           }
         }
       },
-      "accord_modeles": false,
-      "evolution_globale": "divergence"
+      "accord_modeles": true,
+      "evolution_globale": "stable"
     },
     {
       "commune": "Toulouse",
@@ -4747,14 +4747,14 @@
       "modeles": [
         {
           "modele": "MRI_AGCM3_2_S",
-          "verdict_reference": "non_viable",
-          "verdict_2050": "non_viable",
+          "verdict_reference": "menacee",
+          "verdict_2050": "menacee",
           "evolution": "stable"
         },
         {
           "modele": "CMCC_CM2_VHR4",
-          "verdict_reference": "non_viable",
-          "verdict_2050": "non_viable",
+          "verdict_reference": "menacee",
+          "verdict_2050": "menacee",
           "evolution": "stable"
         }
       ],
@@ -4824,14 +4824,14 @@
         {
           "modele": "MRI_AGCM3_2_S",
           "verdict_reference": "viable",
-          "verdict_2050": "menacee",
-          "evolution": "se_degrade"
+          "verdict_2050": "viable",
+          "evolution": "stable"
         },
         {
           "modele": "CMCC_CM2_VHR4",
-          "verdict_reference": "menacee",
+          "verdict_reference": "viable",
           "verdict_2050": "menacee",
-          "evolution": "stable"
+          "evolution": "se_degrade"
         }
       ],
       "indicateurs": {

@@ -1,11 +1,13 @@
 {
   "meta": {
-    "genere_le": "2026-12-03 14:19",
-    "version_calcul": "j4.3-verdict-gel",
+    "genere_le": "2026-12-15 03:14",
+    "version_calcul": "j4.5-seuils-calibres",
     "modele_repere": "MRI_AGCM3_2_S",
-    "verdict_provisoire": true,
-    "note": "Projections climatiques Open-Meteo (pas des previsions). Regle de verdict v2 (chaleur, stress thermique, gel), pas encore validee par l'equipe.",
-    "nb_lignes": 256
+    "verdict_provisoire": false,
+    "note": "Projections climatiques Open-Meteo (pas des previsions). Regle de verdict finale validee par l'equipe (chaleur, stress thermique, gel ; seuils calibres par culture).",
+    "nb_lignes": 256,
+    "source_donnees": "Fact_Indicateur.csv et dimensions CSV fournis par DATA ; reconstruction hors ligne.",
+    "date_export_source": "2026-12-13 19:19"
   },
   "communes": [
     {
@@ -22,7 +24,7 @@
                 "gdd": 5342.5,
                 "jours_stress_thermique": 65.9,
                 "bilan_hydrique_mm": -347.2,
-                "verdict": "non_viable",
+                "verdict": "menacee",
                 "qualite": {
                   "serie_incomplete": false,
                   "nb_annees": 11,
@@ -36,7 +38,7 @@
                 "gdd": 5242.6,
                 "jours_stress_thermique": 56.5,
                 "bilan_hydrique_mm": -268.0,
-                "verdict": "non_viable",
+                "verdict": "menacee",
                 "qualite": {
                   "serie_incomplete": false,
                   "nb_annees": 11,
@@ -82,7 +84,7 @@
                 "gdd": 4824.0,
                 "jours_stress_thermique": 49.3,
                 "bilan_hydrique_mm": -157.2,
-                "verdict": "non_viable",
+                "verdict": "menacee",
                 "qualite": {
                   "serie_incomplete": false,
                   "nb_annees": 11,
@@ -96,7 +98,7 @@
                 "gdd": 4757.8,
                 "jours_stress_thermique": 40.7,
                 "bilan_hydrique_mm": -207.6,
-                "verdict": "non_viable",
+                "verdict": "menacee",
                 "qualite": {
                   "serie_incomplete": false,
                   "nb_annees": 11,
@@ -144,7 +146,7 @@
                 "gdd": 3287.4,
                 "jours_stress_thermique": 38.3,
                 "bilan_hydrique_mm": -579.3,
-                "verdict": "non_viable",
+                "verdict": "menacee",
                 "qualite": {
                   "serie_incomplete": false,
                   "nb_annees": 11,
@@ -194,7 +196,7 @@
               }
             },
             "fourchette_valide": true,
-            "verdicts_concordants": false
+            "verdicts_concordants": true
           },
           "reference": {
             "modeles": [
@@ -266,7 +268,7 @@
                 "gdd": 3540.9,
                 "jours_stress_thermique": 102.6,
                 "bilan_hydrique_mm": -622.6,
-                "verdict": "non_viable",
+                "verdict": "menacee",
                 "qualite": {
                   "serie_incomplete": false,
                   "nb_annees": 11,
@@ -280,7 +282,7 @@
                 "gdd": 3351.2,
                 "jours_stress_thermique": 94.9,
                 "bilan_hydrique_mm": -556.9,
-                "verdict": "non_viable",
+                "verdict": "menacee",
                 "qualite": {
                   "serie_incomplete": false,
                   "nb_annees": 11,
@@ -326,7 +328,7 @@
                 "gdd": 3193.5,
                 "jours_stress_thermique": 85.9,
                 "bilan_hydrique_mm": -507.5,
-                "verdict": "non_viable",
+                "verdict": "menacee",
                 "qualite": {
                   "serie_incomplete": false,
                   "nb_annees": 11,
@@ -340,7 +342,7 @@
                 "gdd": 3001.1,
                 "jours_stress_thermique": 68.2,
                 "bilan_hydrique_mm": -451.6,
-                "verdict": "non_viable",
+                "verdict": "menacee",
                 "qualite": {
                   "serie_incomplete": false,
                   "nb_annees": 11,
@@ -388,7 +390,7 @@
                 "gdd": 3677.2,
                 "jours_stress_thermique": 48.1,
                 "bilan_hydrique_mm": -611.3,
-                "verdict": "non_viable",
+                "verdict": "menacee",
                 "qualite": {
                   "serie_incomplete": false,
                   "nb_annees": 11,
@@ -402,7 +404,7 @@
                 "gdd": 3481.6,
                 "jours_stress_thermique": 36.5,
                 "bilan_hydrique_mm": -497.5,
-                "verdict": "non_viable",
+                "verdict": "menacee",
                 "qualite": {
                   "serie_incomplete": false,
                   "nb_annees": 11,
@@ -448,7 +450,7 @@
                 "gdd": 3261.0,
                 "jours_stress_thermique": 31.6,
                 "bilan_hydrique_mm": -475.4,
-                "verdict": "non_viable",
+                "verdict": "menacee",
                 "qualite": {
                   "serie_incomplete": false,
                   "nb_annees": 11,
@@ -462,7 +464,7 @@
                 "gdd": 3082.4,
                 "jours_stress_thermique": 20.6,
                 "bilan_hydrique_mm": -422.2,
-                "verdict": "menacee",
+                "verdict": "viable",
                 "qualite": {
                   "serie_incomplete": false,
                   "nb_annees": 11,
@@ -517,7 +519,7 @@
                 "gdd": 4904.4,
                 "jours_stress_thermique": 33.8,
                 "bilan_hydrique_mm": -146.2,
-                "verdict": "non_viable",
+                "verdict": "menacee",
                 "qualite": {
                   "serie_incomplete": false,
                   "nb_annees": 11,
@@ -531,7 +533,7 @@
                 "gdd": 4915.7,
                 "jours_stress_thermique": 33.7,
                 "bilan_hydrique_mm": -112.7,
-                "verdict": "non_viable",
+                "verdict": "menacee",
                 "qualite": {
                   "serie_incomplete": false,
                   "nb_annees": 11,
@@ -761,7 +763,7 @@
                 "gdd": 2956.6,
                 "jours_stress_thermique": 61.6,
                 "bilan_hydrique_mm": -426.2,
-                "verdict": "non_viable",
+                "verdict": "menacee",
                 "qualite": {
                   "serie_incomplete": false,
                   "nb_annees": 11,
@@ -775,7 +777,7 @@
                 "gdd": 2911.7,
                 "jours_stress_thermique": 57.4,
                 "bilan_hydrique_mm": -349.0,
-                "verdict": "non_viable",
+                "verdict": "menacee",
                 "qualite": {
                   "serie_incomplete": false,
                   "nb_annees": 11,
@@ -821,7 +823,7 @@
                 "gdd": 2701.9,
                 "jours_stress_thermique": 47.5,
                 "bilan_hydrique_mm": -326.8,
-                "verdict": "non_viable",
+                "verdict": "menacee",
                 "qualite": {
                   "serie_incomplete": false,
                   "nb_annees": 11,
@@ -835,7 +837,7 @@
                 "gdd": 2650.0,
                 "jours_stress_thermique": 44.5,
                 "bilan_hydrique_mm": -350.1,
-                "verdict": "non_viable",
+                "verdict": "menacee",
                 "qualite": {
                   "serie_incomplete": false,
                   "nb_annees": 11,
@@ -883,7 +885,7 @@
                 "gdd": 3067.8,
                 "jours_stress_thermique": 19.5,
                 "bilan_hydrique_mm": -418.2,
-                "verdict": "menacee",
+                "verdict": "viable",
                 "qualite": {
                   "serie_incomplete": false,
                   "nb_annees": 11,
@@ -933,7 +935,7 @@
               }
             },
             "fourchette_valide": true,
-            "verdicts_concordants": false
+            "verdicts_concordants": true
           },
           "reference": {
             "modeles": [
@@ -943,7 +945,7 @@
                 "gdd": 2751.1,
                 "jours_stress_thermique": 11.8,
                 "bilan_hydrique_mm": -312.8,
-                "verdict": "viable",
+                "verdict": "menacee",
                 "qualite": {
                   "serie_incomplete": false,
                   "nb_annees": 11,
@@ -993,7 +995,7 @@
               }
             },
             "fourchette_valide": true,
-            "verdicts_concordants": true
+            "verdicts_concordants": false
           }
         }
       }
@@ -1521,7 +1523,7 @@
                 "gdd": 2775.5,
                 "jours_stress_thermique": 4.6,
                 "bilan_hydrique_mm": 191.8,
-                "verdict": "viable",
+                "verdict": "menacee",
                 "qualite": {
                   "serie_incomplete": false,
                   "nb_annees": 11,
@@ -1557,7 +1559,7 @@
               }
             },
             "fourchette_valide": true,
-            "verdicts_concordants": false
+            "verdicts_concordants": true
           },
           "reference": {
             "modeles": [
@@ -2016,7 +2018,7 @@
                 "gdd": 3999.6,
                 "jours_stress_thermique": 16.3,
                 "bilan_hydrique_mm": 83.3,
-                "verdict": "menacee",
+                "verdict": "viable",
                 "qualite": {
                   "serie_incomplete": false,
                   "nb_annees": 11,
@@ -2052,7 +2054,7 @@
               }
             },
             "fourchette_valide": true,
-            "verdicts_concordants": true
+            "verdicts_concordants": false
           },
           "reference": {
             "modeles": [
@@ -2184,7 +2186,7 @@
                 "gdd": 2095.2,
                 "jours_stress_thermique": 3.6,
                 "bilan_hydrique_mm": -130.4,
-                "verdict": "menacee",
+                "verdict": "viable",
                 "qualite": {
                   "serie_incomplete": false,
                   "nb_annees": 11,
@@ -2198,7 +2200,7 @@
                 "gdd": 1983.2,
                 "jours_stress_thermique": 2.2,
                 "bilan_hydrique_mm": -81.2,
-                "verdict": "menacee",
+                "verdict": "viable",
                 "qualite": {
                   "serie_incomplete": false,
                   "nb_annees": 11,
@@ -2246,7 +2248,7 @@
                 "gdd": 2511.2,
                 "jours_stress_thermique": 47.1,
                 "bilan_hydrique_mm": -172.3,
-                "verdict": "non_viable",
+                "verdict": "menacee",
                 "qualite": {
                   "serie_incomplete": false,
                   "nb_annees": 11,
@@ -2260,7 +2262,7 @@
                 "gdd": 2377.6,
                 "jours_stress_thermique": 31.9,
                 "bilan_hydrique_mm": -137.9,
-                "verdict": "non_viable",
+                "verdict": "menacee",
                 "qualite": {
                   "serie_incomplete": false,
                   "nb_annees": 11,
@@ -2306,7 +2308,7 @@
                 "gdd": 2217.2,
                 "jours_stress_thermique": 33.6,
                 "bilan_hydrique_mm": -146.1,
-                "verdict": "non_viable",
+                "verdict": "menacee",
                 "qualite": {
                   "serie_incomplete": false,
                   "nb_annees": 11,
@@ -2320,7 +2322,7 @@
                 "gdd": 2088.3,
                 "jours_stress_thermique": 21.6,
                 "bilan_hydrique_mm": -110.3,
-                "verdict": "menacee",
+                "verdict": "viable",
                 "qualite": {
                   "serie_incomplete": false,
                   "nb_annees": 11,
@@ -2368,7 +2370,7 @@
                 "gdd": 2543.9,
                 "jours_stress_thermique": 9.5,
                 "bilan_hydrique_mm": -151.5,
-                "verdict": "viable",
+                "verdict": "menacee",
                 "qualite": {
                   "serie_incomplete": false,
                   "nb_annees": 11,
@@ -2382,7 +2384,7 @@
                 "gdd": 2406.7,
                 "jours_stress_thermique": 5.0,
                 "bilan_hydrique_mm": -87.5,
-                "verdict": "viable",
+                "verdict": "menacee",
                 "qualite": {
                   "serie_incomplete": false,
                   "nb_annees": 11,
@@ -2428,7 +2430,7 @@
                 "gdd": 2191.7,
                 "jours_stress_thermique": 4.5,
                 "bilan_hydrique_mm": -103.2,
-                "verdict": "viable",
+                "verdict": "menacee",
                 "qualite": {
                   "serie_incomplete": false,
                   "nb_annees": 11,
@@ -2442,7 +2444,7 @@
                 "gdd": 2082.0,
                 "jours_stress_thermique": 2.5,
                 "bilan_hydrique_mm": -72.4,
-                "verdict": "viable",
+                "verdict": "menacee",
                 "qualite": {
                   "serie_incomplete": false,
                   "nb_annees": 11,
@@ -2511,7 +2513,7 @@
                 "gdd": 4016.0,
                 "jours_stress_thermique": 19.5,
                 "bilan_hydrique_mm": 103.4,
-                "verdict": "menacee",
+                "verdict": "viable",
                 "qualite": {
                   "serie_incomplete": false,
                   "nb_annees": 11,
@@ -2547,7 +2549,7 @@
               }
             },
             "fourchette_valide": true,
-            "verdicts_concordants": true
+            "verdicts_concordants": false
           },
           "reference": {
             "modeles": [
@@ -2571,7 +2573,7 @@
                 "gdd": 3602.7,
                 "jours_stress_thermique": 10.9,
                 "bilan_hydrique_mm": 226.8,
-                "verdict": "viable",
+                "verdict": "menacee",
                 "qualite": {
                   "serie_incomplete": false,
                   "nb_annees": 11,
@@ -2607,7 +2609,7 @@
               }
             },
             "fourchette_valide": true,
-            "verdicts_concordants": true
+            "verdicts_concordants": false
           }
         },
         "Maïs grain": {
@@ -2741,7 +2743,7 @@
                 "gdd": 2692.5,
                 "jours_stress_thermique": 53.2,
                 "bilan_hydrique_mm": -271.0,
-                "verdict": "non_viable",
+                "verdict": "menacee",
                 "qualite": {
                   "serie_incomplete": false,
                   "nb_annees": 11,
@@ -2755,7 +2757,7 @@
                 "gdd": 2481.7,
                 "jours_stress_thermique": 36.5,
                 "bilan_hydrique_mm": -195.0,
-                "verdict": "non_viable",
+                "verdict": "menacee",
                 "qualite": {
                   "serie_incomplete": false,
                   "nb_annees": 11,
@@ -2801,7 +2803,7 @@
                 "gdd": 2387.7,
                 "jours_stress_thermique": 37.4,
                 "bilan_hydrique_mm": -235.1,
-                "verdict": "non_viable",
+                "verdict": "menacee",
                 "qualite": {
                   "serie_incomplete": false,
                   "nb_annees": 11,
@@ -2815,7 +2817,7 @@
                 "gdd": 2211.1,
                 "jours_stress_thermique": 23.2,
                 "bilan_hydrique_mm": -107.4,
-                "verdict": "menacee",
+                "verdict": "viable",
                 "qualite": {
                   "serie_incomplete": false,
                   "nb_annees": 11,
@@ -2877,7 +2879,7 @@
                 "gdd": 2511.5,
                 "jours_stress_thermique": 6.4,
                 "bilan_hydrique_mm": -154.2,
-                "verdict": "viable",
+                "verdict": "menacee",
                 "qualite": {
                   "serie_incomplete": false,
                   "nb_annees": 11,
@@ -2913,7 +2915,7 @@
               }
             },
             "fourchette_valide": true,
-            "verdicts_concordants": true
+            "verdicts_concordants": false
           },
           "reference": {
             "modeles": [
@@ -2923,7 +2925,7 @@
                 "gdd": 2364.4,
                 "jours_stress_thermique": 5.7,
                 "bilan_hydrique_mm": -192.9,
-                "verdict": "viable",
+                "verdict": "menacee",
                 "qualite": {
                   "serie_incomplete": false,
                   "nb_annees": 11,
@@ -2937,7 +2939,7 @@
                 "gdd": 2197.1,
                 "jours_stress_thermique": 3.5,
                 "bilan_hydrique_mm": -43.1,
-                "verdict": "viable",
+                "verdict": "menacee",
                 "qualite": {
                   "serie_incomplete": false,
                   "nb_annees": 11,
@@ -3236,7 +3238,7 @@
                 "gdd": 2314.3,
                 "jours_stress_thermique": 24.1,
                 "bilan_hydrique_mm": -306.6,
-                "verdict": "menacee",
+                "verdict": "viable",
                 "qualite": {
                   "serie_incomplete": false,
                   "nb_annees": 11,
@@ -3250,7 +3252,7 @@
                 "gdd": 2192.6,
                 "jours_stress_thermique": 19.4,
                 "bilan_hydrique_mm": -258.6,
-                "verdict": "menacee",
+                "verdict": "viable",
                 "qualite": {
                   "serie_incomplete": false,
                   "nb_annees": 11,
@@ -3296,7 +3298,7 @@
                 "gdd": 2076.1,
                 "jours_stress_thermique": 18.6,
                 "bilan_hydrique_mm": -304.6,
-                "verdict": "menacee",
+                "verdict": "viable",
                 "qualite": {
                   "serie_incomplete": false,
                   "nb_annees": 11,
@@ -3310,7 +3312,7 @@
                 "gdd": 2010.7,
                 "jours_stress_thermique": 15.6,
                 "bilan_hydrique_mm": -218.3,
-                "verdict": "menacee",
+                "verdict": "viable",
                 "qualite": {
                   "serie_incomplete": false,
                   "nb_annees": 11,
@@ -3418,7 +3420,7 @@
                 "gdd": 2055.0,
                 "jours_stress_thermique": 1.9,
                 "bilan_hydrique_mm": -274.6,
-                "verdict": "viable",
+                "verdict": "menacee",
                 "qualite": {
                   "serie_incomplete": false,
                   "nb_annees": 11,
@@ -3432,7 +3434,7 @@
                 "gdd": 1995.1,
                 "jours_stress_thermique": 1.9,
                 "bilan_hydrique_mm": -184.1,
-                "verdict": "viable",
+                "verdict": "menacee",
                 "qualite": {
                   "serie_incomplete": false,
                   "nb_annees": 11,
@@ -3487,7 +3489,7 @@
                 "gdd": 4418.2,
                 "jours_stress_thermique": 35.1,
                 "bilan_hydrique_mm": 99.1,
-                "verdict": "non_viable",
+                "verdict": "menacee",
                 "qualite": {
                   "serie_incomplete": false,
                   "nb_annees": 11,
@@ -3501,7 +3503,7 @@
                 "gdd": 4418.8,
                 "jours_stress_thermique": 31.7,
                 "bilan_hydrique_mm": 33.2,
-                "verdict": "non_viable",
+                "verdict": "menacee",
                 "qualite": {
                   "serie_incomplete": false,
                   "nb_annees": 11,
@@ -3561,7 +3563,7 @@
                 "gdd": 3954.4,
                 "jours_stress_thermique": 18.8,
                 "bilan_hydrique_mm": 155.6,
-                "verdict": "menacee",
+                "verdict": "viable",
                 "qualite": {
                   "serie_incomplete": false,
                   "nb_annees": 11,
@@ -3597,7 +3599,7 @@
               }
             },
             "fourchette_valide": true,
-            "verdicts_concordants": true
+            "verdicts_concordants": false
           }
         },
         "Maïs grain": {
@@ -3731,7 +3733,7 @@
                 "gdd": 2903.8,
                 "jours_stress_thermique": 62.5,
                 "bilan_hydrique_mm": -234.2,
-                "verdict": "non_viable",
+                "verdict": "menacee",
                 "qualite": {
                   "serie_incomplete": false,
                   "nb_annees": 11,
@@ -3745,7 +3747,7 @@
                 "gdd": 2788.5,
                 "jours_stress_thermique": 55.2,
                 "bilan_hydrique_mm": -285.1,
-                "verdict": "non_viable",
+                "verdict": "menacee",
                 "qualite": {
                   "serie_incomplete": false,
                   "nb_annees": 11,
@@ -3791,7 +3793,7 @@
                 "gdd": 2604.2,
                 "jours_stress_thermique": 49.2,
                 "bilan_hydrique_mm": -233.6,
-                "verdict": "non_viable",
+                "verdict": "menacee",
                 "qualite": {
                   "serie_incomplete": false,
                   "nb_annees": 11,
@@ -3805,7 +3807,7 @@
                 "gdd": 2466.2,
                 "jours_stress_thermique": 35.9,
                 "bilan_hydrique_mm": -153.9,
-                "verdict": "non_viable",
+                "verdict": "menacee",
                 "qualite": {
                   "serie_incomplete": false,
                   "nb_annees": 11,
@@ -3853,7 +3855,7 @@
                 "gdd": 2960.2,
                 "jours_stress_thermique": 18.9,
                 "bilan_hydrique_mm": -204.1,
-                "verdict": "menacee",
+                "verdict": "viable",
                 "qualite": {
                   "serie_incomplete": false,
                   "nb_annees": 11,
@@ -3903,7 +3905,7 @@
               }
             },
             "fourchette_valide": true,
-            "verdicts_concordants": true
+            "verdicts_concordants": false
           },
           "reference": {
             "modeles": [
@@ -3913,7 +3915,7 @@
                 "gdd": 2599.0,
                 "jours_stress_thermique": 10.1,
                 "bilan_hydrique_mm": -175.5,
-                "verdict": "viable",
+                "verdict": "menacee",
                 "qualite": {
                   "serie_incomplete": false,
                   "nb_annees": 11,
@@ -3963,7 +3965,7 @@
               }
             },
             "fourchette_valide": true,
-            "verdicts_concordants": true
+            "verdicts_concordants": false
           }
         }
       }
@@ -3982,7 +3984,7 @@
                 "gdd": 5348.1,
                 "jours_stress_thermique": 47.7,
                 "bilan_hydrique_mm": -122.5,
-                "verdict": "non_viable",
+                "verdict": "menacee",
                 "qualite": {
                   "serie_incomplete": false,
                   "nb_annees": 11,
@@ -3996,7 +3998,7 @@
                 "gdd": 5030.3,
                 "jours_stress_thermique": 35.8,
                 "bilan_hydrique_mm": -242.8,
-                "verdict": "non_viable",
+                "verdict": "menacee",
                 "qualite": {
                   "serie_incomplete": false,
                   "nb_annees": 11,
@@ -4042,7 +4044,7 @@
                 "gdd": 4846.8,
                 "jours_stress_thermique": 35.9,
                 "bilan_hydrique_mm": 69.4,
-                "verdict": "non_viable",
+                "verdict": "menacee",
                 "qualite": {
                   "serie_incomplete": false,
                   "nb_annees": 11,
@@ -4092,7 +4094,7 @@
               }
             },
             "fourchette_valide": true,
-            "verdicts_concordants": false
+            "verdicts_concordants": true
           }
         },
         "Maïs grain": {
@@ -4226,7 +4228,7 @@
                 "gdd": 3397.1,
                 "jours_stress_thermique": 82.9,
                 "bilan_hydrique_mm": -514.9,
-                "verdict": "non_viable",
+                "verdict": "menacee",
                 "qualite": {
                   "serie_incomplete": false,
                   "nb_annees": 11,
@@ -4240,7 +4242,7 @@
                 "gdd": 3169.0,
                 "jours_stress_thermique": 73.0,
                 "bilan_hydrique_mm": -523.8,
-                "verdict": "non_viable",
+                "verdict": "menacee",
                 "qualite": {
                   "serie_incomplete": false,
                   "nb_annees": 11,
@@ -4286,7 +4288,7 @@
                 "gdd": 3064.4,
                 "jours_stress_thermique": 67.8,
                 "bilan_hydrique_mm": -403.0,
-                "verdict": "non_viable",
+                "verdict": "menacee",
                 "qualite": {
                   "serie_incomplete": false,
                   "nb_annees": 11,
@@ -4300,7 +4302,7 @@
                 "gdd": 2853.7,
                 "jours_stress_thermique": 48.9,
                 "bilan_hydrique_mm": -429.2,
-                "verdict": "non_viable",
+                "verdict": "menacee",
                 "qualite": {
                   "serie_incomplete": false,
                   "nb_annees": 11,
@@ -4551,7 +4553,7 @@
                 "gdd": 3437.5,
                 "jours_stress_thermique": 10.6,
                 "bilan_hydrique_mm": 145.1,
-                "verdict": "viable",
+                "verdict": "menacee",
                 "qualite": {
                   "serie_incomplete": false,
                   "nb_annees": 11,
@@ -4587,7 +4589,7 @@
               }
             },
             "fourchette_valide": true,
-            "verdicts_concordants": true
+            "verdicts_concordants": false
           }
         },
         "Maïs grain": {
@@ -4659,7 +4661,7 @@
                 "gdd": 2152.4,
                 "jours_stress_thermique": 2.0,
                 "bilan_hydrique_mm": -238.1,
-                "verdict": "menacee",
+                "verdict": "viable",
                 "qualite": {
                   "serie_incomplete": false,
                   "nb_annees": 11,
@@ -4709,7 +4711,7 @@
               }
             },
             "fourchette_valide": true,
-            "verdicts_concordants": false
+            "verdicts_concordants": true
           }
         },
         "Pomme de terre": {
@@ -4721,7 +4723,7 @@
                 "gdd": 2573.7,
                 "jours_stress_thermique": 45.4,
                 "bilan_hydrique_mm": -260.3,
-                "verdict": "non_viable",
+                "verdict": "menacee",
                 "qualite": {
                   "serie_incomplete": false,
                   "nb_annees": 11,
@@ -4735,7 +4737,7 @@
                 "gdd": 2347.4,
                 "jours_stress_thermique": 31.0,
                 "bilan_hydrique_mm": -222.7,
-                "verdict": "non_viable",
+                "verdict": "menacee",
                 "qualite": {
                   "serie_incomplete": false,
                   "nb_annees": 11,
@@ -4781,7 +4783,7 @@
                 "gdd": 2271.6,
                 "jours_stress_thermique": 31.2,
                 "bilan_hydrique_mm": -248.0,
-                "verdict": "non_viable",
+                "verdict": "menacee",
                 "qualite": {
                   "serie_incomplete": false,
                   "nb_annees": 11,
@@ -4795,7 +4797,7 @@
                 "gdd": 2104.3,
                 "jours_stress_thermique": 20.2,
                 "bilan_hydrique_mm": -149.4,
-                "verdict": "menacee",
+                "verdict": "viable",
                 "qualite": {
                   "serie_incomplete": false,
                   "nb_annees": 11,
@@ -4857,7 +4859,7 @@
                 "gdd": 2366.8,
                 "jours_stress_thermique": 5.5,
                 "bilan_hydrique_mm": -193.8,
-                "verdict": "viable",
+                "verdict": "menacee",
                 "qualite": {
                   "serie_incomplete": false,
                   "nb_annees": 11,
@@ -4893,7 +4895,7 @@
               }
             },
             "fourchette_valide": true,
-            "verdicts_concordants": true
+            "verdicts_concordants": false
           },
           "reference": {
             "modeles": [
@@ -4903,7 +4905,7 @@
                 "gdd": 2239.0,
                 "jours_stress_thermique": 2.9,
                 "bilan_hydrique_mm": -213.7,
-                "verdict": "viable",
+                "verdict": "menacee",
                 "qualite": {
                   "serie_incomplete": false,
                   "nb_annees": 11,
@@ -4917,7 +4919,7 @@
                 "gdd": 2077.1,
                 "jours_stress_thermique": 3.0,
                 "bilan_hydrique_mm": -100.8,
-                "verdict": "viable",
+                "verdict": "menacee",
                 "qualite": {
                   "serie_incomplete": false,
                   "nb_annees": 11,
@@ -5032,7 +5034,7 @@
                 "gdd": 3815.4,
                 "jours_stress_thermique": 15.1,
                 "bilan_hydrique_mm": -53.7,
-                "verdict": "menacee",
+                "verdict": "viable",
                 "qualite": {
                   "serie_incomplete": false,
                   "nb_annees": 11,
@@ -5082,7 +5084,7 @@
               }
             },
             "fourchette_valide": true,
-            "verdicts_concordants": false
+            "verdicts_concordants": true
           }
         },
         "Maïs grain": {
@@ -5216,7 +5218,7 @@
                 "gdd": 2642.1,
                 "jours_stress_thermique": 44.1,
                 "bilan_hydrique_mm": -361.7,
-                "verdict": "non_viable",
+                "verdict": "menacee",
                 "qualite": {
                   "serie_incomplete": false,
                   "nb_annees": 11,
@@ -5230,7 +5232,7 @@
                 "gdd": 2524.0,
                 "jours_stress_thermique": 39.9,
                 "bilan_hydrique_mm": -371.8,
-                "verdict": "non_viable",
+                "verdict": "menacee",
                 "qualite": {
                   "serie_incomplete": false,
                   "nb_annees": 11,
@@ -5276,7 +5278,7 @@
                 "gdd": 2390.2,
                 "jours_stress_thermique": 34.4,
                 "bilan_hydrique_mm": -355.9,
-                "verdict": "non_viable",
+                "verdict": "menacee",
                 "qualite": {
                   "serie_incomplete": false,
                   "nb_annees": 11,
@@ -5290,7 +5292,7 @@
                 "gdd": 2244.5,
                 "jours_stress_thermique": 23.8,
                 "bilan_hydrique_mm": -292.0,
-                "verdict": "menacee",
+                "verdict": "viable",
                 "qualite": {
                   "serie_incomplete": false,
                   "nb_annees": 11,
@@ -5398,7 +5400,7 @@
                 "gdd": 2383.6,
                 "jours_stress_thermique": 5.1,
                 "bilan_hydrique_mm": -337.0,
-                "verdict": "viable",
+                "verdict": "menacee",
                 "qualite": {
                   "serie_incomplete": false,
                   "nb_annees": 11,
@@ -5412,7 +5414,7 @@
                 "gdd": 2247.8,
                 "jours_stress_thermique": 4.7,
                 "bilan_hydrique_mm": -267.7,
-                "verdict": "viable",
+                "verdict": "menacee",
                 "qualite": {
                   "serie_incomplete": false,
                   "nb_annees": 11,
@@ -5467,7 +5469,7 @@
                 "gdd": 4136.1,
                 "jours_stress_thermique": 19.8,
                 "bilan_hydrique_mm": -73.1,
-                "verdict": "menacee",
+                "verdict": "viable",
                 "qualite": {
                   "serie_incomplete": false,
                   "nb_annees": 11,
@@ -5481,7 +5483,7 @@
                 "gdd": 4089.4,
                 "jours_stress_thermique": 18.3,
                 "bilan_hydrique_mm": -93.4,
-                "verdict": "menacee",
+                "verdict": "viable",
                 "qualite": {
                   "serie_incomplete": false,
                   "nb_annees": 11,
@@ -5711,7 +5713,7 @@
                 "gdd": 2559.0,
                 "jours_stress_thermique": 42.2,
                 "bilan_hydrique_mm": -351.3,
-                "verdict": "non_viable",
+                "verdict": "menacee",
                 "qualite": {
                   "serie_incomplete": false,
                   "nb_annees": 11,
@@ -5725,7 +5727,7 @@
                 "gdd": 2424.8,
                 "jours_stress_thermique": 33.7,
                 "bilan_hydrique_mm": -340.0,
-                "verdict": "non_viable",
+                "verdict": "menacee",
                 "qualite": {
                   "serie_incomplete": false,
                   "nb_annees": 11,
@@ -5771,7 +5773,7 @@
                 "gdd": 2312.5,
                 "jours_stress_thermique": 32.3,
                 "bilan_hydrique_mm": -348.4,
-                "verdict": "non_viable",
+                "verdict": "menacee",
                 "qualite": {
                   "serie_incomplete": false,
                   "nb_annees": 11,
@@ -5785,7 +5787,7 @@
                 "gdd": 2191.0,
                 "jours_stress_thermique": 23.4,
                 "bilan_hydrique_mm": -285.2,
-                "verdict": "menacee",
+                "verdict": "viable",
                 "qualite": {
                   "serie_incomplete": false,
                   "nb_annees": 11,
@@ -5893,7 +5895,7 @@
                 "gdd": 2296.8,
                 "jours_stress_thermique": 3.3,
                 "bilan_hydrique_mm": -330.8,
-                "verdict": "viable",
+                "verdict": "menacee",
                 "qualite": {
                   "serie_incomplete": false,
                   "nb_annees": 11,
@@ -5907,7 +5909,7 @@
                 "gdd": 2189.5,
                 "jours_stress_thermique": 3.4,
                 "bilan_hydrique_mm": -267.7,
-                "verdict": "viable",
+                "verdict": "menacee",
                 "qualite": {
                   "serie_incomplete": false,
                   "nb_annees": 11,
@@ -5962,7 +5964,7 @@
                 "gdd": 4022.8,
                 "jours_stress_thermique": 19.4,
                 "bilan_hydrique_mm": -10.2,
-                "verdict": "menacee",
+                "verdict": "viable",
                 "qualite": {
                   "serie_incomplete": false,
                   "nb_annees": 11,
@@ -5976,7 +5978,7 @@
                 "gdd": 3929.1,
                 "jours_stress_thermique": 15.6,
                 "bilan_hydrique_mm": -25.8,
-                "verdict": "menacee",
+                "verdict": "viable",
                 "qualite": {
                   "serie_incomplete": false,
                   "nb_annees": 11,
@@ -6206,7 +6208,7 @@
                 "gdd": 2513.3,
                 "jours_stress_thermique": 38.4,
                 "bilan_hydrique_mm": -323.7,
-                "verdict": "non_viable",
+                "verdict": "menacee",
                 "qualite": {
                   "serie_incomplete": false,
                   "nb_annees": 11,
@@ -6220,7 +6222,7 @@
                 "gdd": 2342.6,
                 "jours_stress_thermique": 29.6,
                 "bilan_hydrique_mm": -293.3,
-                "verdict": "menacee",
+                "verdict": "viable",
                 "qualite": {
                   "serie_incomplete": false,
                   "nb_annees": 11,
@@ -6266,7 +6268,7 @@
                 "gdd": 2251.4,
                 "jours_stress_thermique": 29.5,
                 "bilan_hydrique_mm": -316.3,
-                "verdict": "menacee",
+                "verdict": "viable",
                 "qualite": {
                   "serie_incomplete": false,
                   "nb_annees": 11,
@@ -6280,7 +6282,7 @@
                 "gdd": 2116.2,
                 "jours_stress_thermique": 20.9,
                 "bilan_hydrique_mm": -232.5,
-                "verdict": "menacee",
+                "verdict": "viable",
                 "qualite": {
                   "serie_incomplete": false,
                   "nb_annees": 11,
@@ -6388,7 +6390,7 @@
                 "gdd": 2230.2,
                 "jours_stress_thermique": 3.3,
                 "bilan_hydrique_mm": -294.2,
-                "verdict": "viable",
+                "verdict": "menacee",
                 "qualite": {
                   "serie_incomplete": false,
                   "nb_annees": 11,
@@ -6402,7 +6404,7 @@
                 "gdd": 2101.5,
                 "jours_stress_thermique": 3.3,
                 "bilan_hydrique_mm": -205.4,
-                "verdict": "viable",
+                "verdict": "menacee",
                 "qualite": {
                   "serie_incomplete": false,
                   "nb_annees": 11,
@@ -6701,7 +6703,7 @@
                 "gdd": 2409.9,
                 "jours_stress_thermique": 27.3,
                 "bilan_hydrique_mm": -359.4,
-                "verdict": "menacee",
+                "verdict": "viable",
                 "qualite": {
                   "serie_incomplete": false,
                   "nb_annees": 11,
@@ -6715,7 +6717,7 @@
                 "gdd": 2359.3,
                 "jours_stress_thermique": 25.4,
                 "bilan_hydrique_mm": -333.6,
-                "verdict": "menacee",
+                "verdict": "viable",
                 "qualite": {
                   "serie_incomplete": false,
                   "nb_annees": 11,
@@ -6761,7 +6763,7 @@
                 "gdd": 2233.6,
                 "jours_stress_thermique": 23.8,
                 "bilan_hydrique_mm": -343.2,
-                "verdict": "menacee",
+                "verdict": "viable",
                 "qualite": {
                   "serie_incomplete": false,
                   "nb_annees": 11,
@@ -6775,7 +6777,7 @@
                 "gdd": 2143.3,
                 "jours_stress_thermique": 18.4,
                 "bilan_hydrique_mm": -278.0,
-                "verdict": "menacee",
+                "verdict": "viable",
                 "qualite": {
                   "serie_incomplete": false,
                   "nb_annees": 11,
@@ -6883,7 +6885,7 @@
                 "gdd": 2234.0,
                 "jours_stress_thermique": 4.4,
                 "bilan_hydrique_mm": -330.0,
-                "verdict": "viable",
+                "verdict": "menacee",
                 "qualite": {
                   "serie_incomplete": false,
                   "nb_annees": 11,
@@ -6933,7 +6935,7 @@
               }
             },
             "fourchette_valide": true,
-            "verdicts_concordants": true
+            "verdicts_concordants": false
           }
         }
       }
@@ -7026,7 +7028,7 @@
                 "gdd": 3451.0,
                 "jours_stress_thermique": 12.4,
                 "bilan_hydrique_mm": 217.4,
-                "verdict": "viable",
+                "verdict": "menacee",
                 "qualite": {
                   "serie_incomplete": false,
                   "nb_annees": 11,
@@ -7062,7 +7064,7 @@
               }
             },
             "fourchette_valide": true,
-            "verdicts_concordants": true
+            "verdicts_concordants": false
           }
         },
         "Maïs grain": {
@@ -7148,7 +7150,7 @@
                 "gdd": 2038.1,
                 "jours_stress_thermique": 2.2,
                 "bilan_hydrique_mm": -55.5,
-                "verdict": "menacee",
+                "verdict": "viable",
                 "qualite": {
                   "serie_incomplete": false,
                   "nb_annees": 11,
@@ -7184,7 +7186,7 @@
               }
             },
             "fourchette_valide": true,
-            "verdicts_concordants": false
+            "verdicts_concordants": true
           }
         },
         "Pomme de terre": {
@@ -7196,7 +7198,7 @@
                 "gdd": 2651.4,
                 "jours_stress_thermique": 49.4,
                 "bilan_hydrique_mm": -230.4,
-                "verdict": "non_viable",
+                "verdict": "menacee",
                 "qualite": {
                   "serie_incomplete": false,
                   "nb_annees": 11,
@@ -7210,7 +7212,7 @@
                 "gdd": 2427.7,
                 "jours_stress_thermique": 37.5,
                 "bilan_hydrique_mm": -198.6,
-                "verdict": "non_viable",
+                "verdict": "menacee",
                 "qualite": {
                   "serie_incomplete": false,
                   "nb_annees": 11,
@@ -7256,7 +7258,7 @@
                 "gdd": 2317.3,
                 "jours_stress_thermique": 31.8,
                 "bilan_hydrique_mm": -173.4,
-                "verdict": "non_viable",
+                "verdict": "menacee",
                 "qualite": {
                   "serie_incomplete": false,
                   "nb_annees": 11,
@@ -7270,7 +7272,7 @@
                 "gdd": 2166.5,
                 "jours_stress_thermique": 24.6,
                 "bilan_hydrique_mm": -95.2,
-                "verdict": "menacee",
+                "verdict": "viable",
                 "qualite": {
                   "serie_incomplete": false,
                   "nb_annees": 11,
@@ -7332,7 +7334,7 @@
                 "gdd": 2447.3,
                 "jours_stress_thermique": 6.6,
                 "bilan_hydrique_mm": -172.4,
-                "verdict": "viable",
+                "verdict": "menacee",
                 "qualite": {
                   "serie_incomplete": false,
                   "nb_annees": 11,
@@ -7368,7 +7370,7 @@
               }
             },
             "fourchette_valide": true,
-            "verdicts_concordants": true
+            "verdicts_concordants": false
           },
           "reference": {
             "modeles": [
@@ -7378,7 +7380,7 @@
                 "gdd": 2279.8,
                 "jours_stress_thermique": 3.0,
                 "bilan_hydrique_mm": -126.9,
-                "verdict": "viable",
+                "verdict": "menacee",
                 "qualite": {
                   "serie_incomplete": false,
                   "nb_annees": 11,
@@ -7392,7 +7394,7 @@
                 "gdd": 2134.8,
                 "jours_stress_thermique": 3.9,
                 "bilan_hydrique_mm": -32.5,
-                "verdict": "viable",
+                "verdict": "menacee",
                 "qualite": {
                   "serie_incomplete": false,
                   "nb_annees": 11,
@@ -7447,7 +7449,7 @@
                 "gdd": 5003.1,
                 "jours_stress_thermique": 42.3,
                 "bilan_hydrique_mm": -164.4,
-                "verdict": "non_viable",
+                "verdict": "menacee",
                 "qualite": {
                   "serie_incomplete": false,
                   "nb_annees": 11,
@@ -7461,7 +7463,7 @@
                 "gdd": 4917.6,
                 "jours_stress_thermique": 37.9,
                 "bilan_hydrique_mm": -148.3,
-                "verdict": "non_viable",
+                "verdict": "menacee",
                 "qualite": {
                   "serie_incomplete": false,
                   "nb_annees": 11,
@@ -7507,7 +7509,7 @@
                 "gdd": 4540.8,
                 "jours_stress_thermique": 31.6,
                 "bilan_hydrique_mm": 18.7,
-                "verdict": "non_viable",
+                "verdict": "menacee",
                 "qualite": {
                   "serie_incomplete": false,
                   "nb_annees": 11,
@@ -7557,7 +7559,7 @@
               }
             },
             "fourchette_valide": true,
-            "verdicts_concordants": false
+            "verdicts_concordants": true
           }
         },
         "Maïs grain": {
@@ -7691,7 +7693,7 @@
                 "gdd": 3127.7,
                 "jours_stress_thermique": 75.0,
                 "bilan_hydrique_mm": -439.3,
-                "verdict": "non_viable",
+                "verdict": "menacee",
                 "qualite": {
                   "serie_incomplete": false,
                   "nb_annees": 11,
@@ -7705,7 +7707,7 @@
                 "gdd": 2985.7,
                 "jours_stress_thermique": 66.9,
                 "bilan_hydrique_mm": -362.0,
-                "verdict": "non_viable",
+                "verdict": "menacee",
                 "qualite": {
                   "serie_incomplete": false,
                   "nb_annees": 11,
@@ -7751,7 +7753,7 @@
                 "gdd": 2844.4,
                 "jours_stress_thermique": 59.6,
                 "bilan_hydrique_mm": -328.9,
-                "verdict": "non_viable",
+                "verdict": "menacee",
                 "qualite": {
                   "serie_incomplete": false,
                   "nb_annees": 11,
@@ -7765,7 +7767,7 @@
                 "gdd": 2667.0,
                 "jours_stress_thermique": 43.7,
                 "bilan_hydrique_mm": -327.6,
-                "verdict": "non_viable",
+                "verdict": "menacee",
                 "qualite": {
                   "serie_incomplete": false,
                   "nb_annees": 11,
@@ -7827,7 +7829,7 @@
                 "gdd": 3091.2,
                 "jours_stress_thermique": 19.0,
                 "bilan_hydrique_mm": -335.7,
-                "verdict": "menacee",
+                "verdict": "viable",
                 "qualite": {
                   "serie_incomplete": false,
                   "nb_annees": 11,
@@ -7863,7 +7865,7 @@
               }
             },
             "fourchette_valide": true,
-            "verdicts_concordants": true
+            "verdicts_concordants": false
           },
           "reference": {
             "modeles": [
@@ -7873,7 +7875,7 @@
                 "gdd": 2898.6,
                 "jours_stress_thermique": 15.5,
                 "bilan_hydrique_mm": -295.4,
-                "verdict": "menacee",
+                "verdict": "viable",
                 "qualite": {
                   "serie_incomplete": false,
                   "nb_annees": 11,
@@ -7923,7 +7925,7 @@
               }
             },
             "fourchette_valide": true,
-            "verdicts_concordants": false
+            "verdicts_concordants": true
           }
         }
       }
