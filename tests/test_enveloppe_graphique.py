@@ -168,7 +168,7 @@ def test_mention_repere_absent_dans_le_texte_la_legende_et_la_phrase():
     t = _texte(_rendre(ph))
     assert "Le modèle repère MRI est indisponible : aucune valeur repère n'est affichée." in t
     assert "(repère MRI indisponible)" in t
-    assert "Repère MRI (tirets)" not in t   # la légende ne promet pas une courbe absente
+    assert "MRI (Japon), modèle de référence, le plus complet (tirets)" not in t   # la légende ne promet pas une courbe absente
 
 
 # --- aria-label du canvas --------------------------------------------------------------------------------------
@@ -195,8 +195,11 @@ def test_chaque_bloc_a_son_aria_label_pret_pour_le_javascript():
 
 def test_legende_dit_le_style_de_trait_en_toutes_lettres_et_rappelle_la_projection():
     t = _texte(_rendre(_deux()))
-    assert "Maximum (trait continu)" in t and "Repère MRI (tirets)" in t and "Minimum (pointillés)" in t
+    assert "Maximum (trait continu)" in t and "MRI (Japon), modèle de référence, le plus complet (tirets)" in t and "Minimum (pointillés)" in t
     assert "projections" in t and "pas des prédictions" in t
+    html = _rendre(_deux())
+    assert html.index("Maximum (trait continu)") < html.index('id="graphique-evolution-incertitude"')
+    assert html.index("Minimum (pointillés)") < html.index('id="graphique-fourchettes-horizons"')
 
 
 # --- Palette : styles du graphique d'évolution -----------------------------------------------------------------

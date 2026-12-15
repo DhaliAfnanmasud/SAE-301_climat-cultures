@@ -99,16 +99,12 @@ entre {{ nombre(v.min) }} et {{ nombre(v.max) }} {{ unite }} selon les modèles 
   {% endif %}
 
   <figure class="mt-3 mb-0">
-    <div class="position-relative" style="height: 360px">
-      {{ caller(labels[defaut]) }}
-    </div>
-    <p id="repli-evolution" class="text-muted" hidden>Graphique indisponible. Les données restent consultables dans les tableaux.</p>
-    <figcaption class="small mt-2">
+    <figcaption class="small mb-2">
       <span class="d-block">Lecture : la zone colorée va du minimum au maximum donnés par les modèles.</span>
       <span class="d-flex flex-wrap gap-3 mt-1">
         <span><span style="color: #c62828" aria-hidden="true">◆</span> Maximum (trait continu)</span>
         {% if vu.repere %}
-        <span><span style="color: #2e7d32" aria-hidden="true">○</span> Repère MRI (tirets)</span>
+        <span><span style="color: #2e7d32" aria-hidden="true">○</span> MRI (Japon), modèle de référence, le plus complet (tirets)</span>
         {% endif %}
         <span><span style="color: #1565c0" aria-hidden="true">▲</span> Minimum (pointillés)</span>
         {% if vu.unique %}
@@ -117,6 +113,10 @@ entre {{ nombre(v.min) }} et {{ nombre(v.max) }} {{ unite }} selon les modèles 
       </span>
       <span class="d-block text-muted mt-1">Ce sont des projections issues de modèles climatiques, pas des prédictions.</span>
     </figcaption>
+    <div class="position-relative" style="height: 360px">
+      {{ caller(labels[defaut]) }}
+    </div>
+    <p id="repli-evolution" class="text-muted" hidden>Graphique indisponible. Les données restent consultables dans les tableaux.</p>
   </figure>
 
   {# Comparaison des fourchettes horizon par horizon : une barre du minimum au maximum par horizon (JavaScript de DEV B). #}

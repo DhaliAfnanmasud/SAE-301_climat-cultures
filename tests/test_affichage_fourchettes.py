@@ -70,6 +70,8 @@ def test_affichage_deux_modeles():
     assert "104,1" in html
     assert "Repère MRI" in html
     assert "2 modèles utilisés" in html
+    assert "MRI (Japon), modèle de référence, le plus complet" in html
+    assert html.index("▲") < html.index('class="graphique-fourchette"')
 
 
 def test_affichage_un_seul_modele():

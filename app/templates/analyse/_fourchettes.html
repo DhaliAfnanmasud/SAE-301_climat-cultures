@@ -17,9 +17,7 @@ utilisés pour l'accessibilité des cartes #} {% set identifiants = { "jours_gel
   plus complet. Les autres modèles servent à montrer l'écart possible autour de
   cette valeur.
 </p>
-{% endif %}
-
-{% if modeles_en_echec|default([]) %}
+{% endif %} {% if modeles_en_echec|default([]) %}
 <div class="alert alert-warning" role="status">
   Modèles indisponibles : {{ modeles_en_echec|join(', ') }}. Les résultats
   reposent uniquement sur les modèles disponibles.
@@ -29,6 +27,26 @@ utilisés pour l'accessibilité des cartes #} {% set identifiants = { "jours_gel
   Le modèle repère MRI est indisponible. Aucune valeur repère ne peut être
   affichée.
 </p>
+{% endif %} {# Légende commune aux graphiques #} {% if
+fourchette.fourchette_valide %}
+<div class="d-flex flex-wrap gap-3 small mb-3">
+  <span>
+    <span style="color: #1565c0" aria-hidden="true">▲</span>
+    Minimum
+  </span>
+
+  {% if fourchette.repere_present %}
+  <span>
+    <span style="color: #2e7d32" aria-hidden="true">○</span>
+    MRI (Japon), modèle de référence, le plus complet
+  </span>
+  {% endif %}
+
+  <span>
+    <span style="color: #c62828" aria-hidden="true">◆</span>
+    Maximum
+  </span>
+</div>
 {% endif %}
 
 <div class="row g-3">
@@ -97,9 +115,7 @@ utilisés pour l'accessibilité des cartes #} {% set identifiants = { "jours_gel
 
         {% elif valeur.nb_modeles == 1 %} {# Une seule valeur : impossible de
         comparer #}
-        <div class="fs-4 fw-bold">
-          {{ valeur.min|nombre_fr }}
-        </div>
+        <div class="fs-4 fw-bold">{{ valeur.min|nombre_fr }}</div>
 
         <div class="text-muted small">{{ unite }}</div>
 
@@ -123,27 +139,6 @@ utilisés pour l'accessibilité des cartes #} {% set identifiants = { "jours_gel
 
   {% endfor %}
 </div>
-
-{# Légende commune aux graphiques #} {% if fourchette.fourchette_valide %}
-<div class="d-flex flex-wrap gap-3 small mt-3">
-  <span>
-    <span style="color: #1565c0" aria-hidden="true">▲</span>
-    Minimum
-  </span>
-
-  {% if fourchette.repere_present %}
-  <span>
-    <span style="color: #2e7d32" aria-hidden="true">○</span>
-    Repère MRI
-  </span>
-  {% endif %}
-
-  <span>
-    <span style="color: #c62828" aria-hidden="true">◆</span>
-    Maximum
-  </span>
-</div>
-{% endif %}
 
 <p class="text-muted small mt-3">
   Les fourchettes représentent les écarts entre les modèles climatiques étudiés.
