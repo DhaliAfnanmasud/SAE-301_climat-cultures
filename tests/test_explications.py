@@ -70,3 +70,28 @@ def test_periode_pour_toutes_les_cultures_du_module(partial):
         debut, fin = saison if saison else (None, None)
         t = texte(partial.periode(debut, fin))
         assert t.startswith("Calculé ") and t.endswith("."), (id_culture, t)
+
+
+
+SEUILS_MAIS = {"gdd_maturite": 1600, "seuil_gel": 0, "gel_tolere": 3, "seuil_stress": 35, "stress_tolere": 18}
+
+
+def test_seuils_affiches_sous_les_indicateurs(partial):
+    assert "à partir de 35 °C" in texte(partial.explication("jours_stress_thermique", "x", SEUILS_MAIS))
+    assert "Jusqu'à 18 jours par an" in texte(partial.explication("jours_stress_thermique", "x", SEUILS_MAIS))
+    assert "gel sous 0 °C" in texte(partial.explication("jours_gel", "x", SEUILS_MAIS))
+    assert "Jusqu'à 3 jours par an" in texte(partial.explication("jours_gel", "x", SEUILS_MAIS))
+
+
+def test_gel_sans_tolerance(partial):
+    seuils = {**SEUILS_MAIS, "gel_tolere": 0}
+    assert "Aucun jour de gel toléré" in texte(partial.explication("jours_gel", "x", seuils))
+
+
+def test_pas_de_seuil_pour_le_bilan_ni_sans_seuils(partial):
+    assert "Seuil de cette culture" not in texte(partial.explication("bilan_hydrique_mm", "x", SEUILS_MAIS))
+    assert "Seuil de cette culture" not in texte(partial.explication("jours_gel", "x"))
+
+
+def test_verdict_dit_que_seul_le_gdd_rend_non_viable(partial):
+    assert "Seul le manque de chaleur peut rendre la culture « non viable »" in texte(partial.explication_verdict())

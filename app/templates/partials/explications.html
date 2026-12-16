@@ -10,10 +10,11 @@
   Tous les indicateurs sont calculés sur la SAISON de la culture (colza : septembre à juillet),
   année par année, puis moyennés par an.
 
-  Verdict (règle v2, PROPOSITION à valider ; version_calcul « j4.3-verdict-gel ») : le pire de trois critères.
-    - chaleur : GDD < GDD de maturité -> non viable ; GDD < maturité + 10 % -> menacée
-    - stress  : jours de stress <= 15 -> viable, <= 30 -> menacée, au-delà -> non viable
-    - gel     : jours de gel > 2 -> menacée (jamais non viable)
+  Verdict (règle finale ; version_calcul « j4.5-seuils-calibres ») : le pire de trois critères, seuils propres à chaque culture.
+    - chaleur : GDD < GDD de maturité -> non viable ; GDD < maturité + 0,84 écart-type -> menacée (au plus 1 année sur 5 ratée)
+    - stress  : jours de stress <= jours tolérés -> viable, au-delà -> menacée (jamais non viable)
+    - gel     : jours de gel <= jours tolérés -> viable, au-delà -> menacée (jamais non viable)
+  Les valeurs affichées viennent de app/services/seuils.py (lues dans le module de calcul de DATA).
   Le bilan hydrique n'entre pas dans le verdict.
   Si la règle change, mettre à jour explication_verdict().
 
@@ -40,16 +41,30 @@
 } %}
 
 {# Explication d'un indicateur ; « identifiant » sert à relier le texte à sa carte (aria-describedby). #}
-{% macro explication(cle, identifiant) %}
+{% macro explication(cle, identifiant, seuils=none) %}
 <p class="small text-muted mb-0 mt-2" id="{{ identifiant }}">
   {{ EXPLICATIONS[cle].phrase }}
   <span class="d-block fw-semibold">{{ EXPLICATIONS[cle].sens }}</span>
+  {% if seuils %}{{ seuil(cle, seuils) }}{% endif %}
 </p>
+{% endmacro %}
+
+{# Seuils de la culture pour un indicateur (rien pour le bilan hydrique, qui n'entre pas dans le verdict). #}
+{% macro seuil(cle, seuils) %}
+{%- if cle == 'jours_gel' -%}
+<span class="d-block mt-1">Seuil de cette culture : gel sous {{ seuils.seuil_gel }} °C.
+{% if seuils.gel_tolere == 0 %}Aucun jour de gel toléré : dès qu'il y en a, la culture est menacée.
+{%- else %}Jusqu'à {{ seuils.gel_tolere }} jour{{ 's' if seuils.gel_tolere > 1 }} par an, elle reste viable ; au-delà, elle est menacée.{% endif %}</span>
+{%- elif cle == 'gdd' -%}
+<span class="d-block mt-1">Besoin de cette culture : {{ seuils.gdd_maturite|nombre_fr(0) }} °C·jour par an pour arriver à maturité. En dessous, elle est non viable.</span>
+{%- elif cle == 'jours_stress_thermique' -%}
+<span class="d-block mt-1">Seuil de cette culture : stress à partir de {{ seuils.seuil_stress }} °C. Jusqu'à {{ seuils.stress_tolere }} jours par an, elle reste viable ; au-delà, elle est menacée.</span>
+{%- endif -%}
 {% endmacro %}
 
 {# Explication du verdict #}
 {% macro explication_verdict() %}
-Le verdict résume trois points : la culture reçoit-elle assez de chaleur pour arriver à maturité (avec une marge de sécurité), combien de jours de chaleur excessive subit-elle, et combien de jours de gel dangereux ? Le point le plus défavorable décide, et le gel peut au plus rendre la culture « menacée ». Le bilan hydrique n'entre pas dans le verdict, car l'irrigation reste possible.
+Le verdict résume trois points, avec des seuils propres à chaque culture (indiqués sous chaque indicateur) : la culture reçoit-elle assez de chaleur pour arriver à maturité, combien de jours de chaleur excessive subit-elle, et combien de jours de gel ? Le point le plus défavorable décide. Seul le manque de chaleur peut rendre la culture « non viable » ; le stress thermique et le gel peuvent au plus la rendre « menacée ». Pour être « viable », la chaleur doit suffire au moins quatre années sur cinq. Le bilan hydrique n'entre pas dans le verdict, car l'irrigation reste possible.
 {% endmacro %}
 
 {# Période de calcul, à partir de mois_debut / mois_fin du résultat (None = année entière).

@@ -113,6 +113,8 @@ def test_resultat_affiche_le_choix_le_graphique_et_les_indicateurs():
     assert "Verdict : Viable" in page and "alert-success" in page
     assert "bientôt disponible" not in page
     assert "Nouvelle analyse" in page and 'href="/analyse/"' in page
+    assert "1\u202f600 °C·jour par an pour arriver à maturité" in page
+    assert "Jusqu'à 18 jours par an" in page
 
 
 def test_bilan_hydrique_absent_affiche_non_disponible():
