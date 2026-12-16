@@ -66,12 +66,6 @@ def faq():
 def contact():
     return render_template('main/contact.html')
 
-
-@main_bp.route('/assistance')
-def assistance():
-    return render_template('main/assistance.html')
-
-
 @main_bp.route('/rgpd')
 def rgpd():
     return render_template('main/rgpd.html')

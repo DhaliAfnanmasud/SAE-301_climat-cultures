@@ -6,12 +6,102 @@
 <div class="container py-5">
     <h1>Foire aux questions</h1>
 
-    <div class="alert alert-info mt-4" role="status">
-        <i class="bi bi-cone-striped" aria-hidden="true"></i>
-        Cette page est en cours de construction.
-    </div>
+    <p class="text-muted mt-3">
+        Les réponses aux questions les plus fréquentes sur l'application et ses résultats.
+    </p>
 
-    <a href="{{ url_for('main.home') }}" class="btn btn-outline-secondary">
+    <h2 class="h4 mt-5">Les données</h2>
+
+    <h3 class="h6 mt-4">D'où viennent les données climatiques ?</h3>
+    <p>
+        Elles viennent de l'API <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a>
+        (licence CC BY 4.0), qui donne accès à des projections climatiques du programme international CMIP6,
+        avec une précision d'environ 10 km. Pour chaque commune, l'application récupère les températures et les
+        précipitations jour par jour, puis calcule les indicateurs sur la saison de la culture.
+    </p>
+
+    <h3 class="h6 mt-4">Pourquoi comparer deux modèles climatiques ?</h3>
+    <p>
+        Un modèle climatique est un programme qui simule le climat futur. Chaque équipe de recherche fait des
+        choix différents, donc deux modèles ne donnent jamais exactement les mêmes chiffres. Afficher un seul
+        chiffre donnerait une fausse impression de certitude : l'application montre donc une fourchette entre
+        deux modèles, MRI (Japon) et CMCC (Italie). L'écart entre les deux mesure l'incertitude des projections.
+    </p>
+
+    <h3 class="h6 mt-4">Qu'est-ce que le repère MRI ?</h3>
+    <p>
+        MRI est le modèle de l'Institut de recherche météorologique du Japon. C'est le plus complet des modèles
+        disponibles sur Open-Meteo : nous l'utilisons donc comme valeur de référence, et l'autre modèle sert à
+        montrer l'écart possible autour de cette valeur.
+    </p>
+
+    <h3 class="h6 mt-4">Les résultats sont-ils des prévisions ?</h3>
+    <p>
+        Non. Ce sont des projections, calculées selon un scénario d'émissions de gaz à effet de serre élevé.
+        Elles indiquent une tendance (par exemple « plus de jours de forte chaleur en 2050 »), pas le temps
+        qu'il fera une année précise. Les valeurs sont des moyennes par an sur des périodes d'environ dix ans.
+    </p>
+
+    <h2 class="h4 mt-5">Les résultats</h2>
+
+    <h3 class="h6 mt-4">Que veulent dire les quatre indicateurs ?</h3>
+    <ul>
+        <li><strong>Jours de gel</strong> : nombre moyen de jours par an où la température descend sous le seuil de gel que la culture supporte.</li>
+        <li><strong>Degrés-jours (GDD)</strong> : la chaleur utile à la croissance, cumulée sur la saison. Chaque culture a besoin d'un minimum pour arriver à maturité.</li>
+        <li><strong>Jours de stress thermique</strong> : nombre moyen de jours par an où il fait trop chaud pour la culture.</li>
+        <li><strong>Bilan hydrique</strong> : la pluie reçue moins l'eau perdue par évaporation. Négatif, il manque de l'eau et une irrigation peut être nécessaire.</li>
+    </ul>
+    <p>Tous sont calculés sur la saison de la culture (par exemple d'avril à octobre pour le maïs), puis moyennés par an.</p>
+
+    <h3 class="h6 mt-4">Comment le verdict est-il décidé ?</h3>
+    <p>
+        Le verdict regarde trois critères : la chaleur (GDD), le stress thermique et le gel. Chacun donne
+        un résultat, et le plus défavorable des trois décide. Seul un manque de chaleur peut
+        rendre une culture « non viable » : si elle ne reçoit pas assez de chaleur, elle n'arrive pas à
+        maturité. Pour être « viable », la chaleur doit suffire au moins quatre années sur cinq.
+        Le bilan hydrique n'entre pas dans le verdict, car l'irrigation reste possible.
+    </p>
+
+    <h3 class="h6 mt-4">D'où viennent les seuils de chaque culture ?</h3>
+    <p>
+        Les températures de gel et de stress et les besoins en chaleur viennent de références agronomiques
+        (instituts techniques comme ARVALIS ou Terres Inovia). Le nombre de jours tolérés a été calculé par
+        l'équipe à partir du climat actuel des communes situées dans les zones où chaque culture est déjà
+        produite : une culture est « menacée » quand elle subit plus de jours difficiles que ce que ces
+        communes connaissent neuf années sur dix aujourd'hui. Les seuils de la culture choisie sont affichés
+        sous chaque indicateur, sur la page de résultats.
+    </p>
+
+    <h3 class="h6 mt-4">Pourquoi les deux modèles donnent-ils parfois des verdicts différents ?</h3>
+    <p>
+        Quand une valeur est proche d'un seuil, un modèle peut la placer juste en dessous et l'autre juste au-dessus.
+        L'application affiche alors « les modèles divergent », avec le verdict le plus favorable et le moins favorable.
+        Cela signifie que l'avenir de la culture à cet endroit est incertain : le résultat est à lire avec prudence.
+    </p>
+
+    <h2 class="h4 mt-5">Vos données personnelles</h2>
+
+    <h3 class="h6 mt-4">Faut-il créer un compte ?</h3>
+    <p>
+        Non. Toutes les analyses sont accessibles sans compte. Le compte est facultatif.
+    </p>
+
+    <h3 class="h6 mt-4">Quelles données gardez-vous sur moi ?</h3>
+    <p>
+        Si vous créez un compte : votre adresse e-mail, votre mot de passe sous forme d'empreinte (personne ne
+        peut le lire), la date de votre consentement et la date de création du compte. Les résultats d'analyse
+        enregistrés en base ne contiennent aucune donnée personnelle. Tout est détaillé dans la
+        <a href="{{ url_for('main.rgpd') }}">politique de confidentialité</a>.
+    </p>
+
+    <h3 class="h6 mt-4">Comment récupérer ou supprimer mes données ?</h3>
+    <p>
+        Depuis la page <a href="{{ url_for('auth.mon_compte') }}">Mon compte</a>, une fois connecté, vous pouvez
+        télécharger toutes vos données dans un fichier, ou supprimer votre compte en quelques clics.
+        Pour toute autre demande, écrivez-nous depuis la page <a href="{{ url_for('main.contact') }}">Contact</a>.
+    </p>
+
+    <a href="{{ url_for('main.home') }}" class="btn btn-outline-secondary mt-4">
         <i class="bi bi-arrow-left" aria-hidden="true"></i> Retour à l'accueil
     </a>
 </div>

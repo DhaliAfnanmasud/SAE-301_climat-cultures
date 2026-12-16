@@ -9,7 +9,7 @@ import pytest
 from app import create_app
 
 CSS = (Path(__file__).resolve().parent.parent / "app" / "static" / "css" / "style.css").read_text(encoding="utf-8")
-PAGES = ["/", "/carte", "/faq", "/contact", "/assistance", "/rgpd", "/compte/connexion", "/compte/inscription"]
+PAGES = ["/", "/carte", "/faq", "/contact", "/rgpd", "/compte/connexion", "/compte/inscription"]
 
 
 class _Analyse(HTMLParser):

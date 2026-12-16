@@ -112,7 +112,7 @@ def test_le_mot_de_passe_n_est_jamais_stocke_en_clair(client):
 
 # --- Pas de lien mort, pas de formulaire sans protection ------------------------------------------------------------------------
 
-PAGES_A_PARCOURIR = ["/", "/rgpd", "/faq", "/contact", "/assistance", "/compte/inscription", "/compte/connexion"]
+PAGES_A_PARCOURIR = ["/", "/rgpd", "/faq", "/contact", "/compte/inscription", "/compte/connexion"]
 
 
 def _liens_internes(html):
