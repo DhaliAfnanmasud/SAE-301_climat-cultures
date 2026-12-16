@@ -61,13 +61,6 @@
   {# Indicateurs calculés par le module de DATA #}
   <h2 class="h4 mt-5">Indicateurs agroclimatiques</h2>
 
-  {% if resultat_reutilise %}
-  <div class="alert alert-info" role="status">
-    Résultats récupérés depuis la base de données. Aucun nouveau calcul n'a été
-    nécessaire.
-  </div>
-  {% endif %}
-
   <p class="text-muted">
     Valeurs moyennes par an sur l'horizon choisi ({{ indicateurs.nb_annees }}
     année{{ 's' if indicateurs.nb_annees > 1 }} prise{{ 's' if

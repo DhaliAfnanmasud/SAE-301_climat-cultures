@@ -275,7 +275,6 @@ def resultat():
         nom_culture=culture_ref["nom"],
         seuils=seuils_culture(culture_ref["id_culture"]),
         libelle_horizon=horizon_ref["libelle"],
-        resultat_reutilise=all(r["reutilise"] for r in choisie["resultats"]),
         nb_jours=len(series) if series else None,
         donnees=agreger_par_mois(series) if series else None,
         # Comparaison des modèles, pour l'horizon choisi.
