@@ -57,7 +57,7 @@
     - Décalage des zones de culture en 2050 : vue `Vue_Decalage_2050` (synthèse par culture et détail des communes qui changent), export `donnees_decalage_2050.json` pour la page DEV et 8 images régénérées avec la règle finale ;
     - Tests RGPD (0 donnée personnelle, consentement, effacement et anonymisation d'un compte), fichiers SQL et documentation de conception RGPD mis à jour.
 - En cours / non fait :
-  - `[à compléter par DATA, si quelque chose reste à faire]`
+  - Rien : tout ce qui était prévu côté DATA est terminé.
 
 ### 👥 Intégration commune
 
@@ -135,7 +135,7 @@ La démonstration ci-dessous est prête et vérifiée sur la version en ligne (1
 - **Avancement par rapport aux objectifs du sprint :** DATA : tout ce qui était prévu est fait, y compris la règle de verdict finale et le décalage des zones 2050. DEV : J4.1, J4.2 et J4.3 réalisés (comptes, sécurité, comparaison des modèles, graphiques accessibles avec Lighthouse Accessibilité à 100, RGPD, page Zones 2050, intégration de la règle finale, finitions et pages d'information) ; version finale déployée et vérifiée en ligne le 17/12/2026 ; démonstration prête sur la version en ligne.
 - **Tests :** suite `pytest` dans `tests/` : 489 tests, tous passent (exécution du 17/12/2026).
 - **Accessibilité :** Lighthouse, catégorie Accessibilité, page résultat : 100 en desktop et 100 en mobile (pas de score « avant » mesuré en accessibilité ; SEO à 91 avant le J4.2).
-- **🌱 Usage IA sur le sprint :** ≈ 96 000 tokens côté DATA (estimation d'après le journal IA) `[à remplacer par le vrai chiffre / budget restant]`. Côté DEV : voir les journaux IA individuels ; les tokens ne sont pas mesurables dans notre usage et sont indiqués comme « non mesurable ».
+- **🌱 Usage IA sur le sprint :** ≈ 180 000 tokens côté DATA (estimation d'après le journal IA du sprint 2, pas un relevé de l'outil). Côté DEV : voir les journaux IA individuels ; les tokens ne sont pas mesurables dans notre usage et sont indiqués comme « non mesurable ».
 
 ## 6. Plan du prochain sprint (J5)
 
