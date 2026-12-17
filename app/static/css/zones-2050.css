@@ -33,19 +33,32 @@
   line-height: 1;
   cursor: pointer;
 }
-.marqueur-zone:hover,
-.marqueur-zone:focus-visible,
-.marqueur-zone[aria-pressed="true"] {
+button.marqueur-zone:hover,
+button.marqueur-zone:focus-visible,
+button.marqueur-zone[aria-pressed="true"] {
   outline: 3px solid #213d2d;
   outline-offset: 2px;
   z-index: 2;
 }
-.symbole-zone { font-size: 1.15rem; font-weight: bold; }
-.zone-amelioration { color: #2e7d32; }
-.zone-stable { color: #1565c0; }
-.zone-degradation { color: #c62828; }
-.zone-divergence { color: #805900; }
-.zone-donnees_insuffisantes { color: #495057; }
+.symbole-zone {
+  font-size: 1.15rem;
+  font-weight: bold;
+}
+.zone-amelioration {
+  color: #2e7d32;
+}
+.zone-stable {
+  color: #1565c0;
+}
+.zone-degradation {
+  color: #c62828;
+}
+.zone-divergence {
+  color: #805900;
+}
+.zone-donnees_insuffisantes {
+  color: #495057;
+}
 
 /* Noms décalés autour des points, sans déplacer les positions géographiques. */
 .etiquette-zone {
