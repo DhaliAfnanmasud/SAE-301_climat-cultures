@@ -99,8 +99,7 @@ fourchette.fourchette_valide %}
         <p class="small mb-1">
           Écart entre modèles :
           <strong>
-            {{ ('%.1f' % (valeur.max|float - valeur.min|float))|replace('.',
-            ',') }}
+            {{ (valeur.max|float - valeur.min|float)|nombre_fr }}
           </strong>
           {{ unite }}
         </p>
@@ -132,7 +131,7 @@ fourchette.fourchette_valide %}
         </p>
 
         {% endif %} {# Explication de l'indicateur fournie par DEV C #} {{
-        explication(cle, "aide-" ~ identifiants[cle]) }}
+        explication(cle, "aide-" ~ identifiants[cle], seuils|default(none)) }}
       </div>
     </div>
   </div>

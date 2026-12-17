@@ -113,6 +113,8 @@ def test_resultat_affiche_le_choix_le_graphique_et_les_indicateurs():
     assert "Verdict : Viable" in page and "alert-success" in page
     assert "bientôt disponible" not in page
     assert "Nouvelle analyse" in page and 'href="/analyse/"' in page
+    assert "1\u202f600 °C·jour par an pour arriver à maturité" in page
+    assert "Jusqu'à 18 jours par an" in page
 
 
 def test_bilan_hydrique_absent_affiche_non_disponible():
@@ -490,7 +492,7 @@ def test_resultat_existant_evite_api_et_calcul():
 
     page = reponse.get_data(as_text=True)
 
-    assert "Résultats récupérés depuis la base de données" in page
+    assert "Résultats récupérés depuis la base de données" not in page
     assert "Verdict : Viable" in page
     assert "1\u202f800,0" in page
 
@@ -522,7 +524,7 @@ def test_resultat_reutilise_conserve_le_graphique():
 
     page = reponse.get_data(as_text=True)
 
-    assert "Résultats récupérés depuis la base de données" in page
+    assert "Résultats récupérés depuis la base de données" not in page
     assert "graphique-climat" in page
     assert "Verdict : Viable" in page
 
@@ -630,10 +632,8 @@ def test_reutilisation_entre_deux_visiteurs():
     page_a = reponse_a.get_data(as_text=True)
     page_b = reponse_b.get_data(as_text=True)
 
-    message = "Résultats récupérés depuis la base de données"
-
-    assert message in page_a
-    assert message in page_b
+    assert "Verdict : Viable" in page_a
+    assert "Verdict : Viable" in page_b
 
     # Les deux recherches utilisent uniquement les quatre dimensions.
     assert mock_lecture.call_count == 2

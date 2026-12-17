@@ -15,6 +15,7 @@ from app.services.references import lire_commune, lire_culture, lire_horizon, li
 from app.services.session_id import obtenir_id_session
 from app.services.indicateurs import lire_indicateurs
 from app.services.openmeteo_client import lire_series_cache, recuperer_climat, transformer_reponse
+from app.services.seuils import seuils_culture
 
 # Modèles comparés : 1 = MRI (repère, en premier), 2 = CMCC.
 MODELES_COMPARES = [1, 2]
@@ -272,8 +273,8 @@ def resultat():
         classe_verdict=classe_verdict,
         nom_commune=commune_ref["nom"],
         nom_culture=culture_ref["nom"],
+        seuils=seuils_culture(culture_ref["id_culture"]),
         libelle_horizon=horizon_ref["libelle"],
-        resultat_reutilise=all(r["reutilise"] for r in choisie["resultats"]),
         nb_jours=len(series) if series else None,
         donnees=agreger_par_mois(series) if series else None,
         # Comparaison des modèles, pour l'horizon choisi.
