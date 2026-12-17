@@ -1,10 +1,10 @@
-# Contrat d'Interface DEV ⇄ DATA — SAÉ 3.01 (Climat & Cultures)
+# Contrat d'interface DEV ⇄ DATA : SAÉ 3.01 (Climat & Cultures)
 
-**Version :** 1.10
-**Date :** 10/12/2026
+**Version :** 2.0
+**Date :** 17/12/2026
 **Jalon :** Jalon 2 (Semaine 41, mis à jour en S45), complété en Jalon 3 (S47) pour l'intégration, puis en Jalon 4.1 (S49) et 4.2 (S50), puis 4.3 (S51)
 **Format retenu :** JSON ➔ JSON
-**Statut :** format J4.3 convenu entre DEV B et DATA le 10/12/2026 ; export réel à vérifier.
+**Statut :** règle de verdict finale (`j4.5-seuils-calibres`) validée par DATA et intégrée par DEV ; export J4.3 réel intégré (64 couples commune/culture).
 
 ### Historique des versions
 
@@ -20,8 +20,8 @@
 | 1.7 | 30/11/2026 | La session sort du grain de `Fact_Indicateur` (retour du prof, jalon 2) : la contrainte devient `uq_fait_grain` sur (commune, culture, horizon, modèle). Une ligne est partagée entre tous les visiteurs. Règle 2.3 et écriture en base (3.3) mises à jour. Anciens doublons de test supprimés en base. |
 | 1.8 | 01/12/2026 | Décision RGPD sur la ligne partagée (2.3, 3.3) : DEV n'écrit plus aucune identité dans `Fact_Indicateur`. `id_session` et `id_utilisateur` sont neutralisés (`''` et `NULL`) avant `ecrire_fact` ; la table ne contient plus aucune donnée personnelle. Les deux champs restent dans le payload d'entrée (inchangé). À faire côté DATA : clé étrangère, nettoyage des anciennes lignes, requêtes RGPD (2.3). |
 | 1.9 | 03/12/2026 | Comparaison de plusieurs modèles climatiques (J4.2). DEV appelle le module une fois par modèle de `MODELES_COMPARES` (MRI repère, CMCC) et pour chaque horizon de `Dim_Temps` ; un modèle en échec n'empêche pas les autres (3.4). Les nombres relus dans `Fact_Indicateur` sont convertis en `float` (3.5). Une seule version du calcul doit écrire dans la base partagée (3.5). Nouvelle fonction DATA `calculer_fourchette` : min, max et repère par indicateur (3.6). Variables envoyées à la page résultat : annexe A (DEV uniquement). |
-
 | 1.10 | 10/12/2026 | Ajout du flux DATA ➔ DEV pour le décalage des zones de culture à l’horizon 2050 (section 3.7) : export JSON, verdicts par modèle, évolution globale, fourchettes et qualité des données. |
+| 2.0 | 17/12/2026 | Règle de verdict finale de DATA (`version_calcul` = `j4.5-seuils-calibres`, section 4.2) : seuils de stress et de gel propres à chaque culture, calibrés sur les zones de production ; seul le manque de chaleur (GDD) peut rendre une culture non viable. Nouveau champ de sortie `gdd_ecart_type` (3.1). Base recalculée (256 lignes) et export J4.3 régénéré avec `verdict_provisoire` à `false` (3.7). Annexe A : ajout de `seuils`, retrait de `resultat_reutilise`. |
 
 ---
 
@@ -121,7 +121,7 @@ Rien n'est écrit en dur dans le code : DEV lit les dimensions à partir des ide
 
 | Donnée | Lue dans | Utilisation |
 |---|---|---|
-| Période de l'horizon | `Dim_Temps.annee_debut` et `Dim_Temps.annee_fin` | `start_date` = 1er janvier de `annee_debut`, `end_date` = 31 décembre de `annee_fin`. Exemple : horizon 2050 (2040–2050) → `2040-01-01` à `2050-12-31`. |
+| Période de l'horizon | `Dim_Temps.annee_debut` et `Dim_Temps.annee_fin` | `start_date` = 1er janvier de `annee_debut`, `end_date` = 31 décembre de `annee_fin`. Exemple : horizon 2050 (2040-2050) → `2040-01-01` à `2050-12-31`. |
 | Coordonnées | `Dim_Commune.latitude` et `Dim_Commune.longitude` | Paramètres de l'appel Open-Meteo ; la `latitude` est aussi recopiée dans le payload. |
 | Modèle climatique | `Dim_Modele.code_api` | Paramètre `models` de l'appel Open-Meteo (un modèle par appel). |
 
@@ -164,7 +164,8 @@ Le module de calcul renvoie un objet JSON unique. Les valeurs de gel, de stress 
 | `nb_annees_incompletes` | `int` | Nombre d'années exclues car trop incomplètes (moins de 90 % des jours attendus). |
 | `serie_incomplete` | `bool` | `true` si aucune année n'est complète : le calcul porte alors sur les données disponibles. |
 | `nb_jours_ignores` | `int` | Nombre de jours écartés (valeur manquante ou incohérente). |
-| `version_calcul` | `string` | Version de la méthode de calcul, définie par la constante `VERSION_CALCUL` du module (valeur actuelle : `"j4.1-saison"`). `"j3-annee"` désigne les anciens calculs sur l'année entière. |
+| `version_calcul` | `string` | Version de la méthode de calcul, définie par la constante `VERSION_CALCUL` du module (valeur actuelle : `"j4.5-seuils-calibres"`). Versions précédentes : `"j3-annee"` (année entière), `"j4.1-saison"` (saison de culture), `"j4.3-verdict-gel"` et `"j4.4-marge-sigma"` (règles de verdict intermédiaires). |
+| `gdd_ecart_type` | `float` ou `null` | Écart-type du GDD annuel entre les années retenues (v2.0), utilisé par le verdict (4.2). `null` s'il n'y a qu'une année. Pas écrit dans `Fact_Indicateur`. |
 | `mois_debut`, `mois_fin` | `int` ou `null` | Saison utilisée pour le calcul (mois de 1 à 12, inclus), reprise de `Dim_Culture`. `null` et `null` si le calcul porte sur l'année entière (colza). Pas écrits dans `Fact_Indicateur` : la saison dépend de la culture. |
 
 ### 3.2 Exemple de payload sortant
@@ -189,13 +190,14 @@ Résultat obtenu sur `sample_data_13.json` (Toulouse, maïs, année 2010, sans l
   "nb_annees_incompletes": 0,
   "serie_incomplete": false,
   "nb_jours_ignores": 0,
-  "version_calcul": "j4.1-saison",
+  "version_calcul": "j4.5-seuils-calibres",
+  "gdd_ecart_type": null,
   "mois_debut": 4,
   "mois_fin": 10
 }
 ```
 
-(Avec l'année entière, version `j3-annee`, le même échantillon donnait 20 jours de gel et un GDD de 3136,9.)
+(Les indicateurs sont les mêmes depuis la version `j4.1-saison` : seule la règle de verdict a changé. Avec l'année entière, version `j3-annee`, le même échantillon donnait 20 jours de gel et un GDD de 3136,9.)
 
 ### 3.3 Écriture en base
 
@@ -289,9 +291,9 @@ calculer_fourchette(resultats, id_modele_repere=1)
 
 ### 3.7 Décalage des zones de culture en 2050 (J4.3)
 
-DATA compare les verdicts de la période de référence (2015–2025) et de l’horizon 2050 (2040–2050), pour chaque couple commune/culture et chaque modèle. Le script `export_decalage.py` produit `donnees_decalage_2050.json` à partir de `Fact_Indicateur`. DEV B restitue les résultats sans recalculer les verdicts ni interroger Open-Meteo. Le fichier réel est placé dans `app/static/img/data/`. L’exemple fictif, réservé aux tests, est conservé dans `tests/fixtures/exemple_decalage_2050.json`.
+DATA compare les verdicts de la période de référence (2015-2025) et de l’horizon 2050 (2040-2050), pour chaque couple commune/culture et chaque modèle. Le script `export_decalage.py` produit `donnees_decalage_2050.json` à partir de `Fact_Indicateur`. DEV B restitue les résultats sans recalculer les verdicts ni interroger Open-Meteo. Le fichier réel est placé dans `app/static/img/data/`. L’exemple fictif, réservé aux tests, est conservé dans `tests/fixtures/exemple_decalage_2050.json`.
 
-Les exports J4.2 et J4.3 utilisent les mêmes données et la même version du calcul (`j4.3-verdict-gel` à la date du contrat). Après un recalcul de la base, DATA régénère les deux exports. La version du contrat (1.10) est distincte de `version_calcul`.
+Les exports J4.2 et J4.3 utilisent les mêmes données et la même version du calcul (`j4.5-seuils-calibres` depuis la v2.0). Après un recalcul de la base, DATA régénère les deux exports. La version du contrat (2.0) est distincte de `version_calcul`.
 
 **Structure racine :**
 
@@ -307,7 +309,7 @@ Les exports J4.2 et J4.3 utilisent les mêmes données et la même version du ca
 | `exemple_fictif` | bool | `true` pour les tests, `false` pour les résultats réels. Ne jamais présenter l’exemple comme des résultats réels. |
 | `genere_le` | string | Date de génération (`YYYY-MM-DD HH:MM` pour l’export réel). |
 | `version_calcul` | string | Version des résultats exportés. |
-| `verdict_provisoire` | bool | Indique si la règle de verdict reste provisoire. |
+| `verdict_provisoire` | bool | Indique si la règle de verdict reste provisoire. `false` depuis la règle finale (v2.0). |
 | `modele_repere` | string | `MRI_AGCM3_2_S`. |
 | `valeurs_verdict` | liste de strings | `viable`, `menacee`, `non_viable`. |
 | `valeurs_evolution_modele` | liste de strings | `se_degrade`, `stable`, `s_ameliore`. |
@@ -344,7 +346,7 @@ Pour chaque horizon, les clés de `indicateurs` sont `jours_gel`, `gdd`, `jours_
 | Indicateur avec un modèle | `min = max`, `nb_modeles: 1` ; afficher une valeur seule et indiquer le nombre de modèles. |
 | Indicateur avec deux modèles | Afficher min/max et le repère MRI s’il est disponible ; ne jamais remplacer un repère absent par CMCC. |
 
-DEV B affiche la période de référence, l’horizon 2050, les verdicts par modèle, le sens de l’évolution et les fourchettes disponibles. La restitution rappelle qu’il s’agit de projections, non de prédictions, et indique le caractère provisoire du verdict selon `meta.verdict_provisoire`. Les catégories sont distinguées par un libellé et un symbole, pas uniquement par la couleur. Un tableau accessible accompagne toute représentation graphique. Les communes étudiées sont des points d’observation : aucune interpolation territoriale ni généralisation à toute la France n’est effectuée.
+DEV B affiche la période de référence, l’horizon 2050, les verdicts par modèle, le sens de l’évolution et les fourchettes disponibles. La restitution rappelle qu’il s’agit de projections, non de prédictions, et n'indique le caractère provisoire du verdict que si `meta.verdict_provisoire` vaut `true` (ce n'est plus le cas depuis la v2.0). Les catégories sont distinguées par un libellé et un symbole, pas uniquement par la couleur. Un tableau accessible accompagne toute représentation graphique. Les communes étudiées sont des points d’observation : aucune interpolation territoriale ni généralisation à toute la France n’est effectuée.
 
 L’export réel doit être contrôlé avant intégration : 64 couples uniques, quatre cultures et seize communes, `meta.nb_decalages` cohérent, `exemple_fictif: false` et version de calcul cohérente avec l’export J4.2. Le script complète les couples à partir des communes et cultures présentes dans les lignes lues ; si une dimension est entièrement absente, le contrôle de couverture doit détecter cette anomalie.
 
@@ -356,7 +358,7 @@ L’export réel doit être contrôlé avant intégration : 64 couples uniques, 
 - **Plusieurs années :** chaque année est calculée séparément, puis on fait la moyenne par an. Une année est « complète » à partir de 90 % des jours attendus.
 - **Fenêtre de calcul :** voir 4.1.
 - **Seuils :** les paramètres des cultures (base, plafond, seuil de gel, seuil de stress, GDD de maturité) viennent de `Dim_Culture` et doivent rester identiques à `CULTURES` dans `calcul_indicateurs.py` (vérifié par `test_coherence_dim_culture_sql`).
-- **Verdict (règle provisoire) :** non viable si le GDD est inférieur au GDD de maturité ; sinon viable jusqu'à 15 jours de stress par an, menacée jusqu'à 30, non viable au-delà.
+- **Verdict :** voir 4.2 (règle finale depuis la v2.0).
 
 ### 4.1 Fenêtre de calcul : saison de la culture (décision d'équipe)
 
@@ -390,6 +392,29 @@ Les sources sont aussi écrites dans `Dim_Culture.source_saison`. Les mois vienn
 
 **Conséquence sur les valeurs de référence :** pour le `payload.json` de Toulouse (maïs, horizon 2050, modèle MRI, 11 années), les résultats passent de gel 6,7 / GDD 3514,6 / stress 14,7 / bilan −241,4 mm (année entière) à gel 0,0 / GDD 2854,7 / stress 14,7 / bilan −351,0 mm (avril à octobre), toujours viable. Les tests de DATA (`test_j41.py`) utilisent ces nouvelles valeurs.
 
+### 4.2 Règle de verdict finale (v2.0)
+
+Le verdict est le **pire de trois critères**, calculés sur les moyennes annuelles de la saison de culture :
+
+| Critère | Viable | Menacée | Non viable |
+|---|---|---|---|
+| Chaleur (GDD) | GDD ≥ GDD de maturité + 0,84 × `gdd_ecart_type` (au plus 1 année sur 5 sous la maturité) ; sans écart-type, + 10 % | Entre le GDD de maturité et cette limite | GDD < GDD de maturité |
+| Stress thermique | Jours de stress ≤ jours tolérés | Au-delà | Jamais |
+| Gel | Jours de gel ≤ jours tolérés | Au-delà | Jamais |
+
+**Seuils par culture** (`REGLES_VERDICT` dans `calcul_indicateurs.py`) :
+
+| `id_culture` | Culture | Stress toléré (jours/an) | Gel toléré (jours/an) |
+|---|---|---|---|
+| 1 | Maïs grain | 18 | 3 |
+| 2 | Tournesol | 22 | 0 |
+| 3 | Colza | 20 | 0 |
+| 4 | Pomme de terre | 30 | 5 |
+
+Les jours tolérés sont **calibrés** par DATA (`calibrer_seuils.py`) : pour chaque culture, on prend les communes de référence situées en zone de production, et le seuil est le quantile 90 % des jours de stress (ou de gel) de leurs années « passé », dans la saison de la culture. Une commune est donc « menacée » si elle subit plus de jours difficiles que 9 commune-années sur 10 des zones de production actuelles. Les températures de gel et de stress et le GDD de maturité restent ceux de `Dim_Culture`.
+
+**Côté DEV :** les seuils affichés sous chaque indicateur sont lus dans `CULTURES` et `REGLES_VERDICT` du module (`app/services/seuils.py`), jamais recopiés à la main : l'affichage suit automatiquement une modification de DATA.
+
 ---
 
 ## 5. Erreurs
@@ -413,7 +438,9 @@ Le module lève une `ValueError` avec un message explicite dans les cas suivants
 
 Cette annexe ne concerne pas DATA : elle fixe ce que la route `/analyse/resultat` envoie au template `analyse/resultat.html` (DEV A ➔ DEV B). Elle est ici pour que toute l'équipe trouve les formats d'échange au même endroit.
 
-**Variables existantes (inchangées) :** `erreur`, `indicateurs` et `libelle_verdict` / `classe_verdict` (du modèle principal, voir 3.4), `nom_commune`, `nom_culture`, `libelle_horizon`, `resultat_reutilise` (`true` seulement si **tous** les modèles viennent de `Fact_Indicateur`), `nb_jours` et `donnees` (graphique des séries du modèle principal).
+**Variables existantes (inchangées) :** `erreur`, `indicateurs` et `libelle_verdict` / `classe_verdict` (du modèle principal, voir 3.4), `nom_commune`, `nom_culture`, `libelle_horizon`, `nb_jours` et `donnees` (graphique des séries du modèle principal). `resultat_reutilise` a été retiré en v2.0 : la page n'affiche plus de message quand le résultat vient de `Fact_Indicateur`.
+
+**Variable ajoutée en v2.0 :** `seuils`, les seuils de la culture choisie (`gdd_maturite`, `seuil_gel`, `gel_tolere`, `seuil_stress`, `stress_tolere`), renvoyés par `seuils_culture(id_culture)` et affichés sous chaque indicateur (4.2).
 
 **Variables ajoutées en v1.9 :**
 
@@ -439,7 +466,7 @@ Cette annexe ne concerne pas DATA : elle fixe ce que la route `/analyse/resultat
 
 | Champ | Type | Description |
 |---|---|---|
-| `id_temps`, `libelle` | `int`, `string` | Horizon, par exemple `2` et « 2050 (2040–2050) ». |
+| `id_temps`, `libelle` | `int`, `string` | Horizon, par exemple `2` et « 2050 (2040-2050) ». |
 | `est_selectionne` | `bool` | `true` pour l'horizon choisi par l'utilisateur. |
 | `fourchette` | objet ou `null` | Résultat de `calculer_fourchette` pour cet horizon ; `null` si aucun modèle n'a répondu. |
 | `par_modele`, `modeles_en_echec` | listes | Même format que ci-dessus, pour cet horizon. |

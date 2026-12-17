@@ -1,19 +1,19 @@
-# 🔁 Revue de sprint — Équipe 01 — Sprint n° 2
+# 🔁 Revue de sprint : Équipe 1, sprint n° 2
 
 - **Période :** du 30/11/2026 au 20/12/2026 (S49 à S51, jalons 4.1 à 4.3)
-- **Version déployée :** `[à compléter]`
-- **Contrat d'interface DEV ↔ DATA :** v1.8, daté du `[date à compléter]`
-- **Présents :** Boussaidi Malik, Dhali Afnanmasud, El Aidous Amine, Elghomari-Jabeur Alaeddine, Lin Romaric
+- **Présents :** BOUSSAIDI Malik, DHALI Afnanmasud, EL AIDOUS Amine, ELGHOMARI--JABEUR Alaeddine, LIN Romaric
+- **Version déployée :** https://sae301climat.alwaysdata.net/ (branche `dev`, tag `jalon-4`)
+- **Contrat d'interface DEV ↔ DATA :** v2.0, daté du 17/12/2026
 
 ## 1. Objectifs prévus pour ce sprint
 
 - J4.1 (S49) : enrichir et fiabiliser, avec plusieurs indicateurs (GDD, stress thermique, bilan hydrique P − ET0) et une appli qui ne plante pas quand l'API répond mal.
 - J4.2 (S50) : restituer, avec des graphiques (courbes, cartes) qui se comprennent sans explication orale, un contrôle qualité des données et l'incertitude (comparer 2 modèles).
-- J4.3 (S51) : effet « waouh » avec le décalage des zones de culture d'ici 2050 (bonus) et les mesures RGPD (anonymisation, consentement, effacement).
+- J4.3 (S51) : effet « waouh » avec le décalage des zones de culture d'ici 2050 et les mesures RGPD (anonymisation, consentement, effacement) ; côté DEV, des finitions fonctionnelles et une appli qui encaisse une démo sans filet.
 
 ## 2. Réalisé
 
-### 💻 Pôle DEV 
+### 💻 Pôle DEV
 
 - Fait :
   - J4.1 :
@@ -29,50 +29,67 @@
     - Résultat : score Lighthouse Accessibilité de **100 en desktop et 100 en mobile** sur la page résultat, parcours clavier et affichage à 375 px vérifiés ;
     - Test « sans explication orale » réalisé avec des personnes extérieures à l'équipe le 08/12, avec fiche d'observation `[synthèse des résultats à compléter]`.
   - J4.3 :
-    - RGPD côté application : page « Politique de confidentialité » complète (données conservées, finalités, durées, cookies, services tiers, droits), validée avec DATA ; consentement obligatoire à l'inscription (case non précochée, contrôlée côté serveur, date enregistrée) ; information sur les cookies dans le pied de page de chaque page (cookies strictement nécessaires, donc sans bandeau) ; bouton « Effacer mes données » pour un visiteur (route en POST avec jeton CSRF) ; suppression de compte depuis « Mon compte » (mot de passe et case de confirmation obligatoires, déconnexion, cookie « se souvenir de moi » effacé) ;
+    - RGPD côté application : page « Politique de confidentialité » complète (données conservées, finalités, durées, cookies, services tiers, droits), validée avec DATA ; consentement obligatoire à l'inscription (case non précochée, contrôlée côté serveur, date enregistrée) ; information sur les cookies dans le pied de page de chaque page (cookies strictement nécessaires, donc sans bandeau) ; bouton « Effacer mes données » pour un visiteur (route en POST avec jeton CSRF) ; suppression de compte depuis « Mon compte » (mot de passe et case de confirmation obligatoires, déconnexion, cookie « se souvenir de moi » effacé) ; téléchargement de ses données au format JSON depuis « Mon compte » (droit d'accès) ;
     - Textes corrigés sur les pages d'inscription et de connexion : elles ne promettent plus de « retrouver vos analyses » ni de « conditions d'utilisation » inexistantes ;
-    - Tests automatisés RGPD : consentement, information cookies, effacement du visiteur, suppression de compte, parcours complet de bout en bout, politique de confidentialité couvrant chaque donnée de la table `Utilisateur`, aucun lien mort, jeton CSRF sur chaque formulaire ;
+    - Tests automatisés RGPD : consentement, information cookies, effacement du visiteur, suppression de compte, export des données, parcours complet de bout en bout, politique de confidentialité couvrant chaque donnée de la table `Utilisateur`, aucun lien mort, jeton CSRF sur chaque formulaire ;
     - Vérification en SQL sur AlwaysData après déploiement : compte supprimé, aucune ligne de `Fact_Indicateur` liée à un utilisateur, clé étrangère en `ON DELETE SET NULL` `[à confirmer avec les résultats des requêtes]` ;
-    - changement du mot de passe de la base et de la `SECRET_KEY` après la remise d'une archive contenant le fichier `.env`
-    - `[à compléter : page des zones de culture en 2050, finitions, scénario de démo, cache prérempli, déploiement et tag jalon-4]`.
+    - Changement du mot de passe de la base et de la `SECRET_KEY` après la remise d'une archive contenant le fichier `.env` ;
+    - Page « Zones 2050 » (décalage des zones de culture) : carte interactive des 16 communes, à partir du JSON exporté par DATA, avec une forme et une couleur par évolution (amélioration, dégradation, divergence entre modèles, stable), le nom de chaque commune à côté de son point, le détail des fourchettes par commune et un tableau équivalent ; sur téléphone, la carte garde sa taille et défile pour que les points ne se chevauchent pas ;
+    - Intégration de la règle de verdict finale de DATA (`calcul_indicateurs.py`, version `j4.5-seuils-calibres`), avec 4 tests adaptés puis validés par DATA ; mention « provisoire » retirée de la page résultat, de la carte et de la page Zones 2050 ;
+    - Seuils de la culture affichés sous chaque indicateur (par exemple « stress à partir de 35 °C, jusqu'à 18 jours par an » pour le maïs), lus directement dans le module de calcul de DATA (`app/services/seuils.py`), et explication du verdict réécrite pour la règle finale ;
+    - Finitions de la page résultat : explication du repère MRI et légende remontée avant les graphiques, espace des milliers sur tous les nombres (filtre `nombre_fr`), libellé « Référence (2015-2025) » au lieu de la clé technique « reference », titres des tableaux lisibles en entier sur téléphone, bouton « Nouvelle analyse », retrait du message technique du cache ;
+    - Pages d'information : FAQ remplie (données, résultats et données personnelles, 11 questions), page Contact avec l'adresse de l'équipe (contact.climatcultures@gmail.com), page Assistance retirée car elle faisait doublon ; nouveau slogan du pied de page ;
+    - README complet (présentation, installation, lancement, tests, organisation du code et procédure de déploiement) et suppression des fichiers `.patch` commités par erreur ;
+    - Préparation de la démo : 4 couples testés en local avec la règle finale, verdicts conformes à DATA (voir la partie 3).
 - En cours / non fait :
-  - `[à compléter : ce qui n'est pas terminé côté DEV à la date de la revue, par exemple la page des zones 2050 et la carte du décalage]`,
+  - Déploiement de la version finale du J4.3 sur AlwaysData, cache prérempli pour les 4 couples de démo, test depuis un vrai téléphone en 4G et depuis une autre machine, puis tag `jalon-4` `[à cocher une fois fait]`.
 
 ### 📊 Pôle DATA
 
 - Fait :
   - J4.1 : Calcul de plusieurs indicateurs par commune (GDD, jours de gel, stress thermique, bilan hydrique), saison de culture ajoutée pour chaque culture, gestion des années et jours incomplets (version de calcul `j4.1-saison`).
-  - J4.2 : Calcul des 256 combinaisons (16 communes × 4 cultures × 2 horizons × 2 modèles) écrites dans `Fact_Indicateur`, contrôle qualité (`controle_qualite.sql`, 5 requêtes), 8 graphiques (une courbe et une carte par culture) avec `donnees_j42.json` pour les DEV, RGPD de la table de faits (clé en `SET NULL`, plus aucune donnée perso dedans), relecture du contrat d'interface.
-  - J4.3 : Nouvelle règle de verdict (le pire de 3 critères : chaleur, stress thermique, gel), 256 lignes recalculées en `j4.3-verdict-gel`, fonction `calculer_fourchette` pour comparer les 2 modèles, vue `Vue_Decalage_2050` (bonus) avec synthèse par culture et détail des communes qui changent, tests RGPD (0 donnée perso, consentement, effacement et anonymisation d'un compte), graphiques refaits avec la nouvelle règle, fichiers SQL et doc de conception RGPD mis à jour.
+  - J4.2 : Calcul des 256 combinaisons (16 communes × 4 cultures × 2 horizons × 2 modèles) écrites dans `Fact_Indicateur`, contrôle qualité (`controle_qualite.sql`, 5 requêtes), 8 graphiques (une courbe et une carte par culture) avec `donnees_j42.json` pour les DEV, RGPD de la table de faits (clé en `SET NULL`, plus aucune donnée personnelle dedans), relecture du contrat d'interface.
+  - J4.3 :
+    - Règle de verdict finale (`j4.5-seuils-calibres`) : le pire de 3 critères (chaleur, stress thermique, gel), avec des seuils propres à chaque culture. Les jours tolérés de stress et de gel sont calibrés sur le climat actuel des communes situées en zone de production de chaque culture (quantile 90 %, script `calibrer_seuils.py`), avec une analyse de sensibilité. Seul le manque de chaleur (GDD) peut rendre une culture « non viable » ; pour être « viable », la chaleur doit suffire au moins 4 années sur 5 (marge de 0,84 écart-type) ;
+    - 256 lignes recalculées dans `Fact_Indicateur` avec la règle finale ;
+    - Fonction `calculer_fourchette` pour comparer les 2 modèles ;
+    - Décalage des zones de culture en 2050 : vue `Vue_Decalage_2050` (synthèse par culture et détail des communes qui changent), export `donnees_decalage_2050.json` pour la page DEV et 8 images régénérées avec la règle finale ;
+    - Tests RGPD (0 donnée personnelle, consentement, effacement et anonymisation d'un compte), fichiers SQL et documentation de conception RGPD mis à jour.
 - En cours / non fait :
-  - La règle de verdict v2 est encore provisoire, elle doit être validée par l'équipe,
-  - `ENREGISTRER_FACT` est à 0 en ligne, à remettre à 1 au déploiement collectif puis relancer le contrôle des versions,
-  - Carte du décalage 2050 (bonus visuel) pas faite.
+  - `[à compléter par DATA, si quelque chose reste à faire]`
 
 ### 👥 Intégration commune
 
-- Les DEV lisent les résultats dans `Fact_Indicateur` (256 lignes en `j4.3-verdict-gel`) et peuvent utiliser la vue `Vue_Decalage_2050`.
-
-- Le parcours de bout en bout, est disponible sur la version en ligne :
-1. L'utilisateur choisit une commune, une culture et un horizon sur le tableau de bord ;
-2. L'application interroge Open-Meteo pour les 2 modèles climatiques (MRI et CMCC) et l'horizon choisi, ainsi que pour l'horizon de référence ;
-3. Les séries sont mises au format du contrat d'interface et envoyées au module de calcul de DATA, qui renvoie les indicateurs et le verdict pour chaque modèle ;
-4. `calculer_fourchette` compare les modèles et donne, par indicateur, le minimum, le maximum et le repère MRI ;
-5. Les résultats sont écrits dans `Fact_Indicateur` quand `ENREGISTRER_FACT=1` (encore à 0 en ligne, voir plus haut), sans aucune donnée personnelle ;
-6. La page résultat affiche les indicateurs, le verdict, la fourchette entre modèles, la courbe de l'incertitude selon l'horizon, la comparaison par horizon, les tableaux de données équivalents aux graphiques et le graphique climatique mensuel ;
-7. Le visiteur peut effacer les données de son navigateur, et l'utilisateur connecté peut supprimer son compte depuis « Mon compte ».
-- `[à compléter : ce qui marche de bout en bout pour les zones 2050 et pour la démo en ligne]`
+- Les DEV lisent les résultats dans `Fact_Indicateur` (256 lignes en `j4.5-seuils-calibres`) ; l'application ne réutilise que les lignes de la même version de calcul et recalcule les autres.
+- La page Zones 2050 lit l'export JSON de DATA (section 3.7 du contrat, ajoutée en v1.10).
+- Le contrat d'interface passe en v2.0 avec la règle de verdict finale.
+- Le parcours de bout en bout est disponible sur la version en ligne :
+  1. L'utilisateur choisit une commune, une culture et un horizon sur le tableau de bord ;
+  2. Si le résultat est déjà en base, il est relu ; sinon, l'application interroge Open-Meteo pour les 2 modèles climatiques (MRI et CMCC) et l'horizon choisi, ainsi que pour l'horizon de référence ;
+  3. Les séries sont mises au format du contrat d'interface et envoyées au module de calcul de DATA, qui renvoie les indicateurs et le verdict pour chaque modèle ;
+  4. `calculer_fourchette` compare les modèles et donne, par indicateur, le minimum, le maximum et le repère MRI ;
+  5. Les résultats sont écrits dans `Fact_Indicateur` quand `ENREGISTRER_FACT=1`, sans aucune donnée personnelle ;
+  6. La page résultat affiche les indicateurs avec les seuils de la culture, le verdict, la fourchette entre modèles, la courbe de l'incertitude selon l'horizon, la comparaison par horizon, les tableaux de données équivalents aux graphiques et le graphique climatique mensuel ;
+  7. La page Zones 2050 montre comment la viabilité de chaque culture évolue dans les 16 communes ;
+  8. Le visiteur peut effacer les données de son navigateur, et l'utilisateur connecté peut télécharger ses données ou supprimer son compte depuis « Mon compte ».
 
 ## 3. Démonstration
 
 ### Ce qui a été montré `[à confirmer après la revue]`
 
 - Accès au site déployé sur AlwaysData ;
-- Choix d'une commune, d'une culture et d'un horizon, puis résultat avec indicateurs et verdict ;
-- Fourchette entre les 2 modèles, courbe de l'incertitude selon l'horizon et changement d'indicateur avec le clavier ;
-- Tableaux « Voir les données » équivalents aux graphiques ;
-- Parcours RGPD : politique de confidentialité, information cookies, effacement des données du navigateur, suppression de compte ;
-- `[à compléter : zones de culture en 2050 si elles sont prêtes]`.
+- 4 couples choisis avec DATA, qui montrent chacun un cas différent (verdicts vérifiés avec la règle finale) :
+
+| Couple | Référence (2015-2025) | 2050 (2040-2050) | Ce que ça montre |
+|---|---|---|---|
+| Orléans, colza | Viable | Menacée (2 modèles d'accord) | Dégradation |
+| Paris, tournesol | Menacée | Viable (2 modèles d'accord) | Le tournesol remonte vers le nord |
+| Briançon, maïs grain | Non viable | Menacée (2 modèles d'accord) | En montagne, la culture devient possible |
+| Toulouse, maïs grain | Viable | Viable avec MRI, menacée avec CMCC | Les modèles divergent : l'incertitude |
+
+- Pour chaque couple : indicateurs et seuils de la culture, verdict, fourchette entre les 2 modèles, courbe de l'incertitude selon l'horizon et changement d'indicateur avec le clavier, tableaux « Voir les données » ;
+- Page Zones 2050 : carte des 16 communes et détail d'une commune ;
+- Parcours RGPD : politique de confidentialité, information cookies, effacement des données du navigateur, export des données et suppression de compte.
 
 ### Retour / remarques : `[à compléter après la revue]`
 
@@ -80,75 +97,83 @@
 
 ### Obstacles rencontrés
 
-- Une ancienne version de l'appli a réécrit 1 ligne (255 au lieu de 256), réparé en relançant le calcul,
-- Les images avaient encore d'anciens textes (ancien `graphiques.py`), refaites,
-- Le verdict ne regardait pas le gel (Briançon, pomme de terre « viable » avec environ 27 jours de gel par an),
-- Quelques jours sans valeur dans l'API (surtout Montpellier et Brest),
-- Côté DEV : 
-  - Le script des courbes était chargé deux fois dans la page résultat, ce qui provoquait l'erreur « Canvas is already in use » à chaque clic, corrigé en le chargeant une seule fois,
-  - L'enveloppe du graphique était appelée deux fois dans `resultat.html` après la fusion de deux versions (identifiants en double, courbe vide, 6 tests en échec), corrigé en gardant un seul appel,
-  - L'archive remise pour l'évaluation contenait le fichier `.env` (mot de passe de la base et `SECRET_KEY`), alors que notre journal décrit un audit des secrets ; le fichier était bien exclu de Git, mais il partait avec le zip du dossier de travail,
-  - Ces pages d'inscription et de connexion promettaient de « retrouver vos analyses » et citaient des « conditions d'utilisation » qui n'existent pas.
+- Une ancienne version de l'appli a réécrit 1 ligne (255 au lieu de 256), réparé en relançant le calcul ;
+- Les images avaient encore d'anciens textes (ancien `graphiques.py`), refaites ;
+- Le verdict ne regardait pas le gel (Briançon, pomme de terre « viable » avec environ 27 jours de gel par an) ;
+- Quelques jours sans valeur dans l'API (surtout Montpellier et Brest) ;
+- Côté DATA : la règle de verdict a été réécrite trois fois (`j4.3-verdict-gel`, `j4.4-marge-sigma`, puis `j4.5-seuils-calibres`) avant d'avoir des seuils justifiés pour chaque culture ;
+- Côté DEV :
+  - Le script des courbes était chargé deux fois dans la page résultat, ce qui provoquait l'erreur « Canvas is already in use » à chaque clic, corrigé en le chargeant une seule fois ;
+  - L'enveloppe du graphique était appelée deux fois dans `resultat.html` après la fusion de deux versions (identifiants en double, courbe vide, 6 tests en échec), corrigé en gardant un seul appel ;
+  - L'archive remise pour l'évaluation contenait le fichier `.env` (mot de passe de la base et `SECRET_KEY`), alors que notre journal décrit un audit des secrets ; le fichier était bien exclu de Git, mais il partait avec le zip du dossier de travail ;
+  - Les pages d'inscription et de connexion promettaient de « retrouver vos analyses » et citaient des « conditions d'utilisation » qui n'existent pas ;
+  - Trois fichiers `.patch` avaient été commités par erreur ; ils ont été vérifiés un par un avant d'être supprimés ;
+  - Avec la règle finale, 4 tests qui vérifiaient l'ancienne règle échouaient : ils ont été adaptés par DEV puis validés par DATA ;
+  - Le nouveau filtre d'affichage des nombres n'était pas connu des tests qui affichent un template sans l'application Flask (35 tests en échec) : il a été placé dans un fichier à part (`app/filtres.py`) pour être importé par l'application et par les tests.
 
 ### Décisions prises
 
-- Le verdict est le pire de 3 critères, et le gel rend une culture « menacée » au maximum (jamais « non viable »),
-- Une seule version de calcul écrit dans la base partagée à la fois,
-- La table de faits ne contient aucune donnée perso (`id_utilisateur` NULL, session vide), seule `Utilisateur` en a,
-- On parle de fourchette (2 modèles) et pas de prévision,
-- Côté DEV : 
-  - La couleur n'est jamais le seul moyen de comprendre un graphique (formes, traits et pointillés différents), et chaque graphique a un équivalent en tableau,
-  - Une seule enveloppe de graphique dans `resultat.html`, qui fournit tous les identifiants lus par le JavaScript ; personne n'ajoute de second bloc de graphique sans prévenir,
-  - La police Inter est hébergée sur notre serveur (pas de Google Fonts) pour ne pas transmettre l'adresse IP des visiteurs,
-  - Pas de bandeau accepter/refuser pour les cookies, car seuls des cookies strictement nécessaires sont utilisés (session, et « se souvenir de moi » si la case est cochée) ; une information visible dans le pied de page suffit,
-  - « Effacer mes données » vide la session du navigateur, car il n'y a rien d'autre à effacer côté base ; supprimer un compte supprime la ligne de `Utilisateur` (e-mail, mot de passe haché, consentement), avec confirmation par mot de passe,
-  - L'archive de rendu se crée avec `git archive`, qui n'emporte ni le fichier `.env` ni le dossier `.git`.
+- Le verdict est le pire de 3 critères, avec des seuils propres à chaque culture ; seul le manque de chaleur peut rendre une culture « non viable », le stress thermique et le gel la rendent au plus « menacée » ;
+- Les seuils affichés à l'utilisateur sont lus dans le module de calcul de DATA, pour qu'ils soient toujours ceux qui ont servi au verdict ;
+- Une seule version de calcul écrit dans la base partagée à la fois ;
+- La table de faits ne contient aucune donnée personnelle (`id_utilisateur` NULL, session vide), seule `Utilisateur` en a ;
+- On parle de fourchette (2 modèles) et de projection, pas de prévision ;
+- Côté DEV :
+  - La couleur n'est jamais le seul moyen de comprendre un graphique (formes, traits et pointillés différents), et chaque graphique a un équivalent en tableau ;
+  - Une seule enveloppe de graphique dans `resultat.html`, qui fournit tous les identifiants lus par le JavaScript ; personne n'ajoute de second bloc de graphique sans prévenir ;
+  - La police Inter est hébergée sur notre serveur (pas de Google Fonts) pour ne pas transmettre l'adresse IP des visiteurs ;
+  - Pas de bandeau accepter/refuser pour les cookies, car seuls des cookies strictement nécessaires sont utilisés (session, et « se souvenir de moi » si la case est cochée) ; une information visible dans le pied de page suffit ;
+  - « Effacer mes données » vide la session du navigateur, car il n'y a rien d'autre à effacer côté base ; supprimer un compte supprime la ligne de `Utilisateur` (e-mail, mot de passe haché, consentement), avec confirmation par mot de passe ;
+  - L'archive de rendu se crée avec `git archive`, qui n'emporte ni le fichier `.env` ni le dossier `.git` ;
+  - Le message technique « Résultats récupérés depuis la base de données » est retiré : il n'apportait rien à l'utilisateur ; le cache reste vérifié par les tests ;
+  - La page Assistance est retirée (doublon avec la FAQ et la page Contact) ; une adresse e-mail propre au projet est utilisée pour le contact, plutôt qu'une adresse personnelle.
 
 ## 5. Indicateurs
 
-- **Avancement par rapport aux objectifs du sprint :** DATA : tout ce qui était prévu est fait, il reste la validation de la règle par l'équipe. DEV : J4.1 et J4.2 réalisés (comptes, sécurité, comparaison des modèles, graphiques accessibles, Lighthouse Accessibilité à 100), J4.3 : RGPD applicatif réalisé, `[à compléter : zones 2050, finitions, démo et déploiement]`.
-- **Tests :** suite `pytest` dans `tests/` : `[nombre]` tests, tous passent (exécution du `[date]`) `[à remplacer par le résultat de pytest -q le jour de la revue]`.
-- **Accessibilité** : Lighthouse, catégorie Accessibilité, page résultat : 100 en desktop et 100 en mobile `[score « avant » à rappeler]`.
-- **🌱Usage IA sur le sprint :** ≈ 96 000 tokens côté DATA (estimation d'après le journal IA) `[à remplacer par le vrai chiffre / budget restant]`. Côté DEV : voir les journaux IA individuels ; les tokens ne sont pas mesurables dans notre usage et sont indiqués comme `non mesurable`.
+- **Avancement par rapport aux objectifs du sprint :** DATA : tout ce qui était prévu est fait, y compris la règle de verdict finale et le décalage des zones 2050. DEV : J4.1, J4.2 et J4.3 réalisés (comptes, sécurité, comparaison des modèles, graphiques accessibles avec Lighthouse Accessibilité à 100, RGPD, page Zones 2050, intégration de la règle finale, finitions et pages d'information) ; il reste le déploiement final et la démo en ligne.
+- **Tests :** suite `pytest` dans `tests/` : 489 tests, tous passent (exécution du 17/12/2026) `[à remplacer par le résultat de pytest -q le jour de la revue]`.
+- **Accessibilité :** Lighthouse, catégorie Accessibilité, page résultat : 100 en desktop et 100 en mobile `[score « avant » à rappeler]`.
+- **🌱 Usage IA sur le sprint :** ≈ 96 000 tokens côté DATA (estimation d'après le journal IA) `[à remplacer par le vrai chiffre / budget restant]`. Côté DEV : voir les journaux IA individuels ; les tokens ne sont pas mesurables dans notre usage et sont indiqués comme « non mesurable ».
 
-## 6. Plan du prochain sprint
+## 6. Plan du prochain sprint (J5)
 
 ### Priorités
 
-- Valider la règle de verdict
-- Remettre `ENREGISTRER_FACT` à 1 et relancer le contrôle des versions
-- Changer le mot de passe de la base et la `SECRET_KEY` si ce n'est pas déjà fait
-- Vérifier en ligne que le fichier de police `.woff2` est bien servi
-- Finir la carte du décalage 2050 si le temps le permet, `[à compléter avec l'équipe]`
+- J5.1 (S01) : mise en production finale sur AlwaysData, testée depuis une machine qui n'est pas la nôtre ; code documenté et jeux d'essais ;
+- J5.2 (S02) : rapport final, guide d'utilisation, journal IA finalisé avec la synthèse d'empreinte CO2e, démo répétée au moins une fois en entier ;
+- J5.3 (S03) : soutenance (présentation, démo en direct, questions individuelles) et tag `jalon-5` ;
+- Vérifier que le contrat v2.0 donne bien `j4.5-seuils-calibres` comme valeur de `version_calcul` (section 3.1 et exemple JSON, qui indiquaient encore `j4.1-saison`) ;
+- Vérifier en ligne que le fichier de police `.woff2` est bien servi.
 
-### Répartition DEV / DATA 
+### Répartition DEV / DATA
 
 **DEV :**
 
-- Déploiement collectif avec `ENREGISTRER_FACT=1`
-- Finitions et tests de la démo en ligne depuis une autre machine
-- Mise à jour du README
-- Maintien et complément des tests
-- Tenue du journal IA dans le dépôt `[à compléter avec l'équipe]`
+- Mise en production finale et procédure de déploiement écrite dans le rapport (base : le README) ;
+- Guide d'utilisation ;
+- Documentation du code et jeux d'essais applicatifs ;
+- Tenue du journal IA dans le dépôt.
 
 **DATA :**
 
-- Validation de la règle de verdict avec l'équipe
-- Relance du contrôle des versions
-- Fichiers SQL et documentation de conception RGPD à jour `[à compléter avec l'équipe]`.
+- Documentation du modèle de données, des requêtes et des indicateurs ;
+- Jeux d'essais des données ;
+- Synthèse RGPD et visualisations finalisées.
 
 ## 7. Point d'équipe
 
 ### Ce qui a bien marché
 
-- Contrat d'interface commun et identifiants du DOM convenus à l'avance entre DEV (la page, le JavaScript des courbes et l'accessibilité)
-- Tests qui détectent vite les régressions 
-- Confirmation par DATA de l'absence de donnée personnelle dans `Fact_Indicateur` avant d'écrire la politique de confidentialité, 
-- `[à compléter avec l'équipe]` (côté DATA : les contrôles en base ont permis de repérer vite l'ancienne ligne et les images périmées)
+- Contrat d'interface commun et identifiants du DOM convenus à l'avance entre DEV (la page, le JavaScript des courbes et l'accessibilité) ;
+- Tests qui détectent vite les régressions, y compris lors du changement de règle de verdict ;
+- Confirmation par DATA de l'absence de donnée personnelle dans `Fact_Indicateur` avant d'écrire la politique de confidentialité ;
+- Validation par DATA des tests adaptés à la règle finale, et 4 couples de démo choisis ensemble ;
+- Côté DATA : les contrôles en base ont permis de repérer vite l'ancienne ligne et les images périmées.
 
 ### À améliorer
 
-- Désigner un seul responsable de `resultat.html` pour éviter les fusions qui dupliquent un bloc 
-- Ne jamais zipper le dossier de travail pour un rendu mais créer l'archive depuis Git
-- Tenir le journal IA dans le dépôt au fil de l'eau
-- `[à compléter avec l'équipe]` (côté DATA : prévenir avant d'écrire dans la base partagée, pour avoir une seule version de calcul à la fois)
+- Désigner un seul responsable de `resultat.html` pour éviter les fusions qui dupliquent un bloc ;
+- Ne jamais zipper le dossier de travail pour un rendu, mais créer l'archive depuis Git ;
+- Ne jamais commiter de fichier de travail (patch, export) : vérifier `git status` avant chaque commit ;
+- Tenir le journal IA dans le dépôt au fil de l'eau ;
+- Côté DATA : prévenir avant d'écrire dans la base partagée, pour avoir une seule version de calcul à la fois.
