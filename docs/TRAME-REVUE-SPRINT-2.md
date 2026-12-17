@@ -142,7 +142,6 @@
 - J5.1 (S01) : mise en production finale sur AlwaysData, testée depuis une machine qui n'est pas la nôtre ; code documenté et jeux d'essais ;
 - J5.2 (S02) : rapport final, guide d'utilisation, journal IA finalisé avec la synthèse d'empreinte CO2e, démo répétée au moins une fois en entier ;
 - J5.3 (S03) : soutenance (présentation, démo en direct, questions individuelles) et tag `jalon-5` ;
-- Vérifier que le contrat v2.0 donne bien `j4.5-seuils-calibres` comme valeur de `version_calcul` (section 3.1 et exemple JSON, qui indiquaient encore `j4.1-saison`) ;
 - Vérifier en ligne que le fichier de police `.woff2` est bien servi.
 
 ### Répartition DEV / DATA
