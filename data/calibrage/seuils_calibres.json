@@ -1,0 +1,55 @@
+{
+  "1": {
+    "nom": "Maïs grain",
+    "stress_viable": 18,
+    "gel_menacee": 3,
+    "quantile": 0.9,
+    "communes": [
+      "Strasbourg",
+      "Bordeaux",
+      "Toulouse"
+    ],
+    "nb_commune_annees": 33,
+    "source_zones": "INSEE productions vegetales 2024 / Agreste"
+  },
+  "2": {
+    "nom": "Tournesol",
+    "stress_viable": 22,
+    "gel_menacee": 0,
+    "quantile": 0.9,
+    "communes": [
+      "Toulouse",
+      "Orléans"
+    ],
+    "nb_commune_annees": 22,
+    "source_zones": "INSEE productions vegetales 2024 / Agreste"
+  },
+  "3": {
+    "nom": "Colza",
+    "stress_viable": 20,
+    "gel_menacee": 0,
+    "quantile": 0.9,
+    "communes": [
+      "Reims",
+      "Dijon",
+      "Nancy",
+      "Orléans"
+    ],
+    "nb_commune_annees": 44,
+    "source_zones": "INSEE productions vegetales 2024 / Agreste"
+  },
+  "4": {
+    "nom": "Pomme de terre",
+    "stress_viable": 30,
+    "gel_menacee": 5,
+    "quantile": 0.9,
+    "communes": [
+      "Lille",
+      "Reims",
+      "Brest",
+      "Orléans"
+    ],
+    "nb_commune_annees": 44,
+    "source_zones": "INSEE productions vegetales 2024 / Agreste"
+  }
+}

@@ -1,0 +1,23 @@
+﻿parametre,valeur,couples_changes,total,demo_changes,actuel
+stress_viable,5,27,64,Paris - colza; Toulouse - mais grain,False
+stress_viable,8,21,64,Paris - colza,False
+stress_viable,10,15,64,Paris - colza,False
+stress_viable,15,0,64,,True
+stress_viable,20,9,64,Paris - colza,False
+stress_viable,25,13,64,Paris - colza; Toulouse - mais grain,False
+stress_menacee,15,14,64,Bordeaux - colza,False
+stress_menacee,20,18,64,Bordeaux - colza,False
+stress_menacee,30,0,64,,True
+stress_menacee,40,5,64,Bordeaux - colza,False
+stress_menacee,60,18,64,Bordeaux - colza,False
+gel_menacee,0,19,64,,False
+gel_menacee,1,4,64,,False
+gel_menacee,2,0,64,,True
+gel_menacee,3,4,64,,False
+gel_menacee,5,4,64,,False
+gel_menacee,10,4,64,,False
+marge_gdd_sigma,0.0,0,64,,False
+marge_gdd_sigma,0.5,0,64,,False
+marge_gdd_sigma,1.0,0,64,,True
+marge_gdd_sigma,1.5,0,64,,False
+marge_gdd_sigma,2.0,1,64,,False

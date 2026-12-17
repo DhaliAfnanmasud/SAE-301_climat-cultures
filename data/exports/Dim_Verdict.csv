@@ -1,0 +1,4 @@
+"id_verdict","libelle","description"
+"1","viable","La culture reste viable sur cet horizon, selon les seuils retenus"
+"2","menacee","Viabilité incertaine : GDD proche du besoin de maturité, ou trop de jours de stress ou de gel par an"
+"3","non_viable","GDD moyen sous le besoin de maturité : la culture ne mûrit pas (seule la chaleur donne ce verdict)"

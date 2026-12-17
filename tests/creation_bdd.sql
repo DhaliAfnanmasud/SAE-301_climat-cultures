@@ -1,16 +1,10 @@
--- ============================================================
--- SAE 3.01 - Climat & Cultures
--- Script de creation de la base de donnees (schema en etoile)
--- Pole DATA - S43
--- ============================================================
--- Ordre a respecter : 1) creation_bdd.sql   2) sources_seuils.sql
--- Attention : ce script supprime les tables au debut (DROP TABLE).
--- Il ne faut plus le relancer sur la base partagee quand Fact_Indicateur
--- contient des calculs, sinon on perd tout.
+-- creation_bdd.sql : creation de la base en etoile (SAE 3.01 Climat & Cultures, pole DATA)
+-- ordre : 1) ce fichier  2) sources_seuils.sql
+-- attention : il fait des DROP TABLE au debut, donc ne plus le relancer sur la base partagee
+-- sinon on perd tous les calculs de Fact_Indicateur
 
--- On supprime les anciennes tables pour pouvoir relancer le script.
--- On desactive les cles etrangeres le temps du DROP, sinon MySQL
--- refuse de supprimer une table qui est encore liee a une autre.
+-- on supprime les anciennes tables pour pouvoir relancer le script
+-- les cles etrangeres sont coupees pendant les DROP sinon MySQL refuse
 SET FOREIGN_KEY_CHECKS = 0;
 DROP TABLE IF EXISTS Fact_Indicateur;
 DROP TABLE IF EXISTS Utilisateur;
@@ -22,14 +16,10 @@ DROP TABLE IF EXISTS Dim_Culture;
 DROP TABLE IF EXISTS Dim_Commune;
 SET FOREIGN_KEY_CHECKS = 1;
 
--- ============================
--- LES DIMENSIONS
--- (les "axes" d'analyse autour de la table de faits)
--- ============================
+-- ---------- les dimensions (les axes autour de la table de faits) ----------
 
--- Dim_Commune : les communes qu'on etudie.
--- Le code INSEE est unique pour chaque commune.
--- La latitude et la longitude servent a appeler l'API Open-Meteo.
+-- Dim_Commune : les communes etudiees
+-- latitude et longitude servent pour l'appel a l'API Open-Meteo
 CREATE TABLE Dim_Commune (
     id_commune        INT PRIMARY KEY AUTO_INCREMENT,
     code_insee        CHAR(5) NOT NULL UNIQUE,
@@ -41,11 +31,8 @@ CREATE TABLE Dim_Commune (
     remarque_agricole VARCHAR(150)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
--- Dim_Culture : les cultures et leurs seuils agronomiques.
--- Ces seuils sont croises avec les series climatiques pour calculer les indicateurs
--- (GDD, jours de gel, stress thermique...).
--- Les colonnes besoin_eau et temperature_optimale peuvent etre vides
--- (NULL) quand on n'a pas trouve de source fiable.
+-- Dim_Culture : les cultures et leurs seuils (gel, stress thermique, GDD...)
+-- besoin_eau et temperature_optimale peuvent etre NULL quand on n'a pas trouve de source fiable
 CREATE TABLE Dim_Culture (
     id_culture               INT PRIMARY KEY AUTO_INCREMENT,
     nom_culture              VARCHAR(50) NOT NULL,
@@ -65,8 +52,7 @@ CREATE TABLE Dim_Culture (
     source_saison            VARCHAR(255)    -- source des mois, ou 'non source'
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
--- Dim_Temps : les horizons de temps qu'on compare.
--- Un horizon = une periode de 10 ans (reference ou 2050).
+-- Dim_Temps : les 2 horizons qu'on compare (une periode de 11 ans chacun : 2015 a 2025 et 2040 a 2050, annees comprises)
 CREATE TABLE Dim_Temps (
     id_temps     INT PRIMARY KEY AUTO_INCREMENT,
     horizon      VARCHAR(20) NOT NULL,
@@ -75,9 +61,8 @@ CREATE TABLE Dim_Temps (
     saison       VARCHAR(20)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
--- Dim_Modele : les modeles climatiques utilises.
--- On en garde deux pour pouvoir comparer et voir l'incertitude.
--- code_api est le nom exact qu'on envoie a l'API.
+-- Dim_Modele : les modeles climatiques, on en a 2 pour comparer
+-- code_api = le nom qu'on envoie a l'API
 CREATE TABLE Dim_Modele (
     id_modele    INT PRIMARY KEY AUTO_INCREMENT,
     code_api     VARCHAR(30) NOT NULL UNIQUE,
@@ -85,19 +70,16 @@ CREATE TABLE Dim_Modele (
     origine      VARCHAR(100)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
--- Dim_Verdict : les verdicts possibles pour une culture.
--- Comme il n'y a que 3 valeurs, j'ai fait une petite table
--- plutot que d'ecrire du texte libre dans la table de faits.
+-- Dim_Verdict : les 3 verdicts possibles
+-- j'ai fait une petite table plutot que du texte libre dans Fact_Indicateur
 CREATE TABLE Dim_Verdict (
     id_verdict   INT PRIMARY KEY AUTO_INCREMENT,
     libelle      VARCHAR(30) NOT NULL UNIQUE,
     description  VARCHAR(150)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
--- Source_Seuil : d'ou vient chaque seuil (tracabilite).
--- Une ligne = un seuil d'une culture avec sa source, son niveau de confiance,
--- le lien et la date a laquelle on a consulte la source.
--- Elle est remplie par le fichier sources_seuils.sql.
+-- Source_Seuil : d'ou vient chaque seuil (une ligne = un seuil d'une culture avec sa source)
+-- elle est remplie par sources_seuils.sql
 CREATE TABLE Source_Seuil (
     id_source_seuil  INT PRIMARY KEY AUTO_INCREMENT,
     id_culture       INT NOT NULL,
@@ -113,11 +95,8 @@ CREATE TABLE Source_Seuil (
     FOREIGN KEY (id_culture) REFERENCES Dim_Culture(id_culture)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
--- ============================
--- COMPTES UTILISATEURS (RGPD)
--- C'est la seule table avec des donnees personnelles (l'email).
--- Le reste de la base n'en contient pas.
--- ============================
+-- ---------- comptes utilisateurs (RGPD) ----------
+-- seule table avec des donnees perso (l'email), le reste de la base n'en a pas
 
 CREATE TABLE Utilisateur (
     id_utilisateur      INT PRIMARY KEY AUTO_INCREMENT,
@@ -128,11 +107,8 @@ CREATE TABLE Utilisateur (
     date_consentement   DATETIME
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
--- ============================
--- LA TABLE DE FAITS (le centre de l'etoile)
--- Une ligne = les indicateurs d'une commune pour une culture,
--- sur un horizon, avec un modele (et pour une session ou un utilisateur).
--- ============================
+-- ---------- la table de faits (le centre de l'etoile) ----------
+-- une ligne = les indicateurs d'une commune pour une culture, un horizon et un modele
 
 CREATE TABLE Fact_Indicateur (
     id_fait                 INT PRIMARY KEY AUTO_INCREMENT,
@@ -143,11 +119,11 @@ CREATE TABLE Fact_Indicateur (
     id_verdict              INT,
     id_session              VARCHAR(64) NOT NULL DEFAULT '',  -- reste vide : la ligne est partagee, on ne stocke aucune donnee perso ici (RGPD, contrat v1.8)
     id_utilisateur          INT,                              -- reste NULL (ligne partagee) ; colonne gardee pour un eventuel historique
-    jours_gel               DECIMAL(5,1),                     -- c'est une moyenne sur 10 ans, donc il faut des decimales
+    jours_gel               DECIMAL(5,1),                     -- c'est une moyenne sur 11 ans, donc il faut des decimales
     gdd                     DECIMAL(6,1),
     jours_stress_thermique  DECIMAL(5,1),                     -- pareil, moyenne sur l'horizon
     bilan_hydrique_mm       DECIMAL(6,1),
-    version_calcul          VARCHAR(20) NOT NULL DEFAULT 'j3-annee', -- version de la methode de calcul (ex. j4.1-saison)
+    version_calcul          VARCHAR(20) NOT NULL DEFAULT 'j3-annee', -- version de la methode de calcul (ex. j4.5-seuils-calibres). Le script de calcul l'ecrit toujours ; le DEFAULT ne sert que de filet de securite
     serie_incomplete        TINYINT(1),                       -- 1 si aucune annee complete (serie courte)
     nb_annees               TINYINT,                          -- annees prises en compte dans la moyenne
     nb_annees_incompletes   TINYINT,                          -- annees exclues (moins de 90 % des jours)
@@ -160,8 +136,10 @@ CREATE TABLE Fact_Indicateur (
     FOREIGN KEY (id_temps)   REFERENCES Dim_Temps(id_temps),
     FOREIGN KEY (id_modele)  REFERENCES Dim_Modele(id_modele),
     FOREIGN KEY (id_verdict) REFERENCES Dim_Verdict(id_verdict),
- -- ON DELETE SET NULL : si on supprime un compte, la ligne reste, seul id_utilisateur passe a NULL (RGPD, contrat v1.8)
-    FOREIGN KEY (id_utilisateur) REFERENCES Utilisateur(id_utilisateur) ON DELETE SET NULL,
+    -- ON DELETE SET NULL : si on supprime un compte, la ligne de calcul reste (elle est partagee)
+    -- et id_utilisateur passe a NULL, donc plus aucune donnee perso (droit a l'effacement)
+    -- meme nom que sur la base en ligne
+    CONSTRAINT fk_fact_utilisateur FOREIGN KEY (id_utilisateur) REFERENCES Utilisateur(id_utilisateur) ON DELETE SET NULL,
 
     -- grain : une ligne = une commune + une culture + un horizon + un modele.
     -- la session n'est plus dans la cle (retour du prof, jalon 2) : le resultat est le meme
@@ -169,9 +147,7 @@ CREATE TABLE Fact_Indicateur (
     UNIQUE KEY uq_fait_grain (id_commune, id_culture, id_temps, id_modele)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
--- ============================================================
--- REMPLISSAGE DES DIMENSIONS
--- ============================================================
+-- ---------- remplissage des dimensions ----------
 
 -- 16 communes avec des climats differents (source : communes-reference.csv)
 INSERT INTO Dim_Commune (code_insee, nom_commune, latitude, longitude, altitude_m, zone_climatique, remarque_agricole) VALUES
@@ -201,7 +177,7 @@ INSERT INTO Dim_Culture
 (nom_culture, temperature_base, temperature_plafond, gdd_maturite, seuil_gel, stade_gel_reference, seuil_stress_thermique, temperature_optimale_min, temperature_optimale_max, besoin_eau_min_mm, besoin_eau_max_mm, ordre_priorite_mvp, mois_debut, mois_fin, source_saison) VALUES
 ('Maïs grain',      6.0, 30.0, 1600,   0.0, 'avant 5-6 feuilles',            35.0, 25.0, 30.0, NULL, NULL, 1, 4, 10, 'Terre-net : semis mi-avril à mi-mai, récolte fin septembre (semis précoces) - mois_fin = 10 non sourcé précisément'),
 ('Tournesol',       6.0, NULL, 1500,  -4.0, 'stade cotylédons (-7 à -2°C)',  34.0, 20.0, 27.0,  230,  230, 2, 3, 10, 'Terres Inovia guide tournesol 2026 (semis dès fin mars) - Réussir (récolte fin août à mi-octobre)'),
-('Colza', 0.0, NULL, 2330, -15.0, 'bien implanté (létal : -18°C)', 29.0, 10.0, 30.0, 600, 650, 3, 9, 7, 'Terres Inovia (fiche colza) et Semae pédagogie (culture du colza d''hiver) : semis août-septembre, récolte juillet. Septembre-juillet = convention simplifiée du projet'),
+('Colza',           0.0, NULL, 2330, -15.0, 'bien implanté (létal : -18°C)', 29.0, 10.0, 30.0,  600,  650, 3, 9, 7, 'Terres Inovia (fiche colza) et Semae pédagogie (culture du colza d''hiver) : semis août-septembre, récolte juillet. Septembre-juillet = convention simplifiée du projet'),
 ('Pomme de terre',  5.0, NULL, 1050,  -2.0, 'stade feuillage',               28.0, NULL, 18.0,  350,  450, 4, 3, 9, 'La CAB, fiche technique pomme de terre : plantation mi-mars, récolte mi-juillet à fin septembre');
 
 -- 2 modeles climatiques : un de reference et un pour comparer
@@ -215,9 +191,10 @@ INSERT INTO Dim_Temps (horizon, annee_debut, annee_fin, saison) VALUES
 ('2050',      2040, 2050, 'annuel');
 
 -- les 3 verdicts, il faut les mettre avant de faire des calculs
+-- ATTENTION : l'ordre compte (id 1 = viable, 2 = menacee, 3 = non_viable). Vue_Decalage_2050 compare les id_verdict entre eux, donc ne pas changer cet ordre.
 INSERT INTO Dim_Verdict (libelle, description) VALUES
 ('viable',     'La culture reste viable sur cet horizon, selon les seuils retenus'),
-('menacee',    'Viabilité incertaine : au moins un indicateur approche un seuil critique'),
-('non_viable', 'Au moins un seuil critique est dépassé de façon récurrente sur cet horizon');
+('menacee',    'Viabilité incertaine : GDD proche du besoin de maturité, ou trop de jours de stress ou de gel par an'),
+('non_viable', 'GDD moyen sous le besoin de maturité : la culture ne mûrit pas (seule la chaleur donne ce verdict)');
 
--- Source_Seuil est remplie ensuite par le fichier sources_seuils.sql (31 seuils sources)
+-- Source_Seuil est remplie ensuite avec sources_seuils.sql
