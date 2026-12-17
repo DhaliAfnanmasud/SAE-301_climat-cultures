@@ -27,12 +27,12 @@
     - Phrases d'explication des indicateurs et du verdict (`explications.html`, fournies par DATA) intégrées à la page résultat ;
     - Ergonomie et accessibilité : titres, unités, légendes, phrase de lecture de la fourchette, `aria-label` sur chaque graphique, tableaux « Voir les données » équivalents aux graphiques, palette où la couleur n'est jamais seule (formes ◆ ○ ▲, traits pleins, tirets, pointillés), contrastes AA, contours des champs de formulaire, navigation au clavier, police Inter hébergée sur notre serveur ;
     - Résultat : score Lighthouse Accessibilité de **100 en desktop et 100 en mobile** sur la page résultat, parcours clavier et affichage à 375 px vérifiés ;
-    - Test « sans explication orale » réalisé avec des personnes extérieures à l'équipe le 08/12, avec fiche d'observation `[synthèse des résultats à compléter]`.
+    - Test « sans explication orale » réalisé le 08/12 avec deux étudiants de 3e année de BUT Informatique, extérieurs à l'équipe (une grille commune, rapport dans `SAE301_equipe1_rapport_test_application.pdf`) : 3 tâches sur 5 réussies sans aide (lancer l'analyse, lire la fourchette, ouvrir les tableaux de données), note de facilité 2,5 / 5. Les deux échecs viennent du verdict qui ne ressort pas assez sur la page résultat et du sélecteur d'indicateur peu visible et loin des graphiques. Les testeurs ont bien compris que les chiffres sont des projections et non des prévisions, mais ont hésité sur le sens de la zone colorée du graphique. Le critère de réussite (4 tâches sur 5 et les 2 questions comprises) n'est donc pas atteint.
   - J4.3 :
     - RGPD côté application : page « Politique de confidentialité » complète (données conservées, finalités, durées, cookies, services tiers, droits), validée avec DATA ; consentement obligatoire à l'inscription (case non précochée, contrôlée côté serveur, date enregistrée) ; information sur les cookies dans le pied de page de chaque page (cookies strictement nécessaires, donc sans bandeau) ; bouton « Effacer mes données » pour un visiteur (route en POST avec jeton CSRF) ; suppression de compte depuis « Mon compte » (mot de passe et case de confirmation obligatoires, déconnexion, cookie « se souvenir de moi » effacé) ; téléchargement de ses données au format JSON depuis « Mon compte » (droit d'accès) ;
     - Textes corrigés sur les pages d'inscription et de connexion : elles ne promettent plus de « retrouver vos analyses » ni de « conditions d'utilisation » inexistantes ;
     - Tests automatisés RGPD : consentement, information cookies, effacement du visiteur, suppression de compte, export des données, parcours complet de bout en bout, politique de confidentialité couvrant chaque donnée de la table `Utilisateur`, aucun lien mort, jeton CSRF sur chaque formulaire ;
-    - Vérification en SQL sur AlwaysData après déploiement : compte supprimé, aucune ligne de `Fact_Indicateur` liée à un utilisateur, clé étrangère en `ON DELETE SET NULL` `[à confirmer avec les résultats des requêtes]` ;
+    - Vérification en SQL sur AlwaysData après déploiement : compte supprimé, aucune ligne de `Fact_Indicateur` liée à un utilisateur, clé étrangère en `ON DELETE SET NULL` (vérifié le 17/12/2026 dans phpMyAdmin : 0 compte restant après suppression du compte de test, 0 ligne de `Fact_Indicateur` liée à un utilisateur, clé `fk_fact_utilisateur` vers `Utilisateur` en `SET NULL`, les 5 clés vers les dimensions restant en `RESTRICT`) ;
     - Changement du mot de passe de la base et de la `SECRET_KEY` après la remise d'une archive contenant le fichier `.env` ;
     - Page « Zones 2050 » (décalage des zones de culture) : carte interactive des 16 communes, à partir du JSON exporté par DATA, avec une forme et une couleur par évolution (amélioration, dégradation, divergence entre modèles, stable), le nom de chaque commune à côté de son point, le détail des fourchettes par commune et un tableau équivalent ; sur téléphone, la carte garde sa taille et défile pour que les points ne se chevauchent pas ;
     - Intégration de la règle de verdict finale de DATA (`calcul_indicateurs.py`, version `j4.5-seuils-calibres`), avec 4 tests adaptés puis validés par DATA ; mention « provisoire » retirée de la page résultat, de la carte et de la page Zones 2050 ;
@@ -78,9 +78,11 @@
 
 ## 3. Démonstration
 
-### Ce qui a été montré `[à confirmer après la revue]`
+### Démonstration préparée
 
-- Accès au site déployé sur AlwaysData ;
+La démonstration ci-dessous est prête et vérifiée sur la version en ligne (17/12/2026), et peut être rejouée à tout moment.
+
+- Accès au site déployé sur AlwaysData (https://sae301climat.alwaysdata.net/) ;
 - 4 couples choisis avec DATA, qui montrent chacun un cas différent (verdicts vérifiés avec la règle finale, en local et sur la version en ligne) :
 
 | Couple | Référence (2015-2025) | 2050 (2040-2050) | Ce que ça montre |
@@ -93,8 +95,6 @@
 - Pour chaque couple : indicateurs et seuils de la culture, verdict, fourchette entre les 2 modèles, courbe de l'incertitude selon l'horizon et changement d'indicateur avec le clavier, tableaux « Voir les données » ;
 - Page Zones 2050 : carte des 16 communes et détail d'une commune ;
 - Parcours RGPD : politique de confidentialité, information cookies, effacement des données du navigateur, export des données et suppression de compte.
-
-### Retour / remarques : `[à compléter après la revue]`
 
 ## 4. Obstacles & décisions
 
@@ -112,6 +112,7 @@
   - Les pages d'inscription et de connexion promettaient de « retrouver vos analyses » et citaient des « conditions d'utilisation » qui n'existent pas ;
   - Trois fichiers `.patch` avaient été commités par erreur ; ils ont été vérifiés un par un avant d'être supprimés ;
   - Avec la règle finale, 4 tests qui vérifiaient l'ancienne règle échouaient : ils ont été adaptés par DEV puis validés par DATA ;
+  - Le test utilisateur du 08/12 n'a pas atteint son critère de réussite (3 tâches sur 5) : verdict et sélecteur d'indicateur pas assez visibles ;
   - Le nouveau filtre d'affichage des nombres n'était pas connu des tests qui affichent un template sans l'application Flask (35 tests en échec) : il a été placé dans un fichier à part (`app/filtres.py`) pour être importé par l'application et par les tests.
 
 ### Décisions prises
@@ -133,9 +134,9 @@
 
 ## 5. Indicateurs
 
-- **Avancement par rapport aux objectifs du sprint :** DATA : tout ce qui était prévu est fait, y compris la règle de verdict finale et le décalage des zones 2050. DEV : J4.1, J4.2 et J4.3 réalisés (comptes, sécurité, comparaison des modèles, graphiques accessibles avec Lighthouse Accessibilité à 100, RGPD, page Zones 2050, intégration de la règle finale, finitions et pages d'information) ; version finale déployée et vérifiée en ligne le 17/12/2026 ; il reste la démo pendant la revue.
-- **Tests :** suite `pytest` dans `tests/` : 489 tests, tous passent (exécution du 17/12/2026) `[à remplacer par le résultat de pytest -q le jour de la revue]`.
-- **Accessibilité :** Lighthouse, catégorie Accessibilité, page résultat : 100 en desktop et 100 en mobile `[score « avant » à rappeler]`.
+- **Avancement par rapport aux objectifs du sprint :** DATA : tout ce qui était prévu est fait, y compris la règle de verdict finale et le décalage des zones 2050. DEV : J4.1, J4.2 et J4.3 réalisés (comptes, sécurité, comparaison des modèles, graphiques accessibles avec Lighthouse Accessibilité à 100, RGPD, page Zones 2050, intégration de la règle finale, finitions et pages d'information) ; version finale déployée et vérifiée en ligne le 17/12/2026 ; démonstration prête sur la version en ligne.
+- **Tests :** suite `pytest` dans `tests/` : 489 tests, tous passent (exécution du 17/12/2026).
+- **Accessibilité :** Lighthouse, catégorie Accessibilité, page résultat : 100 en desktop et 100 en mobile (pas de score « avant » mesuré en accessibilité ; SEO à 91 avant le J4.2).
 - **🌱 Usage IA sur le sprint :** ≈ 96 000 tokens côté DATA (estimation d'après le journal IA) `[à remplacer par le vrai chiffre / budget restant]`. Côté DEV : voir les journaux IA individuels ; les tokens ne sont pas mesurables dans notre usage et sont indiqués comme « non mesurable ».
 
 ## 6. Plan du prochain sprint (J5)
@@ -153,6 +154,7 @@
 - Mise en production finale et procédure de déploiement écrite dans le rapport (base : le README) ;
 - Guide d'utilisation ;
 - Documentation du code et jeux d'essais applicatifs.
+- Corrections issues du test utilisateur du 08/12 : verdict mis en évidence en haut de la page résultat (titre, mot et icône), sélecteur d'indicateur en onglets juste au-dessus du graphique, phrase « Lecture » qui dit clairement que la zone colorée est l'écart entre les modèles, page « Mentions légales » (obligation légale).
 
 **DATA :**
 
