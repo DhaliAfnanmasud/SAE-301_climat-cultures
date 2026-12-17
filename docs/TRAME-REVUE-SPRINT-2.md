@@ -40,9 +40,12 @@
     - Finitions de la page résultat : explication du repère MRI et légende remontée avant les graphiques, espace des milliers sur tous les nombres (filtre `nombre_fr`), libellé « Référence (2015-2025) » au lieu de la clé technique « reference », titres des tableaux lisibles en entier sur téléphone, bouton « Nouvelle analyse », retrait du message technique du cache ;
     - Pages d'information : FAQ remplie (données, résultats et données personnelles, 11 questions), page Contact avec l'adresse de l'équipe (contact.climatcultures@gmail.com), page Assistance retirée car elle faisait doublon ; nouveau slogan du pied de page ;
     - README complet (présentation, installation, lancement, tests, organisation du code et procédure de déploiement) et suppression des fichiers `.patch` commités par erreur ;
-    - Préparation de la démo : 4 couples testés en local avec la règle finale, verdicts conformes à DATA (voir la partie 3).
+    - Préparation de la démo : 4 couples testés en local puis sur la version en ligne avec la règle finale, verdicts conformes à DATA (voir la partie 3) ;
+    - Déploiement de la version finale du J4.3 sur AlwaysData le 17/12/2026 : toutes les pages répondent, /assistance renvoie une 404, la police `.woff2` et les 8 images de DATA sont bien servies ;
+    - Cache vérifié pour les 4 couples de démo sur les 2 horizons : résultats relus depuis `Fact_Indicateur` en moins d'une seconde, sans rappeler Open-Meteo.
 - En cours / non fait :
-  - Déploiement de la version finale du J4.3 sur AlwaysData, cache prérempli pour les 4 couples de démo, test depuis un vrai téléphone en 4G et depuis une autre machine, puis tag `jalon-4` `[à cocher une fois fait]`.
+  - Test depuis un vrai téléphone en 4G et depuis une autre machine `[à cocher une fois fait]` ;
+  - Tag `jalon-4` sur le commit final de `dev` `[à cocher une fois posé]`.
 
 ### 📊 Pôle DATA
 
@@ -78,7 +81,7 @@
 ### Ce qui a été montré `[à confirmer après la revue]`
 
 - Accès au site déployé sur AlwaysData ;
-- 4 couples choisis avec DATA, qui montrent chacun un cas différent (verdicts vérifiés avec la règle finale) :
+- 4 couples choisis avec DATA, qui montrent chacun un cas différent (verdicts vérifiés avec la règle finale, en local et sur la version en ligne) :
 
 | Couple | Référence (2015-2025) | 2050 (2040-2050) | Ce que ça montre |
 |---|---|---|---|
@@ -130,7 +133,7 @@
 
 ## 5. Indicateurs
 
-- **Avancement par rapport aux objectifs du sprint :** DATA : tout ce qui était prévu est fait, y compris la règle de verdict finale et le décalage des zones 2050. DEV : J4.1, J4.2 et J4.3 réalisés (comptes, sécurité, comparaison des modèles, graphiques accessibles avec Lighthouse Accessibilité à 100, RGPD, page Zones 2050, intégration de la règle finale, finitions et pages d'information) ; il reste le déploiement final et la démo en ligne.
+- **Avancement par rapport aux objectifs du sprint :** DATA : tout ce qui était prévu est fait, y compris la règle de verdict finale et le décalage des zones 2050. DEV : J4.1, J4.2 et J4.3 réalisés (comptes, sécurité, comparaison des modèles, graphiques accessibles avec Lighthouse Accessibilité à 100, RGPD, page Zones 2050, intégration de la règle finale, finitions et pages d'information) ; version finale déployée et vérifiée en ligne le 17/12/2026 ; il reste la démo pendant la revue.
 - **Tests :** suite `pytest` dans `tests/` : 489 tests, tous passent (exécution du 17/12/2026) `[à remplacer par le résultat de pytest -q le jour de la revue]`.
 - **Accessibilité :** Lighthouse, catégorie Accessibilité, page résultat : 100 en desktop et 100 en mobile `[score « avant » à rappeler]`.
 - **🌱 Usage IA sur le sprint :** ≈ 96 000 tokens côté DATA (estimation d'après le journal IA) `[à remplacer par le vrai chiffre / budget restant]`. Côté DEV : voir les journaux IA individuels ; les tokens ne sont pas mesurables dans notre usage et sont indiqués comme « non mesurable ».
@@ -141,8 +144,7 @@
 
 - J5.1 (S01) : mise en production finale sur AlwaysData, testée depuis une machine qui n'est pas la nôtre ; code documenté et jeux d'essais ;
 - J5.2 (S02) : rapport final, guide d'utilisation, journal IA finalisé avec la synthèse d'empreinte CO2e, démo répétée au moins une fois en entier ;
-- J5.3 (S03) : soutenance (présentation, démo en direct, questions individuelles) et tag `jalon-5` ;
-- Vérifier en ligne que le fichier de police `.woff2` est bien servi.
+- J5.3 (S03) : soutenance (présentation, démo en direct, questions individuelles) et tag `jalon-5`.
 
 ### Répartition DEV / DATA
 
