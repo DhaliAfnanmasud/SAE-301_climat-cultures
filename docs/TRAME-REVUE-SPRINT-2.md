@@ -2,7 +2,7 @@
 
 - **Période :** du 30/11/2026 au 20/12/2026 (S49 à S51, jalons 4.1 à 4.3)
 - **Présents :** BOUSSAIDI Malik, DHALI Afnanmasud, EL AIDOUS Amine, ELGHOMARI--JABEUR Alaeddine, LIN Romaric
-- **Version déployée :** https://sae301climat.alwaysdata.net/ (branche `dev`, tag `jalon-4`)
+- **Version déployée :** https://sae301climat.alwaysdata.net/ (branche `dev`)
 - **Contrat d'interface DEV ↔ DATA :** v2.0, daté du 17/12/2026
 
 ## 1. Objectifs prévus pour ce sprint
@@ -42,10 +42,8 @@
     - README complet (présentation, installation, lancement, tests, organisation du code et procédure de déploiement) et suppression des fichiers `.patch` commités par erreur ;
     - Préparation de la démo : 4 couples testés en local puis sur la version en ligne avec la règle finale, verdicts conformes à DATA (voir la partie 3) ;
     - Déploiement de la version finale du J4.3 sur AlwaysData le 17/12/2026 : toutes les pages répondent, /assistance renvoie une 404, la police `.woff2` et les 8 images de DATA sont bien servies ;
-    - Cache vérifié pour les 4 couples de démo sur les 2 horizons : résultats relus depuis `Fact_Indicateur` en moins d'une seconde, sans rappeler Open-Meteo.
-- En cours / non fait :
-  - Test depuis un vrai téléphone en 4G et depuis une autre machine `[à cocher une fois fait]` ;
-  - Tag `jalon-4` sur le commit final de `dev` `[à cocher une fois posé]`.
+    - Cache vérifié pour les 4 couples de démo sur les 2 horizons : résultats relus depuis `Fact_Indicateur` en moins d'une seconde, sans rappeler Open-Meteo ;
+    - Test sur un vrai téléphone en 4G et depuis une autre machine le 17/12/2026 : pages, analyse, graphique, tableaux et carte Zones 2050 fonctionnent.
 
 ### 📊 Pôle DATA
 
@@ -153,7 +151,7 @@ La démonstration ci-dessous est prête et vérifiée sur la version en ligne (1
 
 - Mise en production finale et procédure de déploiement écrite dans le rapport (base : le README) ;
 - Guide d'utilisation ;
-- Documentation du code et jeux d'essais applicatifs.
+- Documentation du code et jeux d'essais applicatifs ;
 - Corrections issues du test utilisateur du 08/12 : verdict mis en évidence en haut de la page résultat (titre, mot et icône), sélecteur d'indicateur en onglets juste au-dessus du graphique, phrase « Lecture » qui dit clairement que la zone colorée est l'écart entre les modèles, page « Mentions légales » (obligation légale).
 
 **DATA :**
