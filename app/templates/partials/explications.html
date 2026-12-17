@@ -1,8 +1,7 @@
 {#
   Phrases d'explication des indicateurs, affichées sous chaque chiffre.
 
-  Relues contre calcul_indicateurs.py (version_calcul « j4.1-saison ») :
-    - jours de gel    : jours de la saison où t_min < seuil_gel
+  Relues contre calcul_indicateurs.py (version_calcul « j4.5-seuils-calibres » ; formules inchangées depuis j4.1) :    - jours de gel    : jours de la saison où t_min < seuil_gel
     - jours de stress : jours de la saison où t_max >= seuil_stress
     - GDD             : somme jour par jour de ((max(t_min, base) + min(t_max, plafond)) / 2) - base,
                         bornée à 0 ; le plafond n'existe que pour le maïs (30 °C)
