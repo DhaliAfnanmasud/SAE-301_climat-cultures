@@ -151,8 +151,7 @@
 
 - Mise en production finale et procédure de déploiement écrite dans le rapport (base : le README) ;
 - Guide d'utilisation ;
-- Documentation du code et jeux d'essais applicatifs ;
-- Tenue du journal IA dans le dépôt.
+- Documentation du code et jeux d'essais applicatifs.
 
 **DATA :**
 
@@ -175,5 +174,4 @@
 - Désigner un seul responsable de `resultat.html` pour éviter les fusions qui dupliquent un bloc ;
 - Ne jamais zipper le dossier de travail pour un rendu, mais créer l'archive depuis Git ;
 - Ne jamais commiter de fichier de travail (patch, export) : vérifier `git status` avant chaque commit ;
-- Tenir le journal IA dans le dépôt au fil de l'eau ;
 - Côté DATA : prévenir avant d'écrire dans la base partagée, pour avoir une seule version de calcul à la fois.
