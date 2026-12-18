@@ -135,7 +135,7 @@ La démonstration ci-dessous est prête et vérifiée sur la version en ligne (1
 - **Avancement par rapport aux objectifs du sprint :** DATA : tout ce qui était prévu est fait, y compris la règle de verdict finale et le décalage des zones 2050. DEV : J4.1, J4.2 et J4.3 réalisés (comptes, sécurité, comparaison des modèles, graphiques accessibles avec Lighthouse Accessibilité à 100, RGPD, page Zones 2050, intégration de la règle finale, finitions et pages d'information) ; version finale déployée et vérifiée en ligne le 17/12/2026 ; démonstration prête sur la version en ligne.
 - **Tests :** suite `pytest` dans `tests/` : 489 tests, tous passent (exécution du 17/12/2026).
 - **Accessibilité :** Lighthouse, catégorie Accessibilité, page résultat : 100 en desktop et 100 en mobile (pas de score « avant » mesuré en accessibilité ; SEO à 91 avant le J4.2).
-- **🌱 Usage IA sur le sprint :** ≈ 180 000 tokens côté DATA (estimation d'après le journal IA du sprint 2, pas un relevé de l'outil). Côté DEV : voir les journaux IA individuels ; les tokens ne sont pas mesurables dans notre usage et sont indiqués comme « non mesurable ».
+- **🌱 Usage IA sur le sprint : ≈ 268 000 tokens côté DATA, dont ≈ 238 000 estimés pour Alaeddine (journal IA, mots × 1,3, Claude uniquement) et 29 786 mesurés pour Romaric (Claude Haiku 4.5 via Chatbox, relevés de l'interface, pouvant inclure du « cached » et des appels save_memory). L'usage de Romaric sur claude.ai (tests, procédure Git, documentation DATA) n'est pas mesurable et n'est pas compté. Ce sont des ordres de grandeur, pas un relevé de l'outil. Côté DEV : voir les journaux IA individuels (non mesurable).
 
 ## 6. Plan du prochain sprint (J5)
 
